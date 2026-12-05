@@ -22,8 +22,14 @@
   "capabilities": [
     {
       "id": "CAP-001",
-      "stage": "backlog",
-      "mvp_order": 1
+      "stage": "tasks",
+      "mvp_order": 1,
+      "artifacts": {
+        "prd": "work/cap-001-cadastro-acesso/prd.md",
+        "contract": "work/cap-001-cadastro-acesso/contracts.md",
+        "techspec": "work/cap-001-cadastro-acesso/techspec.md",
+        "tasks": "work/cap-001-cadastro-acesso/tasks.md"
+      }
     },
     {
       "id": "CAP-002",
@@ -106,14 +112,14 @@
   ],
   "next_actions": [
     {
-      "id": "NA8",
-      "what": "Iniciar CAP-001 (Cadastro e acesso) com tsg-flow-next",
-      "skill": "tsg-flow-next",
+      "id": "NA18",
+      "what": "Executar CAP-001: tsg-flow-orchestrator-v2 --prd-dir=work/cap-001-cadastro-acesso",
+      "skill": "tsg-flow-orchestrator-v2",
       "blocked_by": []
     },
     {
-      "id": "NA9",
-      "what": "Fundação: repositório da API/Worker/Web, Compose local, CI no GitHub Actions, VPS Hostinger, R2, Sentry, Resend",
+      "id": "NA16",
+      "what": "Plataforma: contratar VPS Hostinger, criar contas R2/Sentry/Resend/Stripe/Google, backup cifrado testado, habilitar job deploy-vps",
       "skill": "fora do fluxo (Fase 0)",
       "blocked_by": []
     }
@@ -276,10 +282,46 @@
       "what": "Aprovação do backlog",
       "decision": "capabilities.md v1.0 aprovado (18 capacidades; MVP CAP-001 a CAP-007)",
       "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D17",
+      "what": "PRD CAP-001 aprovado",
+      "decision": "prd.md v1.0; DP-02..DP-06 aprovadas; escopo de 'produtos de saúde' definido (medicamentos, suplementos/alegação terapêutica, procedimentos invasivos); lista de segmentos configurável",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D18",
+      "what": "Contrato HTTP CAP-001 aprovado",
+      "decision": "contracts.md v1.0 / api-contract.yaml 1.0.0 (Google por ID token, login único com desafio MFA, 202 sem corpo para cadastro e recuperação)",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D19",
+      "what": "Prefixo de code nas consultas de regiões",
+      "decision": "Opção (a): contrato emendado para 1.0.1 com CREATORS_ (contracts.md v1.1)",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D20",
+      "what": "TechSpec CAP-001 aprovada",
+      "decision": "techspec.md v1.0 (8 fatias V-01..V-08, TD-01..TD-09, sem ADR nova)",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D21",
+      "what": "Fundação integrada",
+      "decision": "PR #4 mergeada (a1647ee): foundation.status ready; platform_ready false até a VPS existir",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D22",
+      "what": "Plano de tasks CAP-001 aprovado",
+      "decision": "tasks.md v1.0 (8 tasks verticais 1.0..8.0)",
+      "decided_at": "2026-12-05"
     }
   ],
   "foundation": {
-    "status": "pending",
+    "status": "ready",
     "services": [
       {
         "name": "influeconnect-api",

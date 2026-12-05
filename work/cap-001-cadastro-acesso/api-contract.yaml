@@ -1,0 +1,1699 @@
+openapi: 3.1.0
+
+info:
+  title: InflueConnect — Accounts API (CAP-001)
+  description: |
+    Cadastro, acesso, termos, perfil do anunciante e gestão administrativa de contas.
+
+    **Contrato gerado a partir do PRD:** `work/cap-001-cadastro-acesso/prd.md` (v1.0)
+    **Data de geração:** 2026-12-05
+    **Escopo:** recorte da CAP-001. Provedor: módulo `Accounts` da API. As operações de
+    `/regions` pertencem conceitualmente ao módulo `Creators` (Domain Map) e nascem aqui porque a
+    CAP-001 é a primeira consumidora.
+
+    ## Premissas adotadas
+    - A API é a única autoridade de identidade (ADR-003). Ela emite **token de acesso** (Bearer,
+      curta duração) e **token de renovação** (opaco). A web guarda os tokens no servidor do
+      Next.js, em cookie HttpOnly; o mobile os guarda no armazenamento seguro.
+    - Login com Google: o cliente obtém um **ID token do Google** (web ou nativo) e o envia à API,
+      que o valida. Não há redirecionamento OAuth passando pela API.
+    - Operações que poderiam revelar se um e-mail tem conta respondem igual nos dois casos (RN-15).
+    - Contas com aceite de termos desatualizado recebem `403 ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED` em
+      qualquer operação autenticada, exceto `GET /accounts/me`, `POST /accounts/me/terms-acceptances`
+      e `POST /auth/logout`.
+    - Erros em `application/problem+json` (RFC 9457) com `code` prefixado pelo módulo dono da
+      operação: `ACCOUNTS_` (módulo `Accounts`) ou `CREATORS_` (consultas de regiões, módulo `Creators`).
+    - Datas em ISO 8601 UTC. Paginação por `_page`/`_size`. Campos em camelCase.
+  version: "1.0.1"
+  contact:
+    name: InflueConnect — time de produto
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Desenvolvimento local
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Auth
+    description: Entrar, sair, renovar sessão, segundo fator e recuperação de senha
+  - name: Accounts
+    description: Cadastro, confirmação de e-mail, conta atual, termos e perfil do anunciante
+  - name: Reference
+    description: Listas de referência públicas (termos vigentes, segmentos, regiões)
+  - name: Admin
+    description: Gestão de contas pelo administrador
+
+paths:
+
+  # ── Cadastro e conta ──────────────────────────────────────────────────────
+
+  /accounts:
+    post:
+      summary: Cadastrar conta por e-mail e senha
+      description: |
+        Cria uma conta de Anunciante ou Criador com e-mail não confirmado e envia o e-mail de
+        confirmação (RF-01). Exige declaração de maioridade (RN-02) e aceite da versão vigente dos
+        termos (RN-03). Se o e-mail já tem conta, a resposta é a mesma, nenhuma conta é criada e o
+        dono do e-mail recebe um aviso (RN-15). Por isso a resposta é `202` sem corpo e sem
+        `Location`.
+      operationId: registerAccount
+      tags: [Accounts]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterAccountRequest"
+            examples:
+              anunciante:
+                value:
+                  role: advertiser
+                  name: Padaria Pão da Tijuca
+                  email: contato@paodatijuca.com.br
+                  password: "Tijuca#2026"
+                  isAdult: true
+                  acceptedTermsVersion: "2026-12-01"
+      responses:
+        "202":
+          description: Cadastro recebido. Se o e-mail for novo, a conta foi criada e a confirmação enviada.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "422":
+          description: |
+            Regra violada: `ACCOUNTS_ADULT_DECLARATION_REQUIRED`, `ACCOUNTS_TERMS_VERSION_OUTDATED`
+            ou `ACCOUNTS_PASSWORD_POLICY`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                termosDesatualizados:
+                  value:
+                    type: about:blank
+                    title: Versão dos termos desatualizada
+                    status: 422
+                    detail: Aceite a versão vigente dos termos para concluir o cadastro.
+                    code: ACCOUNTS_TERMS_VERSION_OUTDATED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /accounts/email-confirmations:
+    post:
+      summary: Confirmar e-mail
+      description: Confirma o e-mail da conta a partir do token recebido no link (RF-02). Só o link mais recente vale.
+      operationId: confirmEmail
+      tags: [Accounts]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TokenRequest"
+            examples:
+              confirmacao:
+                value:
+                  token: "cnf_8f3b2a9e4d6c41b7a0e5f1c2d3b4a596"
+      responses:
+        "204":
+          description: E-mail confirmado.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "422":
+          $ref: "#/components/responses/TokenInvalidOrExpired"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /accounts/me:
+    get:
+      summary: Obter a conta atual
+      description: |
+        Retorna a conta da pessoa autenticada, incluindo a situação da confirmação de e-mail, o
+        aceite de termos (e se está em dia) e o perfil do anunciante, quando houver. Funciona mesmo
+        com aceite de termos desatualizado, para o cliente exibir a nova versão (RF-07).
+      operationId: getCurrentAccount
+      tags: [Accounts]
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Conta atual.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentAccount"
+              examples:
+                anunciante:
+                  value:
+                    id: 0193a5b2-7c1e-7d40-9a3f-2b6c8e4d1a90
+                    role: advertiser
+                    name: Padaria Pão da Tijuca
+                    email: contato@paodatijuca.com.br
+                    emailConfirmed: true
+                    loginMethods: [password, google]
+                    terms:
+                      acceptedVersion: "2026-12-01"
+                      acceptedAt: "2026-12-05T13:42:10Z"
+                      currentVersion: "2026-12-01"
+                      upToDate: true
+                    advertiserProfile:
+                      segment:
+                        id: food-bakery
+                        name: Padarias e confeitarias
+                      targetRegion:
+                        scope: municipality
+                        stateCode: RJ
+                        municipalityCode: "3304557"
+                        label: Rio de Janeiro - RJ
+                    createdAt: "2026-12-05T13:42:10Z"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountSuspended"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /accounts/me/email-confirmation-requests:
+    post:
+      summary: Reenviar e-mail de confirmação
+      description: Envia um novo link de confirmação e invalida os anteriores (RF-02). Sem efeito se o e-mail já está confirmado.
+      operationId: resendEmailConfirmation
+      tags: [Accounts]
+      security:
+        - BearerAuth: []
+      responses:
+        "202":
+          description: Reenvio aceito.
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /accounts/me/terms-acceptances:
+    post:
+      summary: Aceitar a versão vigente dos termos
+      description: Registra o aceite da versão vigente dos termos pela conta atual, com versão e momento (RF-07, RN-03, RN-04).
+      operationId: acceptTerms
+      tags: [Accounts]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptTermsRequest"
+            examples:
+              aceite:
+                value:
+                  version: "2026-12-01"
+      responses:
+        "204":
+          description: Aceite registrado.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/AccountSuspended"
+        "422":
+          description: "`ACCOUNTS_TERMS_VERSION_OUTDATED`: a versão enviada não é a vigente."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /accounts/me/advertiser-profile:
+    put:
+      summary: Salvar o perfil do anunciante
+      description: |
+        Define ou altera o segmento e a região alvo do anunciante (RF-04). O segmento vem da lista
+        fechada de `GET /advertiser-segments`, que não contém categorias proibidas (RN-12). A região
+        alvo é Nacional, uma UF ou uma UF com município (RN-14).
+      operationId: saveAdvertiserProfile
+      tags: [Accounts]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdvertiserProfileRequest"
+            examples:
+              municipio:
+                value:
+                  segmentId: food-bakery
+                  targetRegion:
+                    scope: municipality
+                    stateCode: RJ
+                    municipalityCode: "3304557"
+              nacional:
+                value:
+                  segmentId: fashion-apparel
+                  targetRegion:
+                    scope: national
+      responses:
+        "200":
+          description: Perfil salvo.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdvertiserProfile"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: "`ACCOUNTS_NOT_ADVERTISER`, `ACCOUNTS_ACCOUNT_SUSPENDED` ou `ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED`."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          description: "`ACCOUNTS_SEGMENT_NOT_AVAILABLE` (segmento inexistente ou inativo) ou `ACCOUNTS_REGION_INVALID`."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  # ── Autenticação ──────────────────────────────────────────────────────────
+
+  /auth/login:
+    post:
+      summary: Entrar com e-mail e senha
+      description: |
+        Valida e-mail e senha (RF-05). Anunciante e criador recebem a sessão (`type: session`).
+        Administrador recebe um desafio de segundo fator (`type: mfaChallenge`) e só obtém a sessão
+        em `POST /auth/mfa/verify` (RF-08). Credenciais erradas e e-mail inexistente respondem igual
+        (RN-15). Tentativas repetidas com senha errada para o mesmo e-mail bloqueiam temporariamente
+        a entrada, exista ou não a conta, e respondem `429` (RN-08).
+      operationId: login
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+            examples:
+              login:
+                value:
+                  email: contato@paodatijuca.com.br
+                  password: "Tijuca#2026"
+      responses:
+        "200":
+          description: Sessão emitida ou desafio de segundo fator.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResult"
+              examples:
+                sessao:
+                  value:
+                    type: session
+                    session:
+                      tokenType: Bearer
+                      accessToken: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMTkzYTViMiJ9.sig
+                      accessTokenExpiresAt: "2026-12-05T14:00:00Z"
+                      refreshToken: "rt_5c1d9e2f7a3b48c6b0d4e8f1a2c3b4d5"
+                      refreshTokenExpiresAt: "2027-01-04T13:45:00Z"
+                desafio:
+                  value:
+                    type: mfaChallenge
+                    mfaChallenge:
+                      challengeToken: "mfa_9a8b7c6d5e4f43a2b1c0d9e8f7a6b5c4"
+                      enrollmentRequired: false
+                      expiresAt: "2026-12-05T13:50:00Z"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/InvalidCredentials"
+        "403":
+          $ref: "#/components/responses/AccountSuspended"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /auth/google-login:
+    post:
+      summary: Entrar ou cadastrar-se com Google
+      description: |
+        Recebe o ID token do Google obtido pelo cliente (RF-03).
+        - Conta com o mesmo e-mail existe: liga o Google à conta, se ainda não estiver ligado
+          (DP-02), marca o e-mail como confirmado e responde como `POST /auth/login`.
+        - Conta não existe e `signup` foi omitido: `422 ACCOUNTS_GOOGLE_SIGNUP_REQUIRED`. O cliente
+          coleta papel, maioridade e aceite e reenvia com `signup`.
+        - Conta não existe e `signup` foi enviado: cria a conta com e-mail confirmado e devolve a
+          sessão.
+      operationId: googleLogin
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoogleLoginRequest"
+            examples:
+              entrar:
+                value:
+                  idToken: eyJhbGciOiJSUzI1NiIsImtpZCI6Imdvb2dsZSJ9.eyJlbWFpbCI6ImNyaWFkb3JhQGdtYWlsLmNvbSJ9.sig
+              cadastrar:
+                value:
+                  idToken: eyJhbGciOiJSUzI1NiIsImtpZCI6Imdvb2dsZSJ9.eyJlbWFpbCI6ImNyaWFkb3JhQGdtYWlsLmNvbSJ9.sig
+                  signup:
+                    role: creator
+                    isAdult: true
+                    acceptedTermsVersion: "2026-12-01"
+      responses:
+        "200":
+          description: Sessão emitida ou desafio de segundo fator.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: "`ACCOUNTS_GOOGLE_TOKEN_INVALID`: ID token inválido, expirado ou de outro cliente."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          $ref: "#/components/responses/AccountSuspended"
+        "422":
+          description: |
+            `ACCOUNTS_GOOGLE_SIGNUP_REQUIRED`, `ACCOUNTS_ADULT_DECLARATION_REQUIRED` ou
+            `ACCOUNTS_TERMS_VERSION_OUTDATED`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                cadastroNecessario:
+                  value:
+                    type: about:blank
+                    title: Cadastro necessário
+                    status: 422
+                    detail: Escolha o papel, declare a maioridade e aceite os termos para concluir.
+                    code: ACCOUNTS_GOOGLE_SIGNUP_REQUIRED
+                    traceId: 00-7a1b2c3d4e5f60718293a4b5c6d7e8f9-0123456789abcdef-01
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /auth/mfa/enroll:
+    post:
+      summary: Iniciar a configuração do segundo fator
+      description: |
+        Para administrador com `enrollmentRequired: true` no desafio (RF-08, RN-09). Devolve o
+        segredo e a URI para o aplicativo autenticador. A configuração só termina com um código
+        válido em `POST /auth/mfa/verify`.
+      operationId: enrollMfa
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MfaEnrollRequest"
+            examples:
+              configurar:
+                value:
+                  challengeToken: "mfa_9a8b7c6d5e4f43a2b1c0d9e8f7a6b5c4"
+      responses:
+        "200":
+          description: Dados para o aplicativo autenticador.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MfaEnrollment"
+              examples:
+                configuracao:
+                  value:
+                    otpauthUri: "otpauth://totp/InflueConnect:admin%40influeconnect.com.br?secret=JBSWY3DPEHPK3PXP&issuer=InflueConnect"
+                    secret: JBSWY3DPEHPK3PXP
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "422":
+          description: "`ACCOUNTS_TOKEN_INVALID_OR_EXPIRED` ou `ACCOUNTS_MFA_ALREADY_ENROLLED`."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /auth/mfa/verify:
+    post:
+      summary: Verificar o código do segundo fator
+      description: Valida o código do aplicativo autenticador para o desafio e emite a sessão do administrador (RF-08).
+      operationId: verifyMfa
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MfaVerifyRequest"
+            examples:
+              verificar:
+                value:
+                  challengeToken: "mfa_9a8b7c6d5e4f43a2b1c0d9e8f7a6b5c4"
+                  code: "482913"
+      responses:
+        "200":
+          description: Sessão do administrador.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: "`ACCOUNTS_MFA_CODE_INVALID`."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          $ref: "#/components/responses/TokenInvalidOrExpired"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /auth/refresh:
+    post:
+      summary: Renovar a sessão
+      description: Troca um token de renovação válido por uma nova sessão. O token usado é invalidado (rotação).
+      operationId: refreshSession
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+            examples:
+              renovar:
+                value:
+                  refreshToken: "rt_5c1d9e2f7a3b48c6b0d4e8f1a2c3b4d5"
+      responses:
+        "200":
+          description: Nova sessão.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: "`ACCOUNTS_REFRESH_TOKEN_INVALID`: token expirado, revogado ou já usado."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          $ref: "#/components/responses/AccountSuspended"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /auth/logout:
+    post:
+      summary: Sair
+      description: Revoga o token de renovação informado, encerrando a sessão naquele dispositivo (RF-05).
+      operationId: logout
+      tags: [Auth]
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "204":
+          description: Sessão encerrada.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /auth/password-reset-requests:
+    post:
+      summary: Pedir recuperação de senha
+      description: |
+        Envia o link de redefinição se o e-mail tiver conta. Para conta criada só com Google, o
+        e-mail orienta a entrar com Google e oferece a definição de senha (RF-06). A resposta é a
+        mesma para e-mail com ou sem conta (RN-15).
+      operationId: requestPasswordReset
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordResetRequest"
+            examples:
+              pedir:
+                value:
+                  email: contato@paodatijuca.com.br
+      responses:
+        "202":
+          description: Pedido recebido.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /auth/password-resets:
+    post:
+      summary: Redefinir a senha
+      description: Define a nova senha a partir do token de uso único e encerra as outras sessões da conta (RF-06).
+      operationId: resetPassword
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+            examples:
+              redefinir:
+                value:
+                  token: "pwr_1e2d3c4b5a6948f7a8b9c0d1e2f3a4b5"
+                  newPassword: "NovaSenha#2026"
+      responses:
+        "204":
+          description: Senha redefinida.
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "422":
+          description: "`ACCOUNTS_TOKEN_INVALID_OR_EXPIRED` ou `ACCOUNTS_PASSWORD_POLICY`."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  # ── Referência pública ────────────────────────────────────────────────────
+
+  /terms/current:
+    get:
+      summary: Obter a versão vigente dos termos
+      description: Versão e endereço do texto dos termos vigentes, usados no cadastro e no aceite de nova versão.
+      operationId: getCurrentTerms
+      tags: [Reference]
+      security: []
+      responses:
+        "200":
+          description: Termos vigentes.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TermsVersion"
+              examples:
+                vigente:
+                  value:
+                    version: "2026-12-01"
+                    publishedAt: "2026-12-01T12:00:00Z"
+                    url: https://influeconnect.com.br/termos/2026-12-01
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /advertiser-segments:
+    get:
+      summary: Listar segmentos do anunciante
+      description: |
+        Lista fechada e ativa de segmentos (RN-12), mantida pela operação, sem categorias
+        proibidas. Coleção pequena com teto fixo: dispensa paginação (http-conventions §7).
+      operationId: listAdvertiserSegments
+      tags: [Reference]
+      security: []
+      responses:
+        "200":
+          description: Segmentos ativos.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdvertiserSegmentList"
+              examples:
+                segmentos:
+                  value:
+                    data:
+                      - id: food-bakery
+                        name: Padarias e confeitarias
+                      - id: fashion-apparel
+                        name: Moda e vestuário
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /regions/states:
+    get:
+      summary: Listar unidades federativas
+      description: As 27 UFs do Brasil (base IBGE). Teto fixo; dispensa paginação.
+      operationId: listStates
+      tags: [Reference]
+      security: []
+      responses:
+        "200":
+          description: UFs.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StateList"
+              examples:
+                ufs:
+                  value:
+                    data:
+                      - code: RJ
+                        name: Rio de Janeiro
+                      - code: SP
+                        name: São Paulo
+        "500":
+          description: "`CREATORS_INTERNAL_ERROR`: erro inesperado. Use o `traceId` para investigar."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+
+  /regions/states/{stateCode}/municipalities:
+    get:
+      summary: Listar municípios de uma UF
+      description: Municípios da UF (base IBGE). Teto fixo (o maior estado tem menos de 900 municípios); dispensa paginação.
+      operationId: listMunicipalities
+      tags: [Reference]
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/StateCode"
+      responses:
+        "200":
+          description: Municípios.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MunicipalityList"
+              examples:
+                municipios:
+                  value:
+                    data:
+                      - code: "3304557"
+                        name: Rio de Janeiro
+                      - code: "3303302"
+                        name: Niterói
+        "404":
+          description: "`CREATORS_STATE_NOT_FOUND`: UF inexistente."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+              examples:
+                ufInexistente:
+                  value:
+                    type: about:blank
+                    title: UF não encontrada
+                    status: 404
+                    code: CREATORS_STATE_NOT_FOUND
+                    traceId: 00-4d5e6f708192a3b4c5d6e7f8091a2b3c-0123456789abcdef-01
+        "500":
+          description: "`CREATORS_INTERNAL_ERROR`: erro inesperado. Use o `traceId` para investigar."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+
+  # ── Administração ─────────────────────────────────────────────────────────
+
+  /admin/accounts:
+    get:
+      summary: Consultar contas
+      description: Lista paginada de contas com filtros por papel, situação e e-mail (RF-09). Só para administrador.
+      operationId: listAccountsAdmin
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+        - name: role
+          in: query
+          description: Filtra pelo papel.
+          schema:
+            $ref: "#/components/schemas/Role"
+        - name: status
+          in: query
+          description: Filtra pela situação da conta.
+          schema:
+            $ref: "#/components/schemas/AccountStatus"
+        - name: email
+          in: query
+          description: Filtra por e-mail (contém, sem diferenciar maiúsculas).
+          schema:
+            type: string
+            maxLength: 254
+            examples:
+              - paodatijuca
+      responses:
+        "200":
+          description: Contas encontradas.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAccountPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /admin/accounts/{accountId}:
+    get:
+      summary: Detalhar conta
+      description: Dados da conta e histórico de ações administrativas sobre ela (RF-09, RN-11).
+      operationId: getAccountAdmin
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AccountId"
+      responses:
+        "200":
+          description: Conta.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAccountDetail"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /admin/accounts/{accountId}/suspend:
+    post:
+      summary: Suspender conta
+      description: |
+        Suspende a conta com motivo obrigatório, encerra as sessões dela, avisa a pessoa por e-mail
+        e registra a ação (RF-09, RN-10, RN-11). O administrador não pode suspender a própria conta.
+      operationId: suspendAccount
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AccountId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminActionRequest"
+            examples:
+              suspender:
+                value:
+                  reason: Anúncio de bebida alcoólica em violação aos termos.
+      responses:
+        "200":
+          description: Conta suspensa.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAccountDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: "`ACCOUNTS_CANNOT_SUSPEND_SELF` ou `ACCOUNTS_ALREADY_SUSPENDED`."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /admin/accounts/{accountId}/reactivate:
+    post:
+      summary: Reativar conta
+      description: Reativa uma conta suspensa, avisa a pessoa por e-mail e registra a ação (RF-09, RN-10, RN-11).
+      operationId: reactivateAccount
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/AccountId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminActionRequest"
+            examples:
+              reativar:
+                value:
+                  reason: Contestação aceita após análise.
+      responses:
+        "200":
+          description: Conta reativada.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAccountDetail"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: "`ACCOUNTS_NOT_SUSPENDED`."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+components:
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token de acesso emitido por `/auth/login`, `/auth/google-login`, `/auth/mfa/verify` ou `/auth/refresh`.
+
+  parameters:
+    Page:
+      name: _page
+      in: query
+      description: Número da página (começa em 1).
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+        examples:
+          - 1
+    Size:
+      name: _size
+      in: query
+      description: Itens por página (máximo 100).
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+        examples:
+          - 20
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      description: Identificador da conta (UUIDv7).
+      schema:
+        type: string
+        format: uuid
+        examples:
+          - 0193a5b2-7c1e-7d40-9a3f-2b6c8e4d1a90
+    StateCode:
+      name: stateCode
+      in: path
+      required: true
+      description: Sigla da UF.
+      schema:
+        type: string
+        pattern: "^[A-Z]{2}$"
+        examples:
+          - RJ
+
+  responses:
+    BadRequest:
+      description: "`ACCOUNTS_VALIDATION_ERROR`: corpo malformado ou campo inválido."
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          examples:
+            validacao:
+              value:
+                type: about:blank
+                title: Requisição inválida
+                status: 400
+                detail: Um ou mais campos não passaram na validação.
+                code: ACCOUNTS_VALIDATION_ERROR
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                errors:
+                  email:
+                    - Formato de e-mail inválido.
+    Unauthorized:
+      description: "`ACCOUNTS_UNAUTHENTICATED`: token de acesso ausente, inválido ou expirado."
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    InvalidCredentials:
+      description: "`ACCOUNTS_INVALID_CREDENTIALS`: e-mail ou senha incorretos, ou e-mail sem conta (mesma resposta, RN-15)."
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          examples:
+            credenciais:
+              value:
+                type: about:blank
+                title: E-mail ou senha incorretos
+                status: 401
+                code: ACCOUNTS_INVALID_CREDENTIALS
+                traceId: 00-1b2c3d4e5f60718293a4b5c6d7e8f9a0-0123456789abcdef-01
+    Forbidden:
+      description: |
+        `ACCOUNTS_FORBIDDEN` (papel sem permissão), `ACCOUNTS_ACCOUNT_SUSPENDED` ou
+        `ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    AccountSuspended:
+      description: "`ACCOUNTS_ACCOUNT_SUSPENDED`: a conta está suspensa (RN-10). O `detail` informa o canal de contato."
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          examples:
+            suspensa:
+              value:
+                type: about:blank
+                title: Conta suspensa
+                status: 403
+                detail: Sua conta está suspensa. Fale com contato@influeconnect.com.br.
+                code: ACCOUNTS_ACCOUNT_SUSPENDED
+                traceId: 00-2c3d4e5f60718293a4b5c6d7e8f9a0b1-0123456789abcdef-01
+    NotFound:
+      description: "`ACCOUNTS_NOT_FOUND`: recurso inexistente."
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    TokenInvalidOrExpired:
+      description: "`ACCOUNTS_TOKEN_INVALID_OR_EXPIRED`: token de uso único expirado, já usado ou substituído."
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    TooManyRequests:
+      description: "`ACCOUNTS_TOO_MANY_ATTEMPTS`: limite de tentativas atingido; tente depois do tempo indicado."
+      headers:
+        Retry-After:
+          description: Segundos até poder tentar de novo.
+          schema:
+            type: integer
+            minimum: 1
+            examples:
+              - 900
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    InternalServerError:
+      description: "`ACCOUNTS_INTERNAL_ERROR`: erro inesperado. Use o `traceId` para investigar."
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+
+  schemas:
+
+    Problem:
+      type: object
+      description: Erro no formato RFC 9457 com as extensões do repositório.
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          examples:
+            - about:blank
+        title:
+          type: string
+          examples:
+            - Conta suspensa
+        status:
+          type: integer
+          examples:
+            - 403
+        detail:
+          type: string
+          examples:
+            - Sua conta está suspensa. Fale com contato@influeconnect.com.br.
+        instance:
+          type: string
+          examples:
+            - /api/v1/auth/login
+        code:
+          type: string
+          description: Código estável que o cliente deve tratar, prefixado pelo módulo dono da operação.
+          pattern: "^(ACCOUNTS|CREATORS)_[A-Z_]+$"
+          examples:
+            - ACCOUNTS_ACCOUNT_SUSPENDED
+        traceId:
+          type: string
+          examples:
+            - 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        errors:
+          type: object
+          description: Erros de validação por campo.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          examples:
+            - email:
+                - Formato de e-mail inválido.
+
+    Role:
+      type: string
+      description: Papel da conta. `admin` não pode ser escolhido no cadastro (RN-09).
+      enum: [advertiser, creator, admin]
+      examples:
+        - advertiser
+
+    SignupRole:
+      type: string
+      description: Papel escolhido no cadastro (RN-01).
+      enum: [advertiser, creator]
+      examples:
+        - creator
+
+    AccountStatus:
+      type: string
+      enum: [active, suspended]
+      examples:
+        - active
+
+    LoginMethod:
+      type: string
+      enum: [password, google]
+      examples:
+        - google
+
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+      description: E-mail único entre as contas, sem diferenciar maiúsculas (RN-05).
+      examples:
+        - contato@paodatijuca.com.br
+
+    Password:
+      type: string
+      minLength: 8
+      maxLength: 128
+      description: Mínimo de 8 caracteres e diferente do e-mail (RN-08).
+      examples:
+        - "Tijuca#2026"
+
+    TermsVersionId:
+      type: string
+      maxLength: 32
+      description: Identificador da versão dos termos.
+      examples:
+        - "2026-12-01"
+
+    RegisterAccountRequest:
+      type: object
+      required: [role, name, email, password, isAdult, acceptedTermsVersion]
+      properties:
+        role:
+          $ref: "#/components/schemas/SignupRole"
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+          description: Nome da pessoa ou do negócio.
+          examples:
+            - Padaria Pão da Tijuca
+        email:
+          $ref: "#/components/schemas/Email"
+        password:
+          $ref: "#/components/schemas/Password"
+        isAdult:
+          type: boolean
+          description: Declaração de maioridade; precisa ser `true` (RN-02).
+          examples:
+            - true
+        acceptedTermsVersion:
+          $ref: "#/components/schemas/TermsVersionId"
+
+    TokenRequest:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          maxLength: 256
+          description: Token de uso único recebido por e-mail.
+          examples:
+            - "cnf_8f3b2a9e4d6c41b7a0e5f1c2d3b4a596"
+
+    AcceptTermsRequest:
+      type: object
+      required: [version]
+      properties:
+        version:
+          $ref: "#/components/schemas/TermsVersionId"
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          $ref: "#/components/schemas/Email"
+        password:
+          type: string
+          maxLength: 128
+          examples:
+            - "Tijuca#2026"
+
+    GoogleLoginRequest:
+      type: object
+      required: [idToken]
+      properties:
+        idToken:
+          type: string
+          maxLength: 4096
+          description: ID token emitido pelo Google para o cliente do InflueConnect.
+          examples:
+            - eyJhbGciOiJSUzI1NiIsImtpZCI6Imdvb2dsZSJ9.eyJlbWFpbCI6ImNyaWFkb3JhQGdtYWlsLmNvbSJ9.sig
+        signup:
+          $ref: "#/components/schemas/GoogleSignup"
+
+    GoogleSignup:
+      type: object
+      description: Dados de cadastro, exigidos só quando ainda não existe conta para o e-mail do Google.
+      required: [role, isAdult, acceptedTermsVersion]
+      properties:
+        role:
+          $ref: "#/components/schemas/SignupRole"
+        isAdult:
+          type: boolean
+          examples:
+            - true
+        acceptedTermsVersion:
+          $ref: "#/components/schemas/TermsVersionId"
+
+    Session:
+      type: object
+      required: [tokenType, accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt]
+      properties:
+        tokenType:
+          type: string
+          enum: [Bearer]
+          examples:
+            - Bearer
+        accessToken:
+          type: string
+          examples:
+            - eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwMTkzYTViMiJ9.sig
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+          examples:
+            - "2026-12-05T14:00:00Z"
+        refreshToken:
+          type: string
+          description: Token opaco de uso único, rotacionado a cada renovação.
+          examples:
+            - "rt_5c1d9e2f7a3b48c6b0d4e8f1a2c3b4d5"
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+          examples:
+            - "2027-01-04T13:45:00Z"
+
+    MfaChallenge:
+      type: object
+      required: [challengeToken, enrollmentRequired, expiresAt]
+      properties:
+        challengeToken:
+          type: string
+          examples:
+            - "mfa_9a8b7c6d5e4f43a2b1c0d9e8f7a6b5c4"
+        enrollmentRequired:
+          type: boolean
+          description: "`true` no primeiro acesso do administrador: configure antes em `/auth/mfa/enroll`."
+          examples:
+            - false
+        expiresAt:
+          type: string
+          format: date-time
+          examples:
+            - "2026-12-05T13:50:00Z"
+
+    LoginResult:
+      type: object
+      description: Sessão (anunciante e criador) ou desafio de segundo fator (administrador).
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [session, mfaChallenge]
+          examples:
+            - session
+        session:
+          $ref: "#/components/schemas/Session"
+        mfaChallenge:
+          $ref: "#/components/schemas/MfaChallenge"
+      oneOf:
+        - properties:
+            type:
+              const: session
+          required: [session]
+        - properties:
+            type:
+              const: mfaChallenge
+          required: [mfaChallenge]
+
+    MfaEnrollRequest:
+      type: object
+      required: [challengeToken]
+      properties:
+        challengeToken:
+          type: string
+          examples:
+            - "mfa_9a8b7c6d5e4f43a2b1c0d9e8f7a6b5c4"
+
+    MfaEnrollment:
+      type: object
+      required: [otpauthUri, secret]
+      properties:
+        otpauthUri:
+          type: string
+          examples:
+            - "otpauth://totp/InflueConnect:admin%40influeconnect.com.br?secret=JBSWY3DPEHPK3PXP&issuer=InflueConnect"
+        secret:
+          type: string
+          examples:
+            - JBSWY3DPEHPK3PXP
+
+    MfaVerifyRequest:
+      type: object
+      required: [challengeToken, code]
+      properties:
+        challengeToken:
+          type: string
+          examples:
+            - "mfa_9a8b7c6d5e4f43a2b1c0d9e8f7a6b5c4"
+        code:
+          type: string
+          pattern: "^[0-9]{6}$"
+          examples:
+            - "482913"
+
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+          maxLength: 256
+          examples:
+            - "rt_5c1d9e2f7a3b48c6b0d4e8f1a2c3b4d5"
+
+    PasswordResetRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          $ref: "#/components/schemas/Email"
+
+    ResetPasswordRequest:
+      type: object
+      required: [token, newPassword]
+      properties:
+        token:
+          type: string
+          maxLength: 256
+          examples:
+            - "pwr_1e2d3c4b5a6948f7a8b9c0d1e2f3a4b5"
+        newPassword:
+          $ref: "#/components/schemas/Password"
+
+    TermsStatus:
+      type: object
+      required: [acceptedVersion, acceptedAt, currentVersion, upToDate]
+      properties:
+        acceptedVersion:
+          $ref: "#/components/schemas/TermsVersionId"
+        acceptedAt:
+          type: string
+          format: date-time
+          examples:
+            - "2026-12-05T13:42:10Z"
+        currentVersion:
+          $ref: "#/components/schemas/TermsVersionId"
+        upToDate:
+          type: boolean
+          description: "`false` exige novo aceite antes de continuar (RN-04)."
+          examples:
+            - true
+
+    TermsVersion:
+      type: object
+      required: [version, publishedAt, url]
+      properties:
+        version:
+          $ref: "#/components/schemas/TermsVersionId"
+        publishedAt:
+          type: string
+          format: date-time
+          examples:
+            - "2026-12-01T12:00:00Z"
+        url:
+          type: string
+          format: uri
+          examples:
+            - https://influeconnect.com.br/termos/2026-12-01
+
+    AdvertiserSegment:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          pattern: "^[a-z0-9-]+$"
+          maxLength: 64
+          examples:
+            - food-bakery
+        name:
+          type: string
+          examples:
+            - Padarias e confeitarias
+
+    AdvertiserSegmentList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/AdvertiserSegment"
+
+    TargetRegionRequest:
+      type: object
+      description: Região alvo (RN-14). `stateCode` é obrigatório em `state` e `municipality`; `municipalityCode`, só em `municipality`.
+      required: [scope]
+      properties:
+        scope:
+          type: string
+          enum: [national, state, municipality]
+          examples:
+            - municipality
+        stateCode:
+          type: string
+          pattern: "^[A-Z]{2}$"
+          examples:
+            - RJ
+        municipalityCode:
+          type: string
+          pattern: "^[0-9]{7}$"
+          description: Código IBGE do município.
+          examples:
+            - "3304557"
+
+    TargetRegion:
+      allOf:
+        - $ref: "#/components/schemas/TargetRegionRequest"
+        - type: object
+          required: [label]
+          properties:
+            label:
+              type: string
+              description: Nome legível da região.
+              examples:
+                - Rio de Janeiro - RJ
+
+    AdvertiserProfileRequest:
+      type: object
+      required: [segmentId, targetRegion]
+      properties:
+        segmentId:
+          type: string
+          pattern: "^[a-z0-9-]+$"
+          maxLength: 64
+          examples:
+            - food-bakery
+        targetRegion:
+          $ref: "#/components/schemas/TargetRegionRequest"
+
+    AdvertiserProfile:
+      type: object
+      required: [segment, targetRegion]
+      properties:
+        segment:
+          $ref: "#/components/schemas/AdvertiserSegment"
+        targetRegion:
+          $ref: "#/components/schemas/TargetRegion"
+
+    CurrentAccount:
+      type: object
+      required: [id, role, name, email, emailConfirmed, loginMethods, terms, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples:
+            - 0193a5b2-7c1e-7d40-9a3f-2b6c8e4d1a90
+        role:
+          $ref: "#/components/schemas/Role"
+        name:
+          type: string
+          examples:
+            - Padaria Pão da Tijuca
+        email:
+          $ref: "#/components/schemas/Email"
+        emailConfirmed:
+          type: boolean
+          description: Ações de valor nas outras capacidades exigem `true` (RN-07).
+          examples:
+            - true
+        loginMethods:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoginMethod"
+        terms:
+          $ref: "#/components/schemas/TermsStatus"
+        advertiserProfile:
+          description: Presente só para anunciante com perfil salvo.
+          oneOf:
+            - $ref: "#/components/schemas/AdvertiserProfile"
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
+          examples:
+            - "2026-12-05T13:42:10Z"
+
+    AdminAccountSummary:
+      type: object
+      required: [id, role, name, email, status, emailConfirmed, loginMethods, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples:
+            - 0193a5b2-7c1e-7d40-9a3f-2b6c8e4d1a90
+        role:
+          $ref: "#/components/schemas/Role"
+        name:
+          type: string
+          examples:
+            - Padaria Pão da Tijuca
+        email:
+          $ref: "#/components/schemas/Email"
+        status:
+          $ref: "#/components/schemas/AccountStatus"
+        emailConfirmed:
+          type: boolean
+          examples:
+            - true
+        loginMethods:
+          type: array
+          items:
+            $ref: "#/components/schemas/LoginMethod"
+        createdAt:
+          type: string
+          format: date-time
+          examples:
+            - "2026-12-05T13:42:10Z"
+
+    AdminAction:
+      type: object
+      required: [action, reason, performedBy, performedAt]
+      properties:
+        action:
+          type: string
+          enum: [suspend, reactivate]
+          examples:
+            - suspend
+        reason:
+          type: string
+          examples:
+            - Anúncio de bebida alcoólica em violação aos termos.
+        performedBy:
+          type: string
+          format: uuid
+          description: Conta do administrador que executou a ação.
+          examples:
+            - 0193a5b0-1111-7aaa-8bbb-0c0d0e0f1a2b
+        performedAt:
+          type: string
+          format: date-time
+          examples:
+            - "2026-12-06T10:15:00Z"
+
+    AdminAccountDetail:
+      allOf:
+        - $ref: "#/components/schemas/AdminAccountSummary"
+        - type: object
+          required: [terms, adminActions]
+          properties:
+            terms:
+              $ref: "#/components/schemas/TermsStatus"
+            adminActions:
+              type: array
+              description: Histórico de ações administrativas, da mais recente para a mais antiga (RN-11).
+              maxItems: 100
+              items:
+                $ref: "#/components/schemas/AdminAction"
+
+    Pagination:
+      type: object
+      required: [page, size, total, totalPages]
+      properties:
+        page:
+          type: integer
+          examples:
+            - 1
+        size:
+          type: integer
+          examples:
+            - 20
+        total:
+          type: integer
+          examples:
+            - 57
+        totalPages:
+          type: integer
+          examples:
+            - 3
+
+    AdminAccountPage:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminAccountSummary"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    AdminActionRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 500
+          description: Motivo obrigatório da ação (RN-10, RN-11).
+          examples:
+            - Anúncio de bebida alcoólica em violação aos termos.
+
+    State:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+          pattern: "^[A-Z]{2}$"
+          examples:
+            - RJ
+        name:
+          type: string
+          examples:
+            - Rio de Janeiro
+
+    StateList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          maxItems: 27
+          items:
+            $ref: "#/components/schemas/State"
+
+    Municipality:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+          pattern: "^[0-9]{7}$"
+          examples:
+            - "3304557"
+        name:
+          type: string
+          examples:
+            - Rio de Janeiro
+
+    MunicipalityList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          maxItems: 900
+          items:
+            $ref: "#/components/schemas/Municipality"
