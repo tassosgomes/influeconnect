@@ -1,0 +1,68 @@
+{
+  "skills": {
+    "tsg-flow-contract-creator": {
+      "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
+      "computedHash": "ce9303284fba82fda68324852d6b6855b43157e0f8b4c73bf914a92f6d5aaa8d",
+      "skillPath": "skills/tsg-flow-contract-creator/SKILL.md",
+      "source": "tassosgomes/my-skills",
+      "sourceType": "github"
+    },
+    "tsg-flow-implementer": {
+      "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
+      "computedHash": "a179048cb26f26f1a5bfd240abea7e71a27c074041c0b14a24bfc59786ea02ee",
+      "skillPath": "skills/tsg-flow-implementer/SKILL.md",
+      "source": "tassosgomes/my-skills",
+      "sourceType": "github"
+    },
+    "tsg-flow-integrator": {
+      "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
+      "computedHash": "d8c3c3e7d0ae1db21e8ba907cc2f4bc73792d5995116f0f5a743515ce2316437",
+      "skillPath": "skills/tsg-flow-integrator/SKILL.md",
+      "source": "tassosgomes/my-skills",
+      "sourceType": "github"
+    },
+    "tsg-flow-orchestrator-v2": {
+      "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
+      "computedHash": "39bd4ba9c6afd94de87652d0410377a052e4445a20acd23761f5af87964b5924",
+      "skillPath": "skills/tsg-flow-orchestrator-v2/SKILL.md",
+      "source": "tassosgomes/my-skills",
+      "sourceType": "github"
+    },
+    "tsg-flow-prd-creator": {
+      "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
+      "computedHash": "65faddc3298f5317c80bf1cb84998058917a03d689ef518bb4500d83da89c0b1",
+      "skillPath": "skills/tsg-flow-prd-creator/SKILL.md",
+      "source": "tassosgomes/my-skills",
+      "sourceType": "github"
+    },
+    "tsg-flow-product": {
+      "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
+      "computedHash": "0c73ff54b6b9e6bebe498b01da12afc921bea364e1026bc7fda3c3455aa7d918",
+      "skillPath": "skills/tsg-flow-product/SKILL.md",
+      "source": "tassosgomes/my-skills",
+      "sourceType": "github"
+    },
+    "tsg-flow-task-creator": {
+      "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
+      "computedHash": "f7a4889d58b850c099637bb9e2863f383ff60d59c59e303d47d5c77aa0be0b90",
+      "skillPath": "skills/tsg-flow-task-creator/SKILL.md",
+      "source": "tassosgomes/my-skills",
+      "sourceType": "github"
+    },
+    "tsg-flow-techspec-creator": {
+      "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
+      "computedHash": "5b3bb4010dee265e3a37e6531a523ab4a688e51c36919fa0fbdaaa952f420d15",
+      "skillPath": "skills/tsg-flow-techspec-creator/SKILL.md",
+      "source": "tassosgomes/my-skills",
+      "sourceType": "github"
+    },
+    "tsg-flow-validator": {
+      "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
+      "computedHash": "2914911696106ad705c799dfa170d672d8fb2240674c4f1705e4f32f78a2a87e",
+      "skillPath": "skills/tsg-flow-validator/SKILL.md",
+      "source": "tassosgomes/my-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
