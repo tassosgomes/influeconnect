@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>InflueConnect.Connections.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\InflueConnect.Infra.Persistence\InflueConnect.Infra.Persistence.csproj" />
+    <ProjectReference Include="..\InflueConnect.Connections.Application\InflueConnect.Connections.Application.csproj" />
+    <ProjectReference Include="..\InflueConnect.Connections.Contracts\InflueConnect.Connections.Contracts.csproj" />
+    <ProjectReference Include="..\InflueConnect.Connections.Infra.Data\InflueConnect.Connections.Infra.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Scrutor" />
+  </ItemGroup>
+
+</Project>

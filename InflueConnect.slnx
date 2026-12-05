@@ -1,0 +1,78 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InflueConnect.SharedKernel/InflueConnect.SharedKernel.csproj" />
+    <Project Path="src/InflueConnect.Infra.Persistence/InflueConnect.Infra.Persistence.csproj" />
+    <Project Path="src/InflueConnect.Infra.Observability/InflueConnect.Infra.Observability.csproj" />
+    <Project Path="src/InflueConnect.Api/InflueConnect.Api.csproj" />
+    <Project Path="src/InflueConnect.Worker/InflueConnect.Worker.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Accounts/">
+    <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Contracts/InflueConnect.Accounts.Contracts.csproj" />
+    <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Domain/InflueConnect.Accounts.Domain.csproj" />
+    <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Application/InflueConnect.Accounts.Application.csproj" />
+    <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Infra.Data/InflueConnect.Accounts.Infra.Data.csproj" />
+    <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Api/InflueConnect.Accounts.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Creators/">
+    <Project Path="src/Modules/Creators/InflueConnect.Creators.Contracts/InflueConnect.Creators.Contracts.csproj" />
+    <Project Path="src/Modules/Creators/InflueConnect.Creators.Domain/InflueConnect.Creators.Domain.csproj" />
+    <Project Path="src/Modules/Creators/InflueConnect.Creators.Application/InflueConnect.Creators.Application.csproj" />
+    <Project Path="src/Modules/Creators/InflueConnect.Creators.Infra.Data/InflueConnect.Creators.Infra.Data.csproj" />
+    <Project Path="src/Modules/Creators/InflueConnect.Creators.Api/InflueConnect.Creators.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Verification/">
+    <Project Path="src/Modules/Verification/InflueConnect.Verification.Contracts/InflueConnect.Verification.Contracts.csproj" />
+    <Project Path="src/Modules/Verification/InflueConnect.Verification.Domain/InflueConnect.Verification.Domain.csproj" />
+    <Project Path="src/Modules/Verification/InflueConnect.Verification.Application/InflueConnect.Verification.Application.csproj" />
+    <Project Path="src/Modules/Verification/InflueConnect.Verification.Infra.Data/InflueConnect.Verification.Infra.Data.csproj" />
+    <Project Path="src/Modules/Verification/InflueConnect.Verification.Api/InflueConnect.Verification.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Discovery/">
+    <Project Path="src/Modules/Discovery/InflueConnect.Discovery.Contracts/InflueConnect.Discovery.Contracts.csproj" />
+    <Project Path="src/Modules/Discovery/InflueConnect.Discovery.Domain/InflueConnect.Discovery.Domain.csproj" />
+    <Project Path="src/Modules/Discovery/InflueConnect.Discovery.Application/InflueConnect.Discovery.Application.csproj" />
+    <Project Path="src/Modules/Discovery/InflueConnect.Discovery.Infra.Data/InflueConnect.Discovery.Infra.Data.csproj" />
+    <Project Path="src/Modules/Discovery/InflueConnect.Discovery.Api/InflueConnect.Discovery.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Connections/">
+    <Project Path="src/Modules/Connections/InflueConnect.Connections.Contracts/InflueConnect.Connections.Contracts.csproj" />
+    <Project Path="src/Modules/Connections/InflueConnect.Connections.Domain/InflueConnect.Connections.Domain.csproj" />
+    <Project Path="src/Modules/Connections/InflueConnect.Connections.Application/InflueConnect.Connections.Application.csproj" />
+    <Project Path="src/Modules/Connections/InflueConnect.Connections.Infra.Data/InflueConnect.Connections.Infra.Data.csproj" />
+    <Project Path="src/Modules/Connections/InflueConnect.Connections.Api/InflueConnect.Connections.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Engagements/">
+    <Project Path="src/Modules/Engagements/InflueConnect.Engagements.Contracts/InflueConnect.Engagements.Contracts.csproj" />
+    <Project Path="src/Modules/Engagements/InflueConnect.Engagements.Domain/InflueConnect.Engagements.Domain.csproj" />
+    <Project Path="src/Modules/Engagements/InflueConnect.Engagements.Application/InflueConnect.Engagements.Application.csproj" />
+    <Project Path="src/Modules/Engagements/InflueConnect.Engagements.Infra.Data/InflueConnect.Engagements.Infra.Data.csproj" />
+    <Project Path="src/Modules/Engagements/InflueConnect.Engagements.Api/InflueConnect.Engagements.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Billing/">
+    <Project Path="src/Modules/Billing/InflueConnect.Billing.Contracts/InflueConnect.Billing.Contracts.csproj" />
+    <Project Path="src/Modules/Billing/InflueConnect.Billing.Domain/InflueConnect.Billing.Domain.csproj" />
+    <Project Path="src/Modules/Billing/InflueConnect.Billing.Application/InflueConnect.Billing.Application.csproj" />
+    <Project Path="src/Modules/Billing/InflueConnect.Billing.Infra.Data/InflueConnect.Billing.Infra.Data.csproj" />
+    <Project Path="src/Modules/Billing/InflueConnect.Billing.Api/InflueConnect.Billing.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Reputation/">
+    <Project Path="src/Modules/Reputation/InflueConnect.Reputation.Contracts/InflueConnect.Reputation.Contracts.csproj" />
+    <Project Path="src/Modules/Reputation/InflueConnect.Reputation.Domain/InflueConnect.Reputation.Domain.csproj" />
+    <Project Path="src/Modules/Reputation/InflueConnect.Reputation.Application/InflueConnect.Reputation.Application.csproj" />
+    <Project Path="src/Modules/Reputation/InflueConnect.Reputation.Infra.Data/InflueConnect.Reputation.Infra.Data.csproj" />
+    <Project Path="src/Modules/Reputation/InflueConnect.Reputation.Api/InflueConnect.Reputation.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Escrow/">
+    <Project Path="src/Modules/Escrow/InflueConnect.Escrow.Contracts/InflueConnect.Escrow.Contracts.csproj" />
+    <Project Path="src/Modules/Escrow/InflueConnect.Escrow.Domain/InflueConnect.Escrow.Domain.csproj" />
+    <Project Path="src/Modules/Escrow/InflueConnect.Escrow.Application/InflueConnect.Escrow.Application.csproj" />
+    <Project Path="src/Modules/Escrow/InflueConnect.Escrow.Infra.Data/InflueConnect.Escrow.Infra.Data.csproj" />
+    <Project Path="src/Modules/Escrow/InflueConnect.Escrow.Api/InflueConnect.Escrow.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/InflueConnect.Tests.Common/InflueConnect.Tests.Common.csproj" />
+    <Project Path="tests/InflueConnect.ArchitectureTests/InflueConnect.ArchitectureTests.csproj" />
+    <Project Path="tests/InflueConnect.UnitTests/InflueConnect.UnitTests.csproj" />
+    <Project Path="tests/InflueConnect.IntegrationTests/InflueConnect.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

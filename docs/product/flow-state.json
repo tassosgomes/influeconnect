@@ -283,17 +283,17 @@
     "services": [
       {
         "name": "influeconnect-api",
-        "path": null,
+        "path": "src/InflueConnect.Api",
         "phase": null
       },
       {
         "name": "influeconnect-worker",
-        "path": null,
+        "path": "src/InflueConnect.Worker",
         "phase": null
       },
       {
         "name": "influeconnect-web",
-        "path": null,
+        "path": "web",
         "phase": null
       }
     ],

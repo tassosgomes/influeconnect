@@ -1,0 +1,117 @@
+name: influeconnect
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: influeconnect-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-influeconnect}
+      POSTGRES_USER: ${POSTGRES_USER:-influeconnect}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-influeconnect} -d ${POSTGRES_DB:-influeconnect}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: src/InflueConnect.Api/Dockerfile
+    container_name: influeconnect-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-influeconnect};Username=${POSTGRES_USER:-influeconnect};Password=${POSTGRES_PASSWORD:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      Sentry__Dsn: ${SENTRY_DSN:-}
+      Storage__AccountId: ${R2_ACCOUNT_ID:-}
+      Storage__Endpoint: ${R2_ENDPOINT:-}
+      Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
+      Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
+      Storage__FilesBucket: ${R2_BUCKET_FILES:-}
+      Email__ResendApiKey: ${RESEND_API_KEY:-}
+      Email__FromEmail: ${RESEND_FROM_EMAIL:-}
+      Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  worker:
+    build:
+      context: .
+      dockerfile: src/InflueConnect.Worker/Dockerfile
+    container_name: influeconnect-worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:8081
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-influeconnect};Username=${POSTGRES_USER:-influeconnect};Password=${POSTGRES_PASSWORD:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      Sentry__Dsn: ${SENTRY_DSN:-}
+      Storage__AccountId: ${R2_ACCOUNT_ID:-}
+      Storage__Endpoint: ${R2_ENDPOINT:-}
+      Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
+      Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
+      Storage__FilesBucket: ${R2_BUCKET_FILES:-}
+      Email__ResendApiKey: ${RESEND_API_KEY:-}
+      Email__FromEmail: ${RESEND_FROM_EMAIL:-}
+      Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8081/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: influeconnect-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_BASE_URL: ${API_BASE_URL:-http://api:8080}
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8080}
+      NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  postgres_data:
