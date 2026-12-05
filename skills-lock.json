@@ -21,6 +21,13 @@
       "source": "tassosgomes/my-skills",
       "sourceType": "github"
     },
+    "tsg-flow-next": {
+      "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
+      "computedHash": "044e9c947d5ded3e02776bd4d1d4a709a49e627e7b296cb7b6935aae7eb93203",
+      "skillPath": "skills/tsg-flow-next/SKILL.md",
+      "source": "tassosgomes/my-skills",
+      "sourceType": "github"
+    },
     "tsg-flow-orchestrator-v2": {
       "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
       "computedHash": "39bd4ba9c6afd94de87652d0410377a052e4445a20acd23761f5af87964b5924",
