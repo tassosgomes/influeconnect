@@ -1,0 +1,302 @@
+{
+  "schema": "tsg-flow-state/1",
+  "product": "influeconnect",
+  "updated": "2026-12-05",
+  "artifacts": {
+    "vision": "docs/product/vision.md",
+    "domain-map": "docs/product/domain-map.md",
+    "architecture-baseline": "docs/product/architecture-baseline.md",
+    "capability-backlog": "docs/product/capabilities.md"
+  },
+  "capability_stages": [
+    "backlog",
+    "domain",
+    "prd",
+    "contract",
+    "techspec",
+    "tasks",
+    "in_progress",
+    "done",
+    "descartada"
+  ],
+  "capabilities": [
+    {
+      "id": "CAP-001",
+      "stage": "backlog",
+      "mvp_order": 1
+    },
+    {
+      "id": "CAP-002",
+      "stage": "backlog",
+      "mvp_order": 2
+    },
+    {
+      "id": "CAP-003",
+      "stage": "backlog",
+      "mvp_order": 3
+    },
+    {
+      "id": "CAP-004",
+      "stage": "backlog",
+      "mvp_order": 4
+    },
+    {
+      "id": "CAP-005",
+      "stage": "backlog",
+      "mvp_order": 5
+    },
+    {
+      "id": "CAP-006",
+      "stage": "backlog",
+      "mvp_order": 6
+    },
+    {
+      "id": "CAP-007",
+      "stage": "backlog",
+      "mvp_order": 7
+    },
+    {
+      "id": "CAP-008",
+      "stage": "backlog"
+    },
+    {
+      "id": "CAP-008",
+      "stage": "backlog"
+    },
+    {
+      "id": "CAP-009",
+      "stage": "backlog"
+    },
+    {
+      "id": "CAP-010",
+      "stage": "backlog"
+    },
+    {
+      "id": "CAP-011",
+      "stage": "backlog"
+    },
+    {
+      "id": "CAP-012",
+      "stage": "backlog"
+    },
+    {
+      "id": "CAP-013",
+      "stage": "backlog"
+    },
+    {
+      "id": "CAP-014",
+      "stage": "backlog"
+    },
+    {
+      "id": "CAP-015",
+      "stage": "backlog"
+    },
+    {
+      "id": "CAP-016",
+      "stage": "backlog"
+    },
+    {
+      "id": "CAP-017",
+      "stage": "backlog"
+    },
+    {
+      "id": "CAP-018",
+      "stage": "backlog"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "NA8",
+      "what": "Iniciar CAP-001 (Cadastro e acesso) com tsg-flow-next",
+      "skill": "tsg-flow-next",
+      "blocked_by": []
+    },
+    {
+      "id": "NA9",
+      "what": "Fundação: repositório da API/Worker/Web, Compose local, CI no GitHub Actions, VPS Hostinger, R2, Sentry, Resend",
+      "skill": "fora do fluxo (Fase 0)",
+      "blocked_by": []
+    }
+  ],
+  "open_decisions": [
+    {
+      "id": "OD2",
+      "ref": "vision.md OD2",
+      "what": "Meta numérica e período de contratações confirmadas do MVP",
+      "owner": "sócios",
+      "blocks": []
+    },
+    {
+      "id": "OD8",
+      "ref": "vision.md OD8",
+      "what": "Validação jurídica de termos, LGPD e CONAR antes do lançamento (bloqueia o lançamento em produção, não o desenvolvimento)",
+      "owner": "sócios + jurídico",
+      "blocks": []
+    },
+    {
+      "id": "OD9",
+      "ref": "vision.md OD9",
+      "what": "Agências como público próprio",
+      "owner": "sócios",
+      "blocks": []
+    },
+    {
+      "id": "OD10",
+      "ref": "vision.md OD10",
+      "what": "YouTube e outras redes em alguma fase",
+      "owner": "sócios",
+      "blocks": []
+    },
+    {
+      "id": "OD11",
+      "ref": "architecture-baseline.md AB6",
+      "what": "Provedor da Contratação Protegida (com ADR)",
+      "owner": "sócios",
+      "blocks": [
+        "CAP-014",
+        "CAP-015",
+        "CAP-016",
+        "CAP-017",
+        "CAP-018"
+      ]
+    },
+    {
+      "id": "OD12",
+      "ref": "domain-map.md Pontos de atenção",
+      "what": "Regra do direito de contato: quem inicia e se responder a candidatura do mural consome passe/crédito",
+      "owner": "Tasso (decide no PRD de CAP-008)",
+      "blocks": [
+        "CAP-008"
+      ]
+    },
+    {
+      "id": "OD13",
+      "ref": "vision.md OD3 (parte restante)",
+      "what": "Preços e regras do destaque e do plano Pro do criador",
+      "owner": "sócios",
+      "blocks": [
+        "CAP-010",
+        "CAP-011"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "what": "Modelo de negócio",
+      "decision": "Híbrido: etapa 1 encontro de partes (sem intermediar pagamento; receita por passe/créditos do anunciante e destaque/Pro do criador); etapa 2 Contratação Protegida opcional quando a receita mensal sustentar a operação",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D2",
+      "what": "Alcance e piloto",
+      "decision": "Nacional (Brasil), com lançamento piloto no Rio de Janeiro/RJ",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D3",
+      "what": "Público de criadores",
+      "decision": "Somente nano e micro influenciadores",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D4",
+      "what": "Verificação de seguidores no MVP",
+      "decision": "Manual",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D5",
+      "what": "Critério de sucesso do MVP",
+      "decision": "Contratações confirmadas",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D6",
+      "what": "Aprovação da visão",
+      "decision": "vision.md v1.0 aprovada",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D7",
+      "what": "Aprovação do Domain Map",
+      "decision": "domain-map.md v1.0 aprovado (9 domínios)",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D8",
+      "what": "Aprovação do baseline arquitetural",
+      "decision": "architecture-baseline.md v1.0 aprovado; ADR-001, 002 e 003 Accepted",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D9",
+      "what": "Armazenamento de arquivos",
+      "decision": "Cloudflare R2 para arquivos da aplicação e backups",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D10",
+      "what": "Idade mínima (OD5)",
+      "decision": "Somente maiores de 18 anos",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D11",
+      "what": "Faixas de porte (OD4)",
+      "decision": "Nano: 1 mil a 10 mil seguidores; micro: 10 mil a 100 mil; mínimo de 1 mil para entrar",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D12",
+      "what": "Preços do anunciante (OD3, parte)",
+      "decision": "Passe do Anunciante R$ 29,90/mês; crédito avulso R$ 9,99 por contato. Destaque e Pro seguem em OD13",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D13",
+      "what": "Confirmação da contratação (OD7)",
+      "decision": "Uma parte declara e a outra confirma; sem confirmação em X dias (prazo no PRD de CAP-007) a contratação fica não confirmada e não conta",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D14",
+      "what": "Gatilho da Contratação Protegida (OD1)",
+      "decision": "Receita mensal acima de R$ 2 mil por 3 meses seguidos habilita o início do desenvolvimento da Fase 3",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D15",
+      "what": "Categorias de anunciante proibidas (OD6)",
+      "decision": "Proibidas: apostas e jogos de azar (bets, cassinos online e similares), bebidas alcoólicas, conteúdo adulto e produtos de saúde. Escopo exato de 'produtos de saúde' definido no PRD de CAP-001",
+      "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D16",
+      "what": "Aprovação do backlog",
+      "decision": "capabilities.md v1.0 aprovado (18 capacidades; MVP CAP-001 a CAP-007)",
+      "decided_at": "2026-12-05"
+    }
+  ],
+  "foundation": {
+    "status": "pending",
+    "services": [
+      {
+        "name": "influeconnect-api",
+        "path": null,
+        "phase": null
+      },
+      {
+        "name": "influeconnect-worker",
+        "path": null,
+        "phase": null
+      },
+      {
+        "name": "influeconnect-web",
+        "path": null,
+        "phase": null
+      }
+    ],
+    "platform_ready": false
+  }
+}
