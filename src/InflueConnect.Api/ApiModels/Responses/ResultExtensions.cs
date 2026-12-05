@@ -1,0 +1,48 @@
+using System.Diagnostics;
+using InflueConnect.SharedKernel.Results;
+
+namespace InflueConnect.Api.ApiModels.Responses;
+
+public static class ResultExtensions
+{
+    public static IResult ToProblemResult(this Result result, HttpContext httpContext)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        ArgumentNullException.ThrowIfNull(httpContext);
+
+        if (result.IsSuccess)
+        {
+            throw new InvalidOperationException("Cannot convert a successful result to a ProblemDetails response.");
+        }
+
+        var error = result.Error;
+        var (status, type, title) = error.Type switch
+        {
+            ErrorType.Validation => (StatusCodes.Status400BadRequest, "/problems/validation-error", "Validation error"),
+            ErrorType.NotFound => (StatusCodes.Status404NotFound, "/problems/not-found", "Resource not found"),
+            ErrorType.BusinessRule => (StatusCodes.Status422UnprocessableEntity, "/problems/business-rule-violation", "Business rule violation"),
+            ErrorType.Conflict => (StatusCodes.Status409Conflict, "/problems/conflict", "Conflict"),
+            ErrorType.Forbidden => (StatusCodes.Status403Forbidden, "/problems/forbidden", "Forbidden"),
+            ErrorType.Unauthorized => (StatusCodes.Status401Unauthorized, "/problems/unauthorized", "Unauthorized"),
+            _ => (StatusCodes.Status500InternalServerError, "/problems/unexpected-error", "Unexpected error")
+        };
+
+        var detail = status >= StatusCodes.Status500InternalServerError
+            ? "An unexpected error occurred while processing the request."
+            : error.Message;
+
+        var traceId = Activity.Current?.Id ?? httpContext.TraceIdentifier;
+
+        return TypedResults.Problem(
+            detail: detail,
+            instance: httpContext.Request.Path,
+            statusCode: status,
+            title: title,
+            type: type,
+            extensions: new Dictionary<string, object?>
+            {
+                ["code"] = error.Code,
+                ["traceId"] = traceId
+            });
+    }
+}

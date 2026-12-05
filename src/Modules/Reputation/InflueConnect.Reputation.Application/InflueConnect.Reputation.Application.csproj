@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>InflueConnect.Reputation.Application</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\InflueConnect.SharedKernel\InflueConnect.SharedKernel.csproj" />
+    <ProjectReference Include="..\InflueConnect.Reputation.Contracts\InflueConnect.Reputation.Contracts.csproj" />
+    <ProjectReference Include="..\InflueConnect.Reputation.Domain\InflueConnect.Reputation.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+  </ItemGroup>
+
+</Project>

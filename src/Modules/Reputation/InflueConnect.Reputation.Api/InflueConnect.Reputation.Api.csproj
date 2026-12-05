@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>InflueConnect.Reputation.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\InflueConnect.Infra.Persistence\InflueConnect.Infra.Persistence.csproj" />
+    <ProjectReference Include="..\InflueConnect.Reputation.Application\InflueConnect.Reputation.Application.csproj" />
+    <ProjectReference Include="..\InflueConnect.Reputation.Contracts\InflueConnect.Reputation.Contracts.csproj" />
+    <ProjectReference Include="..\InflueConnect.Reputation.Infra.Data\InflueConnect.Reputation.Infra.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Scrutor" />
+  </ItemGroup>
+
+</Project>

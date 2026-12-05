@@ -1,1 +1,35 @@
+# IDE / Editor
 .vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# .NET
+bin/
+obj/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+appsettings.Local.json
+appsettings.*.Local.json
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+web/tsconfig.tsbuildinfo
+web/.env*
+!web/.env.example
+
+# Docker / Local secrets
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db

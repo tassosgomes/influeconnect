@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>InflueConnect.Escrow.Infra.Data</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\InflueConnect.Infra.Persistence\InflueConnect.Infra.Persistence.csproj" />
+    <ProjectReference Include="..\InflueConnect.Escrow.Application\InflueConnect.Escrow.Application.csproj" />
+    <ProjectReference Include="..\InflueConnect.Escrow.Domain\InflueConnect.Escrow.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>InflueConnect.Connections.Infra.Data</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\InflueConnect.Infra.Persistence\InflueConnect.Infra.Persistence.csproj" />
+    <ProjectReference Include="..\InflueConnect.Connections.Application\InflueConnect.Connections.Application.csproj" />
+    <ProjectReference Include="..\InflueConnect.Connections.Domain\InflueConnect.Connections.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

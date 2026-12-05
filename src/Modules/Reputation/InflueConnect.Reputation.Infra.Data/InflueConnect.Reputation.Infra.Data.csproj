@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>InflueConnect.Reputation.Infra.Data</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\InflueConnect.Infra.Persistence\InflueConnect.Infra.Persistence.csproj" />
+    <ProjectReference Include="..\InflueConnect.Reputation.Application\InflueConnect.Reputation.Application.csproj" />
+    <ProjectReference Include="..\InflueConnect.Reputation.Domain\InflueConnect.Reputation.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
