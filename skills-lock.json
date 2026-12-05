@@ -1,5 +1,12 @@
 {
   "skills": {
+    "dotnet": {
+      "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
+      "computedHash": "6e0890b1bedcb2c230fa9d73697584326180eedc0dd94bdced3de5fcb56fc99c",
+      "skillPath": "skills/dotnet/SKILL.md",
+      "source": "tassosgomes/my-skills",
+      "sourceType": "github"
+    },
     "tsg-flow-contract-creator": {
       "commit": "8c6288963a19b507121cdab4a1bc49a7ae0cd8ce",
       "computedHash": "ce9303284fba82fda68324852d6b6855b43157e0f8b4c73bf914a92f6d5aaa8d",
