@@ -26,7 +26,15 @@ public static class ObservabilityExtensions
     {
         "Authorization",
         "Cookie",
-        "Referer"
+        "Referer",
+        "X-Forwarded-For",
+        "X-Real-IP",
+        "CF-Connecting-IP",
+        "CF-Connecting-IPv6",
+        "True-Client-IP",
+        "X-Client-IP",
+        "Forwarded",
+        "X-Original-For"
     };
 
     public static WebApplicationBuilder AddObservabilityConfiguration(

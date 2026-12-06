@@ -54,6 +54,7 @@
 (upstream_client_ip) {
 	header_up X-Forwarded-For {client_ip}
 	header_up X-Real-IP {client_ip}
+	header_up -CF-Connecting-IP
 }
 
 # Internal-only container health check listener (not exposed on host)

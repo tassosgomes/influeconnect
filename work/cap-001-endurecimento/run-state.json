@@ -222,6 +222,17 @@
       "task": "4.0",
       "run_id": "run.1r4MuMi3",
       "reason": "blocker 1 da revisão full run.DdSMTbHa"
+    },
+    {
+      "event": "intervention",
+      "task": "4.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "4.0",
+      "run_id": "run.tcxA97PL",
+      "attempt": 2
     }
   ]
 }
