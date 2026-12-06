@@ -437,7 +437,7 @@
       {
         "name": "anel-foco",
         "value": "0 0 0 2px #FFFFFF, 0 0 0 5px #F2551D",
-        "purpose": "Foco visível de todo controle: 2px de folga branca dentro de anel urucum vivo."
+        "purpose": "Foco de botões, cards de papel e caixas de seleção: 2px de folga branca dentro de anel urucum vivo."
       }
     ],
     "sizes": [
@@ -505,7 +505,15 @@
       "refersTo": "input",
       "description": "Rótulo acima, ajuda abaixo; borda tinta clara que vira urucum no foco e vermelha no erro.",
       "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">E-mail</span><input class=\"ds-input\" type=\"email\" placeholder=\"nome@exemplo.com\"><span class=\"ds-field-help\">Enviamos um link de confirmação para esse e-mail.</span></label>",
-      "css": ".ds-field{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;max-width:340px;} .ds-field-label{font-size:14px;line-height:20px;font-weight:600;color:#2A211C;} .ds-input{font-family:Nunito,ui-rounded,system-ui,sans-serif;height:52px;padding:0 16px;border:1px solid #9C8D82;border-radius:12px;background:#FFFFFF;color:#2A211C;font-size:17px;} .ds-input::placeholder{color:#7A6C63;} .ds-input:focus-visible{outline:none;border:2px solid #F2551D;padding:0 15px;} .ds-input[aria-invalid=true]{border:2px solid #C0352B;} .ds-field-help{font-size:13px;line-height:18px;color:#5C4F47;}"
+      "css": ".ds-field{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;max-width:340px;} .ds-field-label{font-size:14px;line-height:20px;font-weight:600;color:#2A211C;} .ds-input{font-family:Nunito,ui-rounded,system-ui,sans-serif;height:52px;padding:0 16px;border:1.5px solid #9C8D82;border-radius:12px;background:#FFFFFF;color:#2A211C;font-size:17px;} .ds-input::placeholder{color:#7A6C63;} .ds-input:focus-visible{outline:none;border:2px solid #D2410C;padding:0 15px;} .ds-input[aria-invalid=true]{border:2px solid #C0352B;} .ds-field-help{font-size:13px;line-height:18px;color:#5C4F47;}"
+    },
+    {
+      "name": "Lista de opções",
+      "kind": "input",
+      "refersTo": "lista-opcoes",
+      "description": "Lista aberta do campo de seleção no desktop; no celular, a lista nativa.",
+      "html": "<div class=\"ds-lista\" role=\"listbox\" aria-label=\"Situação\"><div class=\"ds-opcao\" role=\"option\" aria-selected=\"true\">Todas<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></div><div class=\"ds-opcao ds-opcao-destaque\" role=\"option\" aria-selected=\"false\">Ativas</div><div class=\"ds-opcao\" role=\"option\" aria-selected=\"false\">Suspensas</div></div>",
+      "css": ".ds-lista{font-family:Nunito,ui-rounded,system-ui,sans-serif;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;width:260px;padding:4px;background:#FFFFFF;border:1px solid #E9DED3;border-radius:12px;box-shadow:0 1px 3px 0 rgba(42,33,28,.05),0 8px 24px -4px rgba(42,33,28,.06);} .ds-opcao{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border-radius:8px;font-size:15px;line-height:22px;color:#2A211C;cursor:pointer;} .ds-opcao:hover,.ds-opcao-destaque{background:#F5E4D2;} .ds-opcao[aria-selected=true]{background:#FFF0E8;font-weight:700;} .ds-opcao svg{color:#D2410C;}"
     },
     {
       "name": "Card de papel",
@@ -513,7 +521,7 @@
       "refersTo": "card-papel",
       "description": "Escolha de papel no cadastro; escolhido ganha borda urucum e plaquinha urucum névoa.",
       "html": "<button class=\"ds-papel\" aria-pressed=\"true\"><span class=\"ds-papel-ico\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/><path d=\"M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4\"/><path d=\"M2 7h20\"/><path d=\"M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7\"/></svg></span><span class=\"ds-papel-frase\">Quero divulgar meu negócio</span><span class=\"ds-papel-papel\">Sou anunciante</span></button>",
-      "css": ".ds-papel{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:170px;padding:16px;text-align:left;background:#FFFFFF;border:1px solid #E9DED3;border-radius:16px;cursor:pointer;box-shadow:0 1px 3px 0 rgba(42,33,28,.05),0 8px 24px -4px rgba(42,33,28,.06);} .ds-papel-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:#F5E4D2;color:#2A211C;} .ds-papel[aria-pressed=true]{border:2px solid #D2410C;padding:15px;} .ds-papel[aria-pressed=true] .ds-papel-ico{background:#FFF0E8;color:#D2410C;} .ds-papel-frase{font-size:15px;line-height:22px;font-weight:700;color:#2A211C;} .ds-papel-papel{font-size:13px;line-height:18px;color:#5C4F47;} .ds-papel:focus-visible{box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px #F2551D;outline:none;}"
+      "css": ".ds-papel{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:170px;padding:16px;text-align:left;background:#FFFFFF;border:1.5px solid #E9DED3;border-radius:24px;cursor:pointer;box-shadow:0 1px 3px 0 rgba(42,33,28,.05),0 8px 24px -4px rgba(42,33,28,.06);} .ds-papel-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#F5E4D2;color:#2A211C;} .ds-papel[aria-pressed=true]{border:2px solid #D2410C;padding:15.5px;} .ds-papel[aria-pressed=true] .ds-papel-ico{background:#FFF0E8;color:#D2410C;} .ds-papel-frase{font-size:15px;line-height:22px;font-weight:700;color:#2A211C;} .ds-papel-papel{font-size:13px;line-height:18px;color:#5C4F47;} .ds-papel:focus-visible{box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px #F2551D;outline:none;}"
     },
     {
       "name": "Selos de estado",
@@ -521,7 +529,7 @@
       "refersTo": "selo-verificado",
       "description": "Vocabulário nomeado de estados; só Verificado é verde.",
       "html": "<div class=\"ds-selos\"><span class=\"ds-selo ds-selo-ok\">Verificado</span><span class=\"ds-selo ds-selo-info\">Em verificação</span><span class=\"ds-selo ds-selo-warn\">E-mail pendente</span><span class=\"ds-selo ds-selo-bad\">Suspensa</span><span class=\"ds-selo\">Ativa</span><span class=\"ds-selo\">Declarado</span></div>",
-      "css": ".ds-selos{display:flex;flex-wrap:wrap;gap:8px;} .ds-selo{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:13px;line-height:18px;font-weight:700;background:#F5E4D2;color:#2A211C;} .ds-selo-ok{background:#E7F5EF;color:#0B6650;} .ds-selo-info{background:#EAF0FB;color:#2F5BA8;} .ds-selo-warn{background:#FFF4D6;color:#8A5A00;} .ds-selo-bad{background:#FDECEA;color:#C0352B;}"
+      "css": ".ds-selos{display:flex;flex-wrap:wrap;gap:8px;} .ds-selo{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:inline-flex;align-items:center;height:28px;box-sizing:border-box;padding:0 12px 0 8px;border-radius:999px;font-size:13px;line-height:18px;font-weight:700;background:#F5E4D2;color:#2A211C;} .ds-selo-ok{background:#E7F5EF;color:#0B6650;} .ds-selo-info{background:#EAF0FB;color:#2F5BA8;} .ds-selo-warn{background:#FFF4D6;color:#8A5A00;} .ds-selo-bad{background:#FDECEA;color:#C0352B;}"
     },
     {
       "name": "Aviso de atenção",
@@ -596,7 +604,7 @@
       "**Do** colar o selo verde ao número verificado e mostrar \"declarado\" em neutro quando não houve verificação.",
       "**Do** usar `font-variant-numeric: tabular-nums` em todo número, preço, data e código.",
       "**Do** manter a ação primária em barra fixa no rodapé, com 52px, e alvos de toque de 44px ou mais.",
-      "**Do** usar o anel de foco duplo (2px branco dentro de 5px urucum vivo) em todo controle focável.",
+      "**Do** usar o anel de foco duplo (2px branco dentro de 5px urucum vivo) em botões, cards de papel e caixas de seleção. Campos usam a borda urucum de 2px e a linha de tabela usa o anel interno de 3px.",
       "**Do** usar linhas com divisória para listas densas e comparar valores sempre na mesma escala."
     ],
     "donts": [
