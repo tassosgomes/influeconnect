@@ -78,11 +78,16 @@ web em Next.js App Router + PostgreSQL 18), seguindo `docs/product/architecture-
      bash scripts/db/migrate-all.sh
    ```
 
-3. Suba toda a stack (Postgres, API, Worker e Web):
+3. Prepare a caixa de saída de desenvolvimento e suba toda a stack:
 
    ```bash
-   docker compose up --build
+   install -d -m 700 .mail-outbox
+   WORKER_USER="$(id -u):$(id -g)" docker compose up --build
    ```
+
+   O Worker grava os e-mails de cadastro em `.mail-outbox/`. Abra o link da mensagem no navegador
+   para verificar a confirmação. Para envio pelo Resend, configure `Email__Mode=resend`, `Email__From`
+   com um remetente verificado e `RESEND_API_KEY` no ambiente.
 
 4. Endpoints disponíveis localmente:
    - **Web:** `http://localhost:3000` (`GET /api/health/live`, `GET /api/health/ready`)

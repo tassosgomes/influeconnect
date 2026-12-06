@@ -13,6 +13,7 @@
     <ProjectReference Include="..\InflueConnect.Accounts.Application\InflueConnect.Accounts.Application.csproj" />
     <ProjectReference Include="..\InflueConnect.Accounts.Contracts\InflueConnect.Accounts.Contracts.csproj" />
     <ProjectReference Include="..\InflueConnect.Accounts.Infra.Data\InflueConnect.Accounts.Infra.Data.csproj" />
+    <ProjectReference Include="..\InflueConnect.Accounts.Infra.Email\InflueConnect.Accounts.Infra.Email.csproj" />
   </ItemGroup>
 
   <ItemGroup>

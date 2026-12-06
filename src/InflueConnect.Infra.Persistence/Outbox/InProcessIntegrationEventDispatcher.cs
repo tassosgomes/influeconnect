@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace InflueConnect.Infra.Persistence.Outbox;
 
 public sealed class InProcessIntegrationEventDispatcher(
-    IServiceProvider serviceProvider,
+    IServiceScopeFactory scopeFactory,
     IntegrationEventRegistry registry,
     ILogger<InProcessIntegrationEventDispatcher> logger) : IIntegrationEventDispatcher
 {
@@ -28,7 +28,9 @@ public sealed class InProcessIntegrationEventDispatcher(
         var handleMethod = handlerInterfaceType.GetMethod(nameof(IIntegrationEventHandler<>.HandleAsync))
             ?? throw new InvalidOperationException($"HandleAsync not found on '{handlerInterfaceType.Name}'.");
 
-        var handlers = serviceProvider.GetServices(handlerInterfaceType);
+        // Each handler invocation owns its changes independently of the locked outbox batch.
+        await using var scope = scopeFactory.CreateAsyncScope();
+        var handlers = scope.ServiceProvider.GetServices(handlerInterfaceType);
         foreach (var handler in handlers)
         {
             if (handler is null)

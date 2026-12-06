@@ -1,9 +1,9 @@
 ---
-status: pending
+status: validating
 task_kind: vertical
 blocked_by: []
-gate: 'dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Register" --minimum-expected-tests 10'
-gate_expect: "10 testes de ponta a ponta passam (exit 0); menos que 10 selecionados → exit 9; nenhum → exit 8"
+gate: 'dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Register" --minimum-expected-tests 9'
+gate_expect: "9 testes de ponta a ponta passam (exit 0); menos que 9 selecionados → exit 9; nenhum → exit 8"
 ---
 
 # 1.0 Cadastro por e-mail e senha com confirmação
@@ -37,13 +37,12 @@ No Worker:
 - Em desenvolvimento, o envio grava o e-mail em `.mail-outbox/`. Com `Email__Mode=resend`, o envio
   usa o Resend.
 
-Confirmação e reenvio:
+Confirmação:
 - `/confirmar-email` lê o token e chama `confirmEmail`: o e-mail fica confirmado (`204`) e
   `contas.email_confirmado.v1` é gravado.
-- Link usado, expirado ou substituído responde `422 ACCOUNTS_TOKEN_INVALID_OR_EXPIRED`, e a página
-  oferece o reenvio.
-- `resendEmailConfirmation` grava `contas.confirmacao_email_solicitada.v1` (`202`). O link anterior
-  deixa de valer, e só o novo confirma.
+- Link usado, expirado ou substituído responde `422 ACCOUNTS_TOKEN_INVALID_OR_EXPIRED`. A página
+  diz que o link não vale mais e leva a `/entrar`, onde a pessoa logada pede um novo link (o
+  reenvio exige sessão e é entregue na 2.0).
 
 Nenhum e-mail, nome ou token aparece no payload do outbox, nos logs ou nos traces. A query `token`
 é removida dos traces, e as páginas `/confirmar-email` e `/redefinir-senha` usam
@@ -51,8 +50,9 @@ Nenhum e-mail, nome ou token aparece no payload do outbox, nos logs ou nos trace
 
 ## Fora do escopo desta task
 
-Login, sessão e qualquer tela logada (2.0); o aviso de e-mail não confirmado na área logada só
-aparece quando houver sessão (2.0). Google (5.0). Perfil do anunciante (4.0).
+Login, sessão e qualquer tela logada (2.0). O aviso de e-mail não confirmado e o **reenvio da
+confirmação** (`resendEmailConfirmation`, que exige sessão pelo contrato) ficam na 2.0 — ajuste de
+plano aprovado em 2026-12-06. Google (5.0). Perfil do anunciante (4.0).
 
 ## Decisões fechadas
 
@@ -77,7 +77,7 @@ aparece quando houver sessão (2.0). Google (5.0). Perfil do anunciante (4.0).
 - **ref:** `src/InflueConnect.Infra.Persistence/Outbox/*` (gravação no outbox na mesma transação; registro de handlers)
 - **ref:** `src/InflueConnect.SharedKernel/SeedWork/IntegrationEvent.cs` (base dos eventos)
 - **ref:** `src/InflueConnect.Infra.Observability/*` (filtro de PII; remoção da query `token`)
-- **ref:** `work/cap-001-cadastro-acesso/api-contract.yaml` (`registerAccount`, `confirmEmail`, `resendEmailConfirmation`, `getCurrentTerms`)
+- **ref:** `work/cap-001-cadastro-acesso/api-contract.yaml` (`registerAccount`, `confirmEmail`, `getCurrentTerms`)
 - **ref:** `.claude/skills/dotnet/` (padrão do time)
 
 ## Verificações do projeto
@@ -103,11 +103,10 @@ pelo cenário manual em "Pronto quando" e pelos checks estáticos acima (ver Ver
 
 ## Pronto quando
 
-- [ ] Gate focalizado passa (exit 0): `dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Register" --minimum-expected-tests 10`
+- [ ] Gate focalizado passa (exit 0): `dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Register" --minimum-expected-tests 9`
 - [ ] Cadastro com e-mail novo responde `202`, cria a conta e grava `conta_criada.v1`; o e-mail aparece em `.mail-outbox/` com o link para `/confirmar-email`.
 - [ ] Cadastro com e-mail existente responde exatamente igual, não cria conta e grava `cadastro_com_email_existente.v1`.
 - [ ] Maioridade, termos desatualizados, senha fora da regra e corpo inválido respondem os `code` do contrato.
 - [ ] Abrir o link confirma o e-mail (`204`); o mesmo link de novo responde `422 ACCOUNTS_TOKEN_INVALID_OR_EXPIRED`.
-- [ ] Depois de um reenvio, o link anterior é recusado e o novo confirma.
 - [ ] As três regras de arquitetura voltam a exigir resultados positivos e passam.
 - [ ] Cenário manual: `docker compose up`, cadastrar em `http://localhost:3000/cadastro`, abrir o link do arquivo em `.mail-outbox/` e ver a confirmação.

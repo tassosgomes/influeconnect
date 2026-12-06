@@ -75,15 +75,13 @@ public sealed class LayerDependencyTest
             .AndShould().NotDependOnAny(SharedKernelEntities)
             .Check(Architecture);
 
-    [Theory(DisplayName = nameof(OnlyModuleCompositionRootUsesInfra))]
-    [MemberData(nameof(ModuleNames))]
+    [Fact(DisplayName = nameof(OnlyModuleCompositionRootUsesInfra))]
     [Trait("Architecture", "Layers - Dependencies")]
-    public void OnlyModuleCompositionRootUsesInfra(string module)
-        => Types().That().Are(ModuleApiLayer(module)).And().AreNot(ModuleApiExtensionsLayer(module))
-            .Should().NotDependOnAny(ModuleInfraLayer(module))
+    public void OnlyModuleCompositionRootUsesInfra()
+        => Types().That().Are(AllModulesLayer).And().ResideInNamespaceMatching(@"\.Api(\.|$)")
+            .And().DoNotResideInNamespaceMatching(@"\.Api\.Extensions(\.|$)")
+            .Should().NotDependOnAny(Types().That().Are(AllModulesLayer).And().ResideInNamespaceMatching(@"\.Infra(\.|$)"))
             .AndShould().NotDependOnAny(EntityFrameworkCore)
-            // Phase 0 has no endpoints/controllers beyond Api.Extensions; remove once module endpoints exist.
-            .WithoutRequiringPositiveResults()
             .Check(Architecture);
 
     [Theory(DisplayName = nameof(HostsReferenceOnlyModuleApiLayers))]

@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using InflueConnect.Infra.Observability.Options;
+using InflueConnect.Infra.Observability.Privacy;
 using InflueConnect.SharedKernel.Observability;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -59,6 +60,7 @@ public static class ObservabilityExtensions
     private static void ConfigureStructuredLogging(WebApplicationBuilder builder)
     {
         builder.Logging.ClearProviders();
+        builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
         builder.Logging.AddJsonConsole(options =>
         {
             options.IncludeScopes = true;
@@ -98,7 +100,8 @@ public static class ObservabilityExtensions
                 })
                 .AddHttpClientInstrumentation()
                 .AddEntityFrameworkCoreInstrumentation()
-                .AddNpgsql())
+                .AddNpgsql()
+                .AddProcessor(new TokenQueryProcessor()))
             .WithMetrics(metrics => metrics
                 .AddMeter(InflueConnectTelemetry.SourceName)
                 .AddAspNetCoreInstrumentation()
@@ -136,22 +139,38 @@ public static class ObservabilityExtensions
             options.Environment = builder.Environment.EnvironmentName;
             options.SendDefaultPii = false;
             options.TracesSampleRate = sampleRate;
-            options.SetBeforeSend((sentryEvent, _) => ScrubPersonalData(sentryEvent));
+            options.SetBeforeSend((sentryEvent, _) =>
+            {
+                sentryEvent.User = new SentryUser();
+                ScrubRequest(sentryEvent.Request);
+                return sentryEvent;
+            });
+            options.SetBeforeSendTransaction(transaction =>
+            {
+                transaction.User = new SentryUser();
+                ScrubRequest(transaction.Request);
+                return transaction;
+            });
         });
     }
 
-    private static SentryEvent ScrubPersonalData(SentryEvent sentryEvent)
+    private static void ScrubRequest(SentryRequest? request)
     {
-        // LGPD guardrail: Sentry is an international processor; never send personal data.
-        sentryEvent.User = new SentryUser();
-        if (sentryEvent.Request is not null)
+        if (request is null)
         {
-            sentryEvent.Request.Cookies = null;
-            sentryEvent.Request.Data = null;
-            sentryEvent.Request.Headers.Remove("Authorization");
-            sentryEvent.Request.Headers.Remove("Cookie");
+            return;
         }
 
-        return sentryEvent;
+        request.Url = TokenQuery.ScrubUrl(request.Url);
+        if (TokenQuery.ContainsToken(request.QueryString))
+        {
+            request.QueryString = null;
+        }
+
+        request.Cookies = null;
+        request.Data = null;
+        request.Headers.Remove("Authorization");
+        request.Headers.Remove("Cookie");
+        request.Headers.Remove("Referer");
     }
 }

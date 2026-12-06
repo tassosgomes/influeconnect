@@ -36,7 +36,7 @@ jobs:
       - name: Build solution
         run: dotnet build InflueConnect.slnx --no-restore --configuration Debug
 
-      - name: Run tests (Architecture, Unit, Integration)
+      - name: Run tests (Architecture, Unit, Integration, EndToEnd)
         run: dotnet test InflueConnect.slnx --no-build --configuration Debug
 
       - name: Check pending EF Core model changes
@@ -74,6 +74,21 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  contracts:
+    name: OpenAPI contract lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+
+      - name: Lint OpenAPI contracts
+        run: npx --yes @stoplight/spectral-cli lint 'work/**/api-contract.yaml' --ruleset .claude/skills/tsg-flow-contract-creator/rulesets/openapi.yaml --fail-severity=error
 
   docker:
     name: Docker images & Compose validation

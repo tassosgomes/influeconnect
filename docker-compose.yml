@@ -40,8 +40,7 @@ services:
       Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
       Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
       Storage__FilesBucket: ${R2_BUCKET_FILES:-}
-      Email__ResendApiKey: ${RESEND_API_KEY:-}
-      Email__FromEmail: ${RESEND_FROM_EMAIL:-}
+      App__WebBaseUrl: ${App__WebBaseUrl:-http://localhost:3000}
       Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
       Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
       Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
@@ -60,6 +59,7 @@ services:
       context: .
       dockerfile: src/InflueConnect.Worker/Dockerfile
     container_name: influeconnect-worker
+    user: ${WORKER_USER:-app}
     restart: unless-stopped
     depends_on:
       postgres:
@@ -75,10 +75,14 @@ services:
       Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
       Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
       Storage__FilesBucket: ${R2_BUCKET_FILES:-}
+      App__WebBaseUrl: ${App__WebBaseUrl:-http://localhost:3000}
+      Email__Mode: ${Email__Mode:-file}
+      Email__From: ${Email__From:-${RESEND_FROM_EMAIL:-InflueConnect <dev@influeconnect.test>}}
       Email__ResendApiKey: ${RESEND_API_KEY:-}
-      Email__FromEmail: ${RESEND_FROM_EMAIL:-}
       Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
       Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+    volumes:
+      - ./.mail-outbox:/app/.mail-outbox
     ports:
       - "8081:8081"
     healthcheck:

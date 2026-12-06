@@ -1,0 +1,23 @@
+export type CurrentTerms = {
+  version: string;
+  publishedAt: string;
+  url: string;
+};
+
+export type AccountProblem = {
+  code?: string;
+  errors?: Record<string, string[]>;
+};
+
+export async function accountsApi(path: string, body?: Record<string, unknown>) {
+  const apiBase = process.env.API_BASE_URL || "http://localhost:8080";
+  return fetch(new URL(`/api/v1${path}`, apiBase), {
+    cache: "no-store",
+    signal: AbortSignal.timeout(10000),
+    ...(body && {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  });
+}

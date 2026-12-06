@@ -1,0 +1,17 @@
+using InflueConnect.Accounts.Domain.Entities;
+using InflueConnect.Accounts.Domain.Repositories;
+using InflueConnect.Accounts.Infra.Data.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace InflueConnect.Accounts.Infra.Data.Repositories;
+
+public sealed class AccountRepository(AccountsDbContext dbContext) : IAccountRepository
+{
+    public Task<Account?> FindByEmailAsync(string email, CancellationToken cancellationToken)
+        => dbContext.Set<Account>().SingleOrDefaultAsync(account => account.Email == email, cancellationToken);
+
+    public Task<Account> GetAsync(Guid id, CancellationToken cancellationToken)
+        => dbContext.Set<Account>().SingleAsync(account => account.Id == id, cancellationToken);
+
+    public void Add(Account account) => dbContext.Set<Account>().Add(account);
+}

@@ -36,3 +36,6 @@ Thumbs.db
 
 # TSG Flow delegate logs (local, never commit)
 .tsg-flow/
+
+# Development email deliveries
+.mail-outbox/

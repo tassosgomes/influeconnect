@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "branch": "feat/cap-001-cadastro-acesso",
+  "original_base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
+  "base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
+  "target_ref": null,
+  "last_checkpoint": "58307b5cc8f9ce5dc78cdcb0194dc65e595af9d4",
+  "phase": "checkpoint",
+  "active_task": "1.0",
+  "attempt": 3,
+  "max_attempts": 3,
+  "full_attempt": 0,
+  "transport_retries": 0,
+  "specs": [
+    "techspec.md"
+  ],
+  "delivery": "pr",
+  "transport": "herdr",
+  "worktree": "/home/tsgomes/.herdr/worktrees/influeconnect/cap-001",
+  "validated_commit": null,
+  "validated_tree": null,
+  "last_result": {
+    "role": "validator",
+    "mode": "revalidation",
+    "task": "1.0",
+    "run_id": "run.1PEZ1Tr9",
+    "outcome": "approved"
+  },
+  "pending_delegation": {
+    "role": "integrator",
+    "mode": "checkpoint-task",
+    "task": "1.0"
+  },
+  "history": [
+    {
+      "event": "prepare-prd-branch",
+      "run_id": "run.cWsJLkHI",
+      "commit": "58307b5"
+    },
+    {
+      "event": "task_blocked",
+      "task": "1.0",
+      "run_id": "run.RxJRrJhK",
+      "reason": "reenvio de confirmação exige BearerAuth, mas login só existe na 2.0"
+    },
+    {
+      "event": "intervention",
+      "task": "1.0",
+      "decision": "opção (a): reenvio movido para 2.0; techspec v1.1, tasks v1.1; contrato inalterado",
+      "by": "usuário",
+      "round": 2
+    },
+    {
+      "event": "implementation_complete",
+      "task": "1.0",
+      "run_id": "run.QK6iWXD9",
+      "gate": "16 passed (min 9)"
+    },
+    {
+      "event": "rejected",
+      "task": "1.0",
+      "run_id": "run.UObyYrVC",
+      "blockers": [
+        "Identity não configurado (ADR-003/TD-01)",
+        "sem evidência do host Worker e dos adaptadores reais de e-mail"
+      ]
+    },
+    {
+      "event": "fix_complete",
+      "task": "1.0",
+      "run_id": "run.wS1WWJLq",
+      "attempt": 2
+    },
+    {
+      "event": "rejected",
+      "task": "1.0",
+      "run_id": "run.3vXYf1QR",
+      "blockers": [
+        "e-mail aceito pelo validator da aplicação e recusado pelo Identity → 500"
+      ]
+    },
+    {
+      "event": "fix_complete",
+      "task": "1.0",
+      "run_id": "run.Mg9j7SQz",
+      "attempt": 3
+    },
+    {
+      "event": "approved",
+      "task": "1.0",
+      "run_id": "run.1PEZ1Tr9",
+      "attempt": 3
+    }
+  ]
+}

@@ -1,12 +1,21 @@
 using FluentValidation;
+using InflueConnect.Accounts.Api.Endpoints;
 using InflueConnect.Accounts.Application;
+using InflueConnect.Accounts.Application.Common;
+using InflueConnect.Accounts.Application.Interfaces;
+using InflueConnect.Accounts.Application.UseCases.Terms.GetCurrentTerms;
+using InflueConnect.Accounts.Domain.Repositories;
 using InflueConnect.Accounts.Domain.SeedWork;
+using InflueConnect.Accounts.Infra.Data.Identity;
 using InflueConnect.Accounts.Infra.Data.Persistence;
+using InflueConnect.Accounts.Infra.Data.Repositories;
 using InflueConnect.Infra.Persistence.Extensions;
 using InflueConnect.SharedKernel.Application;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
 namespace InflueConnect.Accounts.Api.Extensions;
@@ -22,12 +31,31 @@ public static class AccountsModuleExtensions
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(environment);
 
+        // Accounts stores credentials, addresses and token hashes even in development.
         services.AddModuleDbContext<AccountsDbContext>(
-            configuration,
-            AccountsDbContext.SchemaName,
-            environment.IsDevelopment());
+            configuration, AccountsDbContext.SchemaName, isDevelopment: false);
 
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton(new AccountWebLinks(ReadWebBaseUrl(configuration)));
         services.AddScoped<IAccountsUnitOfWork, AccountsUnitOfWork>();
+        services.AddScoped<IAccountRepository, AccountRepository>();
+        services.AddScoped<ITermsVersions, TermsVersions>();
+        services.AddScoped<IEmailConfirmationTokens, EmailConfirmationTokens>();
+        services.AddScoped<IAccountTransactions, AccountTransactions>();
+        services.AddIdentityCore<AccountCredential>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+            })
+            .AddEntityFrameworkStores<AccountsDbContext>()
+            .AddUserValidator<AccountEmailValidator>();
+
+        services.AddScoped<IPasswordCredentials, PasswordCredentials>();
+        services.AddScoped<IGetCurrentTerms, GetCurrentTerms>();
 
         services.Scan(scan => scan
             .FromAssemblyOf<AccountsApplicationAssembly>()
@@ -43,6 +71,19 @@ public static class AccountsModuleExtensions
     public static IEndpointRouteBuilder MapAccountsModule(this IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
+        endpoints.MapAccountEndpoints();
         return endpoints;
+    }
+
+    private static Uri ReadWebBaseUrl(IConfiguration configuration)
+    {
+        var configuredUrl = configuration["App:WebBaseUrl"] ?? "http://localhost:3000";
+        if (!Uri.TryCreate(configuredUrl, UriKind.Absolute, out var url)
+            || url.Scheme is not ("http" or "https") || url.UserInfo.Length > 0)
+        {
+            throw new InvalidOperationException("App:WebBaseUrl must be an absolute HTTP or HTTPS URL.");
+        }
+
+        return url;
     }
 }

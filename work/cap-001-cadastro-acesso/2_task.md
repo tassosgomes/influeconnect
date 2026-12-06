@@ -2,13 +2,13 @@
 status: pending
 task_kind: vertical
 blocked_by: ["1.0"]
-gate: 'dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Session" --minimum-expected-tests 11'
-gate_expect: "11 testes de ponta a ponta passam (exit 0); menos que 11 selecionados → exit 9; nenhum → exit 8"
+gate: 'dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Session" --minimum-expected-tests 12'
+gate_expect: "12 testes de ponta a ponta passam (exit 0); menos que 12 selecionados → exit 9; nenhum → exit 8"
 ---
 
 # 2.0 Entrar, sair e manter a sessão na web
 
-**Fatia:** V-02 · **Cobre:** RF-05, RN-08 (bloqueio), RN-10 (login de conta suspensa), RN-15 · **Spec:** `techspec.md#v-02-entrar-sair-e-manter-a-sessão-na-web`
+**Fatia:** V-02 · **Cobre:** RF-02 (reenvio), RF-05, RN-07, RN-08 (bloqueio), RN-10 (login de conta suspensa), RN-15 · **Spec:** `techspec.md#v-02-entrar-sair-e-manter-a-sessão-na-web`
 · **ADR:** ADR-001, ADR-003
 
 ## Comportamento
@@ -36,7 +36,11 @@ Renovação e saída:
 
 Rotas autenticadas:
 - `getCurrentAccount` devolve a conta atual. A área logada mostra o aviso de e-mail não confirmado,
-  com o botão de reenvio (`resendEmailConfirmation`, de 1.0).
+  com o botão de reenvio.
+- **Reenvio da confirmação** (movido da 1.0 por exigir sessão, ajuste aprovado em 2026-12-06):
+  `resendEmailConfirmation` grava `contas.confirmacao_email_solicitada.v1` e responde `202`. O
+  handler no Worker emite um novo token de confirmação (48 h) e envia o e-mail, e o link anterior
+  deixa de valer. Com o e-mail já confirmado, a chamada não tem efeito.
 - O **gate de conta** passa a valer: toda chamada autenticada consulta a fachada pública do
   `Accounts`. Um token de acesso ainda válido de conta suspensa recebe
   `403 ACCOUNTS_ACCOUNT_SUSPENDED` na próxima chamada.
@@ -66,7 +70,7 @@ senha (3.0).
 - **modificar:** `docker-compose.yml` e `.env.example` (`Auth__Jwt__*`, `SESSION_SECRET`)
 - **modificar:** `web/src/app/layout.tsx` (cabeçalho de sessão, sair)
 - **ref:** `src/InflueConnect.Api/Authorization/Roles.cs` e `Policies.cs`
-- **ref:** `work/cap-001-cadastro-acesso/api-contract.yaml` (`login`, `refreshSession`, `logout`, `getCurrentAccount`)
+- **ref:** `work/cap-001-cadastro-acesso/api-contract.yaml` (`login`, `refreshSession`, `logout`, `getCurrentAccount`, `resendEmailConfirmation`)
 
 ## Verificações do projeto
 
@@ -90,10 +94,11 @@ pelo cenário manual em "Pronto quando" e pelos checks estáticos acima (ver Ver
 
 ## Pronto quando
 
-- [ ] Gate focalizado passa (exit 0): `dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Session" --minimum-expected-tests 11`
+- [ ] Gate focalizado passa (exit 0): `dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Session" --minimum-expected-tests 12`
 - [ ] Anunciante e criador entram e chegam à sua área; recarregar depois de 15 minutos continua logado.
 - [ ] Senha errada e e-mail inexistente produzem a mesma resposta; a 6ª falha responde `429` com `Retry-After` nos dois casos.
 - [ ] Conta suspensa não entra; um token de acesso válido dela recebe `403` na próxima chamada.
 - [ ] Admin não recebe sessão pelo login (recebe `mfaChallenge`).
 - [ ] Reuso de token de renovação revoga a família; sair apaga o cookie e revoga o token.
 - [ ] Nenhum token aparece no JavaScript do navegador (cookie `HttpOnly`).
+- [ ] Depois de um reenvio pela área logada, o link anterior é recusado e o novo confirma.

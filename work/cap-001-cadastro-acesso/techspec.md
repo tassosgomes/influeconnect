@@ -2,7 +2,7 @@
 tsg_artifact: techspec
 product: influeconnect
 capability: CAP-001
-version: 1.0
+version: 1.1
 status: approved
 updated: 2026-12-05
 sources: work/cap-001-cadastro-acesso/prd.md@1.0, work/cap-001-cadastro-acesso/contracts.md@1.1
@@ -159,8 +159,7 @@ Sem referência visual aprovada. O Impeccable e o Figma entram quando o design d
 
 - **Cobre:** RF-01, RF-02, RN-01, RN-02, RN-03, RN-05, RN-06, RN-08 (regra de senha), RN-15.
 - **Entrada / gatilho:** `/cadastro` (papel, nome, e-mail, senha, maioridade, termos) →
-  `registerAccount`; link do e-mail → `/confirmar-email` → `confirmEmail`; botão "reenviar" →
-  `resendEmailConfirmation`.
+  `registerAccount`; link do e-mail → `/confirmar-email` → `confirmEmail`.
 - **Processamento:**
   - A web lê `getCurrentTerms` para exibir e enviar a versão vigente.
   - O caso de uso valida o formato (400), a maioridade (`ACCOUNTS_ADULT_DECLARATION_REQUIRED`), a
@@ -176,15 +175,13 @@ Sem referência visual aprovada. O Impeccable e o Figma entram quando o design d
     `/esqueci-senha`.
   - `confirmEmail` consome o token (uso único), marca `EmailConfirmed` e grava
     `contas.email_confirmado.v1`.
-  - O reenvio grava `contas.confirmacao_email_solicitada.v1` e só tem efeito se o e-mail não estiver
-    confirmado.
+  - Link inválido leva a pessoa a `/entrar`; o reenvio exige sessão pelo contrato e fica na V-02.
 - **Saída observável:** `202`; e-mail entregue (arquivo em `.mail-outbox/` em desenvolvimento);
   `204` na confirmação; `422 ACCOUNTS_TOKEN_INVALID_OR_EXPIRED` para link usado, expirado ou
   substituído.
 - **Evidência / checkpoint:**
   - Teste de integração (Testcontainers) cobrindo: cadastro novo; cadastro duplicado (mesma
-    resposta, nenhuma conta nova, evento de aviso gravado); confirmação; reenvio que invalida o link
-    anterior.
+    resposta, nenhuma conta nova, evento de aviso gravado); confirmação; link usado ou expirado.
   - Teste de arquitetura sem `WithoutRequiringPositiveResults` nas três regras.
   - Cenário manual com `docker compose up`: cadastrar em `/cadastro`, abrir o link do arquivo em
     `.mail-outbox/` e ver o aviso de e-mail não confirmado sumir.
@@ -207,6 +204,9 @@ Sem referência visual aprovada. O Impeccable e o Figma entram quando o design d
     `401 ACCOUNTS_REFRESH_TOKEN_INVALID`; conta suspensa dá `403`.
   - `logout` revoga o token de renovação informado.
   - O gate de conta passa a valer em todas as rotas autenticadas.
+  - `resendEmailConfirmation` (área logada) grava `contas.confirmacao_email_solicitada.v1`; o handler
+    emite novo token e invalida o anterior; sem efeito se o e-mail já estiver confirmado. Movido da
+    V-01 em 2026-12-06, porque o contrato exige sessão.
 - **Saída observável:**
   - A web leva cada papel à sua área.
   - Recarregar a página depois de 15 minutos continua logado (renovação transparente).
@@ -214,7 +214,7 @@ Sem referência visual aprovada. O Impeccable e o Figma entram quando o design d
   - A 6ª tentativa errada em 15 minutos responde `429`, com ou sem conta para o e-mail.
 - **Evidência / checkpoint:** testes de integração de login (sucesso, credencial inválida, e-mail
   inexistente com resposta idêntica, bloqueio igual para os dois casos, suspensa); rotação e reuso
-  de token de renovação; logout. Teste do gate com token válido de conta suspensa → `403`.
+  de token de renovação; logout; reenvio que invalida o link anterior. Teste do gate com token válido de conta suspensa → `403`.
 - **Bloqueado por:** V-01.
 
 ### V-03: Recuperação de senha
@@ -382,7 +382,8 @@ operações abaixo ficam no módulo `Accounts`, exceto as de regiões (`Creators
 | operationId | Fatia | Caso de uso / origem |
 |---|---|---|
 | `registerAccount` | V-01 | Registrar conta |
-| `confirmEmail`, `resendEmailConfirmation` | V-01 | Confirmar e-mail; solicitar reenvio |
+| `confirmEmail` | V-01 | Confirmar e-mail |
+| `resendEmailConfirmation` | V-02 | Solicitar reenvio (exige sessão) |
 | `getCurrentTerms` | V-01 | Consultar termos vigentes |
 | `login`, `refreshSession`, `logout`, `getCurrentAccount` | V-02 | Entrar; renovar; sair; consultar conta atual |
 | `requestPasswordReset`, `resetPassword` | V-03 | Solicitar e efetivar redefinição |

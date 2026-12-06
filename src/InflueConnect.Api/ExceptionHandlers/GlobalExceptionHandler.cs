@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.Json;
 using FluentValidation;
 using InflueConnect.SharedKernel.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
@@ -22,6 +23,7 @@ public sealed class GlobalExceptionHandler(
 
         var problemDetails = exception switch
         {
+            BadHttpRequestException invalidRequest => CreateBodyProblem(invalidRequest, httpContext, traceId),
             ValidationException validationEx => CreateValidationProblem(validationEx, httpContext, traceId),
             NotFoundException notFoundEx => CreateProblem(
                 StatusCodes.Status404NotFound,
@@ -67,7 +69,8 @@ public sealed class GlobalExceptionHandler(
     {
         if (statusCode >= StatusCodes.Status500InternalServerError)
         {
-            logger.LogError(exception, "Unhandled error while processing request (TraceId: {TraceId})", traceId);
+            logger.LogError("Unhandled {ExceptionType} while processing request (TraceId: {TraceId})",
+                exception.GetType().Name, traceId);
             return;
         }
 
@@ -102,13 +105,46 @@ public sealed class GlobalExceptionHandler(
         return problem;
     }
 
+    private static ProblemDetails CreateBodyProblem(
+        BadHttpRequestException exception,
+        HttpContext httpContext,
+        string traceId)
+    {
+        var problem = CreateProblem(
+            StatusCodes.Status400BadRequest,
+            "/problems/validation-error",
+            "Validation error",
+            "The request body is invalid.",
+            "VALIDATION_ERROR",
+            httpContext,
+            traceId);
+
+        var field = (exception.InnerException as JsonException)?.Path?.ToLowerInvariant() switch
+        {
+            "$.role" => "role",
+            "$.name" => "name",
+            "$.email" => "email",
+            "$.password" => "password",
+            "$.isadult" => "isAdult",
+            "$.acceptedtermsversion" => "acceptedTermsVersion",
+            "$.token" => "token",
+            _ => "body"
+        };
+        problem.Extensions["errors"] = new Dictionary<string, string[]>
+        {
+            [field] = ["Provide a valid value."]
+        };
+
+        return problem;
+    }
+
     private static ProblemDetails CreateUnexpectedProblem(HttpContext httpContext, string traceId)
         => CreateProblem(
             StatusCodes.Status500InternalServerError,
             "/problems/unexpected-error",
             "Unexpected error",
             "An unexpected error occurred while processing the request.",
-            "UNEXPECTED_ERROR",
+            "INTERNAL_ERROR",
             httpContext,
             traceId);
 
@@ -130,7 +166,7 @@ public sealed class GlobalExceptionHandler(
             Instance = httpContext.Request.Path
         };
 
-        problem.Extensions["code"] = code;
+        problem.Extensions["code"] = ErrorCodeMetadata.For(httpContext, code);
         problem.Extensions["traceId"] = traceId;
         return problem;
     }

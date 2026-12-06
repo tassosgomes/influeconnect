@@ -14,8 +14,6 @@ public sealed class ConventionTest
         => Classes().That().ImplementInterface(typeof(IUseCase<,>)).Or().ImplementInterface(typeof(IUseCase<>))
             .Should().BeSealed()
             .AndShould().Be(UseCases)
-            // Phase 0 contains no business use cases yet; remove once CAP-001 adds the first use case.
-            .WithoutRequiringPositiveResults()
             .Check(Architecture);
 
     [Fact(DisplayName = nameof(NoMediatR))]
@@ -30,8 +28,6 @@ public sealed class ConventionTest
     public void EndpointsDoNotUsePersistencePorts()
         => Types().That().Are(Endpoints)
             .Should().NotDependOnAny(PersistencePorts)
-            // Phase 0 contains no business endpoints yet; remove once CAP-001 adds the first endpoint.
-            .WithoutRequiringPositiveResults()
             .Check(Architecture);
 
     [Fact(DisplayName = nameof(HttpContractsDoNotExposeDomainEntities))]

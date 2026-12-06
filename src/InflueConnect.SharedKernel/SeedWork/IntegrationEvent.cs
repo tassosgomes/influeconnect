@@ -1,7 +1,12 @@
+using System.Text.Json.Serialization;
+
 namespace InflueConnect.SharedKernel.SeedWork;
 
-public abstract record IntegrationEvent(string EventType) : IIntegrationEvent
+public abstract record IntegrationEvent([property: JsonIgnore] string EventType) : IIntegrationEvent
 {
-    public Guid EventId { get; } = Guid.CreateVersion7();
-    public DateTime OccurredOn { get; } = DateTime.UtcNow;
+    [JsonInclude]
+    public Guid EventId { get; private init; } = Guid.CreateVersion7();
+
+    [JsonInclude]
+    public DateTime OccurredOn { get; private init; } = DateTime.UtcNow;
 }

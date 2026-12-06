@@ -1,7 +1,8 @@
 using System.Diagnostics;
 using InflueConnect.SharedKernel.Results;
+using Microsoft.AspNetCore.Http;
 
-namespace InflueConnect.Api.ApiModels.Responses;
+namespace InflueConnect.Accounts.Api.ApiModels.Responses;
 
 public static class ResultExtensions
 {

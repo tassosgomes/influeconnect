@@ -1,4 +1,5 @@
 using InflueConnect.Accounts.Api.Extensions;
+using InflueConnect.Api.ExceptionHandlers;
 using InflueConnect.Billing.Api.Extensions;
 using InflueConnect.Connections.Api.Extensions;
 using InflueConnect.Creators.Api.Extensions;
@@ -46,8 +47,9 @@ public static class ModulesExtensions
 
         var v1 = endpoints.MapGroup(ApiVersionPrefix);
 
-        v1.MapAccountsModule()
-            .MapCreatorsModule()
+        v1.MapGroup("").WithMetadata(new ErrorCodeMetadata("ACCOUNTS")).MapAccountsModule();
+
+        v1.MapCreatorsModule()
             .MapVerificationModule()
             .MapDiscoveryModule()
             .MapConnectionsModule()

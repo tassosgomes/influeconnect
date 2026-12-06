@@ -9,6 +9,7 @@ public static class ErrorHandlingExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
 
+        services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = true);
         services.AddProblemDetails(options =>
         {
             options.CustomizeProblemDetails = context =>
@@ -21,10 +22,15 @@ public static class ErrorHandlingExtensions
                         Activity.Current?.Id ?? context.HttpContext.TraceIdentifier;
                 }
 
-                if (!context.ProblemDetails.Extensions.ContainsKey("code"))
-                {
-                    context.ProblemDetails.Extensions["code"] = "UNEXPECTED_ERROR";
-                }
+                var code = (context.ProblemDetails.Extensions.TryGetValue("code", out var value) ? value as string : null)
+                    ?? context.ProblemDetails.Status switch
+                    {
+                        StatusCodes.Status400BadRequest => "VALIDATION_ERROR",
+                        StatusCodes.Status401Unauthorized => "UNAUTHENTICATED",
+                        StatusCodes.Status403Forbidden => "FORBIDDEN",
+                        _ => "INTERNAL_ERROR"
+                    };
+                context.ProblemDetails.Extensions["code"] = ErrorCodeMetadata.For(context.HttpContext, code);
             };
         });
 
