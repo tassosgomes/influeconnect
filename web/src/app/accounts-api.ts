@@ -12,7 +12,7 @@ export type AccountProblem = {
 export async function accountsApi(
   path: string,
   body?: Record<string, unknown>,
-  options?: { accessToken?: string; method?: "POST" },
+  options?: { accessToken?: string; method?: "POST" | "PUT" },
 ) {
   const apiBase = process.env.API_BASE_URL || "http://localhost:8080";
   const headers = new Headers();

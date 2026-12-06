@@ -1,6 +1,7 @@
 using InflueConnect.Accounts.Api.Extensions;
 using InflueConnect.Accounts.Application.Interfaces;
 using InflueConnect.Accounts.Infra.Data.Persistence;
+using InflueConnect.Creators.Infra.Data.Persistence;
 using InflueConnect.Infra.Persistence.Outbox;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -56,6 +57,7 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
         _factory.Services.GetRequiredService<IntegrationEventRegistry>().RegisterAccountsEvents();
         await using var scope = CreateScope();
         await scope.ServiceProvider.GetRequiredService<AccountsDbContext>().Database.MigrateAsync(cancellationToken);
+        await scope.ServiceProvider.GetRequiredService<CreatorsDbContext>().Database.MigrateAsync(cancellationToken);
         Client = _factory.CreateClient();
     }
 

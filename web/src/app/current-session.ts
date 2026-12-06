@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { cache } from "react";
+import type { AdvertiserProfile } from "./anunciante/perfil/advertiser-profile";
 import { accountsApi } from "./accounts-api";
 import { openSession, sealSession, sessionCookieName, sessionCookieOptions, type Session } from "./session-cookie";
 
@@ -7,6 +8,7 @@ export type CurrentAccount = {
   role: "advertiser" | "creator" | "admin";
   name: string;
   emailConfirmed: boolean;
+  advertiserProfile?: AdvertiserProfile | null;
 };
 
 export const readSession = cache(async () => openSession((await cookies()).get(sessionCookieName)?.value));

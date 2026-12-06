@@ -47,7 +47,7 @@ h2 { font-size: 1.5rem; line-height: 1.25; }
 
 p { color: var(--ink-muted); }
 
-button, input { font: inherit; }
+button, input, select { font: inherit; }
 
 .site-header { border-bottom: 1px solid var(--border); }
 
@@ -156,13 +156,14 @@ button, input { font: inherit; }
   font-weight: 700;
 }
 
-.field input {
+.field :is(input, select) {
   min-width: 0;
   width: 100%;
   min-height: 44px;
   padding: .625rem .75rem;
   border: 1px solid var(--outline);
   border-radius: .75rem;
+  background: var(--surface);
   color: var(--ink);
   caret-color: var(--action);
   font-weight: 400;
@@ -277,3 +278,5 @@ button.auth-link {
 
 .sign-out-form { display: flex; align-items: center; gap: .75rem; }
 .account-area { overflow-wrap: anywhere; }
+.account-area > section + form { margin-top: 1rem; }
+.account-area .notice { margin: 0 0 .25rem; color: var(--ink-muted); }

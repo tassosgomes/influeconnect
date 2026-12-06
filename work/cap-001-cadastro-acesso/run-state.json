@@ -4,13 +4,13 @@
   "original_base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
   "base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
   "target_ref": null,
-  "last_checkpoint": "138d37c",
-  "phase": "checkpoint",
+  "last_checkpoint": "f362d35",
+  "phase": "implement",
   "active_task": null,
   "attempt": 1,
   "max_attempts": 3,
   "full_attempt": 0,
-  "transport_retries": 1,
+  "transport_retries": 2,
   "specs": [
     "techspec.md"
   ],
@@ -22,8 +22,8 @@
   "last_result": {
     "role": "integrator",
     "mode": "checkpoint-task",
-    "task": "2.0",
-    "run_id": "run.Ug5gk253",
+    "task": "4.0",
+    "run_id": "run.u2OwqLQw",
     "outcome": "checkpoint_ok"
   },
   "history": [
@@ -143,9 +143,48 @@
       "task": "3.0",
       "run_id": "run.4bTRh2Ek",
       "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "3.0",
+      "commit": "f362d35",
+      "attempts": 1
+    },
+    {
+      "event": "stop",
+      "task": "4.0",
+      "role": "implementer",
+      "transport": "transport_failure",
+      "outcome": null,
+      "run_id": null
+    },
+    {
+      "event": "infra",
+      "task": "4.0",
+      "run_id": "run.yi5QgVVo",
+      "reason": "codex usage limit (5h) — reset 03:36; sem alterações no código; tentativa não consumida"
+    },
+    {
+      "event": "implementation_complete",
+      "task": "4.0",
+      "run_id": "run.pjmfswd2",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "4.0",
+      "run_id": "run.i1KwoVMc",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "4.0",
+      "run_id": "run.u2OwqLQw",
+      "attempts": 1
     }
   ],
   "notes_for_full": [
     "2.0: recomendações não bloqueantes em 2.0_task_review.md (métrica accounts.logins com outcome; testes de partida JWT/reenvio no Worker; limpeza de cookie em 401)"
-  ]
+  ],
+  "pending_delegation": null
 }

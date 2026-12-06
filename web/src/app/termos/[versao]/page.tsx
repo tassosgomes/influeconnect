@@ -23,6 +23,14 @@ export default async function TermsPage({ params }: { params: Promise<{ versao: 
           A InflueConnect aproxima anunciantes e criadores.
           As partes combinam diretamente o preço, a entrega e o pagamento de cada trabalho.
         </p>
+        <h2>Categorias proibidas para anunciantes</h2>
+        <p>
+          Ao aceitar estes termos como anunciante, você declara que não vai anunciar apostas e jogos de azar,
+          bebidas alcoólicas, conteúdo adulto, medicamentos (inclusive os isentos de prescrição),
+          suplementos, produtos com alegação
+          terapêutica e procedimentos médicos ou estéticos invasivos.
+          O descumprimento pode levar à suspensão da conta.
+        </p>
       </article>
     </main>
   );

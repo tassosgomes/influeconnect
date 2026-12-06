@@ -49,8 +49,9 @@ public static class ModulesExtensions
 
         v1.MapGroup("").WithMetadata(new ErrorCodeMetadata("ACCOUNTS")).MapAccountsModule();
 
-        v1.MapCreatorsModule()
-            .MapVerificationModule()
+        v1.MapGroup("").WithMetadata(new ErrorCodeMetadata("CREATORS")).MapCreatorsModule();
+
+        v1.MapVerificationModule()
             .MapDiscoveryModule()
             .MapConnectionsModule()
             .MapEngagementsModule()

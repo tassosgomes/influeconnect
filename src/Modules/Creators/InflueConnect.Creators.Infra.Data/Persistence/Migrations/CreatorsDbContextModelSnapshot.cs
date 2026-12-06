@@ -23,6 +23,49 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.Municipality", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("StateCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("state_code");
+
+                    b.HasKey("Code");
+
+                    b.HasIndex("StateCode")
+                        .HasDatabaseName("ix_municipalities_state_code");
+
+                    b.ToTable("municipalities", "creators");
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.State", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("states", "creators");
+                });
+
             modelBuilder.Entity("InflueConnect.Infra.Persistence.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -69,6 +112,15 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                         .HasFilter("processed_on IS NULL");
 
                     b.ToTable("outbox_messages", "creators");
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.Municipality", b =>
+                {
+                    b.HasOne("InflueConnect.Creators.Domain.Entities.State", null)
+                        .WithMany()
+                        .HasForeignKey("StateCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

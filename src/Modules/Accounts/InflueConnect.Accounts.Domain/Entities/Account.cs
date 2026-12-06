@@ -1,4 +1,6 @@
 using InflueConnect.Accounts.Contracts.Events;
+using InflueConnect.Accounts.Domain.ValueObjects;
+using InflueConnect.SharedKernel.Exceptions;
 using InflueConnect.SharedKernel.SeedWork;
 
 namespace InflueConnect.Accounts.Domain.Entities;
@@ -13,6 +15,7 @@ public sealed class Account : AggregateRoot
     public DateTimeOffset CreatedAt { get; private init; }
     public bool EmailConfirmed { get; private set; }
     public string Status { get; private set; } = "active";
+    public AdvertiserProfile? AdvertiserProfile { get; private set; }
     public IReadOnlyCollection<TermsAcceptance> TermsAcceptances => _termsAcceptances.AsReadOnly();
 
     private Account()
@@ -37,6 +40,16 @@ public sealed class Account : AggregateRoot
 
     public void RecordExistingEmailRegistration()
         => RaiseEvent(new ExistingEmailRegistration(Id));
+
+    public AdvertiserProfile SaveAdvertiserProfile(string segmentId, TargetRegion region)
+    {
+        if (Role != "advertiser")
+        {
+            throw new EntityValidationException("ACCOUNTS_NOT_ADVERTISER", "Only advertisers can save an advertiser profile.");
+        }
+
+        return AdvertiserProfile = AdvertiserProfile.Create(segmentId, region);
+    }
 
     public void RequestEmailConfirmation()
     {

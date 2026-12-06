@@ -10,4 +10,8 @@
     <ProjectReference Include="..\InflueConnect.Creators.Domain\InflueConnect.Creators.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Persistence/Migrations/Data/*.json" />
+  </ItemGroup>
+
 </Project>

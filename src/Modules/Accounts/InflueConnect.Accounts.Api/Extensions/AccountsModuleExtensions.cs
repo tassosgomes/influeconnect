@@ -5,12 +5,14 @@ using InflueConnect.Accounts.Contracts;
 using InflueConnect.Accounts.Application;
 using InflueConnect.Accounts.Application.Common;
 using InflueConnect.Accounts.Application.Interfaces;
+using InflueConnect.Accounts.Application.UseCases.AdvertiserSegments.ListAdvertiserSegments;
 using InflueConnect.Accounts.Application.UseCases.Terms.GetCurrentTerms;
 using InflueConnect.Accounts.Domain.Repositories;
 using InflueConnect.Accounts.Domain.SeedWork;
 using InflueConnect.Accounts.Domain.ValueObjects;
 using InflueConnect.Accounts.Infra.Data.Identity;
 using InflueConnect.Accounts.Infra.Data.Persistence;
+using InflueConnect.Accounts.Infra.Data.Queries;
 using InflueConnect.Accounts.Infra.Data.Repositories;
 using InflueConnect.Infra.Persistence.Extensions;
 using InflueConnect.SharedKernel.Application;
@@ -47,6 +49,9 @@ public static class AccountsModuleExtensions
         services.AddScoped<IAccountTransactions, AccountTransactions>();
         services.AddScoped<IRefreshTokens, RefreshTokens>();
         services.AddScoped<IMfaChallenges, MfaChallenges>();
+        services.AddScoped<IAdvertiserSegmentQueries, AdvertiserSegmentQueries>();
+        services.AddScoped<IListAdvertiserSegments, ListAdvertiserSegments>();
+        services.AddScoped<AdvertiserProfileReader>();
         services.AddScoped<IAccountsModuleContract, AccountAccess>();
         services.AddScoped<SessionIssuer>();
         services.AddSingleton<IAccessTokenIssuer, AccessTokenIssuer>();
@@ -82,6 +87,7 @@ public static class AccountsModuleExtensions
     {
         ArgumentNullException.ThrowIfNull(endpoints);
         endpoints.MapAccountEndpoints();
+        endpoints.MapAdvertiserProfileEndpoints();
         endpoints.MapAuthEndpoints();
         return endpoints;
     }

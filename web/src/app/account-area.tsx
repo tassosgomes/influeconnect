@@ -1,9 +1,13 @@
 import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import { accountDestination, getCurrentAccount, readSession, type CurrentAccount } from "./current-session";
 import { EmailConfirmationBanner } from "./email-confirmation-banner";
 import { SuspensionNotice } from "./suspension-notice";
 
-export async function AccountArea({ role }: { role: "advertiser" | "creator" }) {
+export async function AccountArea({ role, renderAccount }: {
+  role: "advertiser" | "creator";
+  renderAccount?: (account: CurrentAccount) => ReactNode;
+}) {
   const session = await readSession();
   if (!session) {
     redirect("/entrar");
@@ -33,6 +37,7 @@ export async function AccountArea({ role }: { role: "advertiser" | "creator" }) 
     <main className="shell account-area">
       <h1>{role === "advertiser" ? "Seu perfil de anunciante" : `Boas-vindas, ${account.name}`}</h1>
       {!account.emailConfirmed && <EmailConfirmationBanner />}
+      {renderAccount?.(account)}
     </main>
   );
 }

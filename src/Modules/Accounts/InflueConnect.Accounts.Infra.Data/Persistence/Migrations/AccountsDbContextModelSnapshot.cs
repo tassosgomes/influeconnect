@@ -69,6 +69,27 @@ namespace InflueConnect.Accounts.Infra.Data.Persistence.Migrations
                     b.ToTable("accounts", "accounts");
                 });
 
+            modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.AdvertiserSegment", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("advertiser_segments", "accounts");
+                });
+
             modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.MfaChallenge", b =>
                 {
                     b.Property<Guid>("Id")
@@ -479,6 +500,54 @@ namespace InflueConnect.Accounts.Infra.Data.Persistence.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("identity_user_tokens", "accounts");
+                });
+
+            modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.Account", b =>
+                {
+                    b.OwnsOne("InflueConnect.Accounts.Domain.ValueObjects.AdvertiserProfile", "AdvertiserProfile", b1 =>
+                        {
+                            b1.Property<Guid>("AccountId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("MunicipalityCode")
+                                .HasMaxLength(7)
+                                .HasColumnType("character varying(7)")
+                                .HasColumnName("target_region_municipality_code");
+
+                            b1.Property<string>("Scope")
+                                .IsRequired()
+                                .HasMaxLength(12)
+                                .HasColumnType("character varying(12)")
+                                .HasColumnName("target_region_scope");
+
+                            b1.Property<string>("SegmentId")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("advertiser_segment_id");
+
+                            b1.Property<string>("StateCode")
+                                .HasMaxLength(2)
+                                .HasColumnType("character varying(2)")
+                                .HasColumnName("target_region_state_code");
+
+                            b1.HasKey("AccountId");
+
+                            b1.HasIndex("SegmentId");
+
+                            b1.ToTable("accounts", "accounts");
+
+                            b1.WithOwner()
+                                .HasForeignKey("AccountId");
+
+                            b1.HasOne("InflueConnect.Accounts.Domain.Entities.AdvertiserSegment", null)
+                                .WithMany()
+                                .HasForeignKey("SegmentId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired();
+                        });
+
+                    b.Navigation("AdvertiserProfile");
                 });
 
             modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.MfaChallenge", b =>
