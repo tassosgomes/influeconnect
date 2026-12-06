@@ -22,7 +22,7 @@ export async function proxy(request: NextRequest) {
 
   const response = isAdmin ? await authorizeAdmin(request, activeSession.accessToken) : NextResponse.next();
   if (isAdmin || refresh) response.headers.set("Cache-Control", "private, no-store");
-  if (refresh) {
+  if (refresh && !response.cookies.has(sessionCookieName)) {
     response.cookies.set(sessionCookieName, sealSession(activeSession), {
       ...sessionCookieOptions,
       expires: new Date(activeSession.refreshTokenExpiresAt),
@@ -35,7 +35,7 @@ async function authorizeAdmin(request: NextRequest, accessToken: string) {
   const response = await accountsApi("/accounts/me", undefined, {
     accessToken, incomingHeaders: request.headers,
   }).catch(() => null);
-  if (response?.status === 401) return NextResponse.redirect(new URL("/entrar", request.url), 303);
+  if (response?.status === 401) return toLogin(request);
   if (response?.status === 403) {
     return new NextResponse("Sua conta não pode acessar a área administrativa.", { status: 403 });
   }

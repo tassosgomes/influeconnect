@@ -1,4 +1,6 @@
+import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { AdvertiserProfile } from "./anunciante/perfil/advertiser-profile";
 import { accountsApi } from "./accounts-api";
@@ -26,6 +28,15 @@ export async function saveSession(session: Session) {
 
 export async function clearSession() {
   (await cookies()).set(sessionCookieName, "", { ...sessionCookieOptions, maxAge: 0 });
+}
+
+export function sessionFingerprint(session: Session) {
+  return createHash("sha256").update(session.accessToken).digest("base64url");
+}
+
+export function redirectExpiredSession(session: Session): never {
+  // Server Components need a Route Handler to expire the rejected session cookie.
+  redirect(`/sessao/expirada?session=${sessionFingerprint(session)}`);
 }
 
 export async function getCurrentAccount(accessToken: string) {

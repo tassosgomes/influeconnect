@@ -44,7 +44,9 @@ export function openSession(value?: string): Session | null {
   try {
     const data = Buffer.from(value, "base64url");
     const tagEnd = ivLength + tagLength;
-    const decipher = createDecipheriv("aes-256-gcm", key(), data.subarray(0, ivLength));
+    if (data.length < tagEnd) return null;
+
+    const decipher = createDecipheriv("aes-256-gcm", key(), data.subarray(0, ivLength), { authTagLength: tagLength });
     decipher.setAAD(associatedData);
     decipher.setAuthTag(data.subarray(ivLength, tagEnd));
     const decoded = Buffer.concat([decipher.update(data.subarray(tagEnd)), decipher.final()]);

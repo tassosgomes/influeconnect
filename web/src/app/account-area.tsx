@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { accountDestination, getCurrentAccount, readSession, type CurrentAccount } from "./current-session";
+import { accountDestination, getCurrentAccount, readSession, redirectExpiredSession, type CurrentAccount } from "./current-session";
 import { EmailConfirmationBanner } from "./email-confirmation-banner";
 import { SuspensionNotice } from "./suspension-notice";
 
@@ -15,7 +15,7 @@ export async function AccountArea({ role, renderAccount }: {
 
   const response = await getCurrentAccount(session.accessToken).catch(() => null);
   if (response?.status === 401) {
-    redirect("/entrar");
+    redirectExpiredSession(session);
   }
 
   if (!response?.ok) {

@@ -1,9 +1,13 @@
+using InflueConnect.Accounts.Api.Extensions;
 using InflueConnect.Accounts.Application.Interfaces;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace InflueConnect.Accounts.Api.Authorization;
 
-internal sealed class MfaAttempts(IMemoryCache cache, TimeProvider clock) : IMfaAttempts
+internal sealed class MfaAttempts(
+    [FromKeyedServices(AccountsModuleExtensions.AttemptCacheKey)] IMemoryCache cache,
+    TimeProvider clock) : IMfaAttempts
 {
     private const int FailureLimit = 10;
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
@@ -40,7 +44,7 @@ internal sealed class MfaAttempts(IMemoryCache cache, TimeProvider clock) : IMfa
                 attempts.BlockedUntil = now.Add(Window);
             }
 
-            cache.Set(key, attempts, Window);
+            cache.Set(key, attempts, new MemoryCacheEntryOptions().SetSize(1).SetAbsoluteExpiration(Window));
         }
     }
 

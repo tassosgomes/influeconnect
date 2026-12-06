@@ -1,4 +1,5 @@
 using FluentValidation;
+using InflueConnect.Accounts.Api.ApiModels.Responses;
 using InflueConnect.Accounts.Api.Authorization;
 using InflueConnect.Accounts.Api.Endpoints;
 using InflueConnect.Accounts.Contracts;
@@ -16,10 +17,12 @@ using InflueConnect.Accounts.Infra.Data.Queries;
 using InflueConnect.Accounts.Infra.Data.Repositories;
 using InflueConnect.Infra.Persistence.Extensions;
 using InflueConnect.SharedKernel.Application;
+using InflueConnect.SharedKernel.Results;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -29,6 +32,9 @@ namespace InflueConnect.Accounts.Api.Extensions;
 
 public static class AccountsModuleExtensions
 {
+    internal const string AttemptCacheKey = "accounts-attempts";
+    private const int AttemptCacheSizeLimit = 10_000;
+
     public static IServiceCollection AddAccountsModule(
         this IServiceCollection services,
         IConfiguration configuration,
@@ -59,7 +65,8 @@ public static class AccountsModuleExtensions
         services.AddScoped<SessionIssuer>();
         services.AddScoped<LoginIssuer>();
         services.AddSingleton<IAccessTokenIssuer, AccessTokenIssuer>();
-        services.AddMemoryCache();
+        services.AddKeyedSingleton<IMemoryCache>(AttemptCacheKey,
+            (_, _) => new MemoryCache(new MemoryCacheOptions { SizeLimit = AttemptCacheSizeLimit }));
         services.AddSingleton<ILoginAttempts, LoginAttempts>();
         services.AddSingleton<IMfaAttempts, MfaAttempts>();
         services.AddHttpContextAccessor();
@@ -102,7 +109,12 @@ public static class AccountsModuleExtensions
         endpoints.MapAuthEndpoints();
         var admin = endpoints.MapGroup("/admin").RequireAuthorization(adminPolicy);
         admin.MapAdminAccountEndpoints();
-        admin.MapFallback("/{**path}", () => TypedResults.NotFound()).ExcludeFromDescription();
+        admin.MapFallback("/{**path}", (HttpContext context) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            return Result.Failure(Error.NotFound("ACCOUNTS_NOT_FOUND", "The account was not found."))
+                .ToProblemResult(context);
+        }).ExcludeFromDescription();
         return endpoints;
     }
 

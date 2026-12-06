@@ -26,6 +26,10 @@ export async function acceptTerms(version: string): Promise<string> {
   if (response?.status !== 204) return unavailable;
 
   const accountResponse = await getCurrentAccount(session.accessToken).catch(() => null);
+  if (accountResponse?.status === 401) {
+    await clearSession();
+    redirect("/entrar");
+  }
   if (!accountResponse?.ok) redirect(termsAcceptancePath);
 
   const account = await accountResponse.json() as CurrentAccount;

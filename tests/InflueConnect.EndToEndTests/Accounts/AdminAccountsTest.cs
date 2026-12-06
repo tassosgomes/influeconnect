@@ -259,6 +259,27 @@ public sealed class AdminAccountsTest(RegistrationTestFixture fixture) : IAsyncL
         await ExpectProblemAsync(reactivate, HttpStatusCode.NotFound, "ACCOUNTS_NOT_FOUND");
     }
 
+    [Fact(DisplayName = nameof(ReturnsTheSameNotFoundProblemForMalformedAndUnknownAccountIds))]
+    [Trait("EndToEnd", "Accounts - Hardening Robustness")]
+    public async Task ReturnsTheSameNotFoundProblemForMalformedAndUnknownAccountIds()
+    {
+        var admin = await ProvisionAdminAsync();
+        using var malformed = await SendAsync($"{AdminPath}/nao-e-uuid", admin.Token);
+        using var missing = await SendAsync($"{AdminPath}/{Guid.CreateVersion7()}", admin.Token);
+        foreach (var response in new[] { malformed, missing })
+        {
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+            response.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
+            using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Cancellation));
+            var details = problem.RootElement;
+            details.GetProperty("status").GetInt32().Should().Be(404);
+            details.GetProperty("type").GetString().Should().Be("/problems/not-found");
+            details.GetProperty("code").GetString().Should().Be("ACCOUNTS_NOT_FOUND");
+            details.GetProperty("traceId").GetString().Should().NotBeNullOrWhiteSpace();
+            response.Headers.CacheControl?.NoStore.Should().BeTrue();
+        }
+    }
+
     [Fact(DisplayName = nameof(RequiresAdminAuthorizationForReadsAndWrites))]
     public async Task RequiresAdminAuthorizationForReadsAndWrites()
     {

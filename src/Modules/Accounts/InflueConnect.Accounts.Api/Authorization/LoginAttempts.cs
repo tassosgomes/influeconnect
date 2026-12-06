@@ -1,11 +1,15 @@
 using System.Security.Cryptography;
 using System.Text;
+using InflueConnect.Accounts.Api.Extensions;
 using InflueConnect.Accounts.Application.Interfaces;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace InflueConnect.Accounts.Api.Authorization;
 
-internal sealed class LoginAttempts(IMemoryCache cache, TimeProvider clock) : ILoginAttempts
+internal sealed class LoginAttempts(
+    [FromKeyedServices(AccountsModuleExtensions.AttemptCacheKey)] IMemoryCache cache,
+    TimeProvider clock) : ILoginAttempts
 {
     private const int FailureLimit = 5;
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
@@ -48,7 +52,7 @@ internal sealed class LoginAttempts(IMemoryCache cache, TimeProvider clock) : IL
                 attempts.BlockedUntil = now.Add(Window);
             }
 
-            cache.Set(key, attempts, Window);
+            cache.Set(key, attempts, new MemoryCacheEntryOptions().SetSize(1).SetAbsoluteExpiration(Window));
             return null;
         }
     }
@@ -58,7 +62,8 @@ internal sealed class LoginAttempts(IMemoryCache cache, TimeProvider clock) : IL
         // Windows are keyed by email and origin, so the reset leaves a marker instead of enumerating them.
         lock (_sync)
         {
-            cache.Set(ResetKey(normalizedEmail), ++_resets, Window);
+            cache.Set(ResetKey(normalizedEmail), ++_resets,
+                new MemoryCacheEntryOptions().SetSize(1).SetAbsoluteExpiration(Window));
         }
     }
 
