@@ -86,34 +86,7 @@ function toLogin(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/anunciante/:path*",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "next-router-segment-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-        { type: "header", key: "sec-purpose", value: ".*prefetch.*" },
-      ],
-    },
-    {
-      source: "/criador/:path*",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "next-router-segment-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-        { type: "header", key: "sec-purpose", value: ".*prefetch.*" },
-      ],
-    },
-    {
-      source: "/admin/:path*",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "next-router-segment-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-        { type: "header", key: "sec-purpose", value: ".*prefetch.*" },
-      ],
-    },
-    {
-      source: "/termos/aceitar",
+      source: "/((?:anunciante|criador|admin)(?:/[^/#?]+)*|termos/aceitar)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "next-router-segment-prefetch" },

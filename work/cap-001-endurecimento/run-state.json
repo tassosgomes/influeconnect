@@ -316,6 +316,17 @@
       "task": "3.0",
       "note": "reaberta pelo Quality Gate do SonarCloud da PR #14 (new_duplicated_lines_density 6.4% > 3% em web/src/proxy.ts)",
       "run_id": "run.a5aogfpI"
+    },
+    {
+      "event": "intervention",
+      "task": "3.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "3.0",
+      "run_id": "run.syhZML87",
+      "attempt": 2
     }
   ]
 }
