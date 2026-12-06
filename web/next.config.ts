@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   logging: {
     incomingRequests: {
-      ignore: [/^\/(confirmar-email|redefinir-senha)(?:[/?]|$)/],
+      ignore: [/^\/(confirmar-email|redefinir-senha|admin)(?:[/?]|$)/],
     },
   },
   async headers() {
