@@ -66,10 +66,6 @@
       "stage": "backlog"
     },
     {
-      "id": "CAP-008",
-      "stage": "backlog"
-    },
-    {
       "id": "CAP-009",
       "stage": "backlog"
     },
@@ -112,9 +108,9 @@
   ],
   "next_actions": [
     {
-      "id": "NA20",
-      "what": "Revisar e aprovar o PRD de endurecimento da CAP-001 (DP-08 canal do titular; limites do 2FA) — work/cap-001-endurecimento/prd.md (segundo PRD da CAP-001; o flow-state guarda um artefato por tipo, então o caminho fica registrado aqui e em D25)",
-      "skill": "tsg-flow-prd-creator",
+      "id": "NA21",
+      "what": "Iniciar CAP-002 (Vitrine do criador) depois do merge do endurecimento da CAP-001 (work/cap-001-endurecimento)",
+      "skill": "tsg-flow-next",
       "blocked_by": []
     },
     {

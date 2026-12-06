@@ -4,7 +4,7 @@
   "original_base_ref": "bf05d641239ed036deb48db7d4b35b33fe9b3d6a",
   "base_ref": "5f83eb8cb2548350806004fcf93a85e5589580bf",
   "target_ref": "5f83eb8cb2548350806004fcf93a85e5589580bf",
-  "last_checkpoint": "81e483d",
+  "last_checkpoint": "2c4e46f",
   "phase": "task_reopened",
   "active_task": "4.0",
   "attempt": 1,
@@ -233,6 +233,12 @@
       "task": "4.0",
       "run_id": "run.tcxA97PL",
       "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "4.0",
+      "commit": "2c4e46f",
+      "after": "full"
     }
   ]
 }
