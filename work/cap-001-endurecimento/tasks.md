@@ -41,7 +41,7 @@ Checkpoint: a suíte completa verde e cada cenário de "Pronto quando" comprovad
 ## Tasks
 
 - [x] 1.0 Limite pela origem real, antes da checagem de conta
-- [ ] 2.0 Fim de acesso e segundo fator contado por conta
+- [x] 2.0 Fim de acesso e segundo fator contado por conta
 - [x] 3.0 Robustez de e-mail, sessão web e administração
 - [x] 4.0 Canal do titular e privacidade dos registros
 

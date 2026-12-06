@@ -104,6 +104,24 @@ public sealed class HardeningAttemptCacheIsolationTest(RegistrationTestFixture f
         loginAttempts.GetBlock(email, origin).Should().Be(TimeSpan.FromMinutes(15));
     }
 
+    [Fact(DisplayName = nameof(LoginAttemptsLocksOriginAgainAfterClear))]
+    public async Task LoginAttemptsLocksOriginAgainAfterClear()
+    {
+        await using var host = TrustedProxyHost();
+        using var client = CreateClient(host.Server);
+        const string origin = "198.51.100.40";
+
+        await FailLoginFiveTimesAsync(client, VictimEmail, origin);
+        using var initialLock = await PostLoginAsync(client, VictimEmail, "wrong-password", origin);
+        await ExpectTooManyAttemptsAsync(initialLock, TimeSpan.FromMinutes(15));
+
+        host.Services.GetRequiredService<ILoginAttempts>().Clear(VictimEmail);
+
+        await FailLoginFiveTimesAsync(client, VictimEmail, origin);
+        using var relocked = await PostLoginAsync(client, VictimEmail, "wrong-password", origin);
+        await ExpectTooManyAttemptsAsync(relocked, TimeSpan.FromMinutes(15));
+    }
+
     private Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> TrustedProxyHost()
         => fixture.WithRateLimit(1000).WithWebHostBuilder(builder =>
             builder.UseSetting("Network:TrustedProxies", "192.0.2.0/24"));

@@ -280,6 +280,17 @@
       "task": "2.0",
       "note": "reaberta pela full (blocker 2: mutante sobrevivente LoginAttempts.cs:48)",
       "run_id": "run.6xnkOWbw"
+    },
+    {
+      "event": "intervention",
+      "task": "2.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "2.0",
+      "run_id": "run.KQdE9SE3",
+      "attempt": 2
     }
   ]
 }
