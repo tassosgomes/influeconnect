@@ -188,6 +188,28 @@
       "task": "2.0",
       "run_id": "run.ULvB5Mac",
       "reason": "blocker 2 da revisão full run.DdSMTbHa"
+    },
+    {
+      "event": "intervention",
+      "task": "2.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "2.0",
+      "run_id": "run.9TvI7W2V",
+      "attempt": 2
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "2.0",
+      "run_id": "run.LlmLvbnt",
+      "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "2.0",
+      "attempts": 2
     }
   ]
 }

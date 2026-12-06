@@ -32,8 +32,12 @@ namespace InflueConnect.Accounts.Api.Extensions;
 
 public static class AccountsModuleExtensions
 {
-    internal const string AttemptCacheKey = "accounts-attempts";
-    private const int AttemptCacheSizeLimit = 10_000;
+    internal const string LoginAttemptCacheKey = "accounts-login-attempts";
+    internal const string LoginResetCacheKey = "accounts-login-resets";
+    internal const string MfaAttemptCacheKey = "accounts-mfa-attempts";
+    private const int LoginAttemptCacheSizeLimit = 10_000;
+    private const int LoginResetCacheSizeLimit = 10_000;
+    private const int MfaAttemptCacheSizeLimit = 1_000;
 
     public static IServiceCollection AddAccountsModule(
         this IServiceCollection services,
@@ -65,8 +69,12 @@ public static class AccountsModuleExtensions
         services.AddScoped<SessionIssuer>();
         services.AddScoped<LoginIssuer>();
         services.AddSingleton<IAccessTokenIssuer, AccessTokenIssuer>();
-        services.AddKeyedSingleton<IMemoryCache>(AttemptCacheKey,
-            (_, _) => new MemoryCache(new MemoryCacheOptions { SizeLimit = AttemptCacheSizeLimit }));
+        services.AddKeyedSingleton<IMemoryCache>(LoginAttemptCacheKey,
+            (_, _) => new MemoryCache(new MemoryCacheOptions { SizeLimit = LoginAttemptCacheSizeLimit }));
+        services.AddKeyedSingleton<IMemoryCache>(LoginResetCacheKey,
+            (_, _) => new MemoryCache(new MemoryCacheOptions { SizeLimit = LoginResetCacheSizeLimit }));
+        services.AddKeyedSingleton<IMemoryCache>(MfaAttemptCacheKey,
+            (_, _) => new MemoryCache(new MemoryCacheOptions { SizeLimit = MfaAttemptCacheSizeLimit }));
         services.AddSingleton<ILoginAttempts, LoginAttempts>();
         services.AddSingleton<IMfaAttempts, MfaAttempts>();
         services.AddHttpContextAccessor();

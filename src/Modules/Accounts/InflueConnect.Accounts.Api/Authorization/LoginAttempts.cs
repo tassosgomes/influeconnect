@@ -8,7 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace InflueConnect.Accounts.Api.Authorization;
 
 internal sealed class LoginAttempts(
-    [FromKeyedServices(AccountsModuleExtensions.AttemptCacheKey)] IMemoryCache cache,
+    [FromKeyedServices(AccountsModuleExtensions.LoginAttemptCacheKey)] IMemoryCache cache,
+    [FromKeyedServices(AccountsModuleExtensions.LoginResetCacheKey)] IMemoryCache resets,
     TimeProvider clock) : ILoginAttempts
 {
     private const int FailureLimit = 5;
@@ -59,10 +60,10 @@ internal sealed class LoginAttempts(
 
     public void Clear(string normalizedEmail)
     {
-        // Windows are keyed by email and origin, so the reset leaves a marker instead of enumerating them.
+        // Reset markers live in a separate cache so saturating public login failures cannot drop Clear().
         lock (_sync)
         {
-            cache.Set(ResetKey(normalizedEmail), ++_resets,
+            resets.Set(ResetKey(normalizedEmail), ++_resets,
                 new MemoryCacheEntryOptions().SetSize(1).SetAbsoluteExpiration(Window));
         }
     }
@@ -83,7 +84,7 @@ internal sealed class LoginAttempts(
         return attempts;
     }
 
-    private long ResetOf(string email) => cache.TryGetValue<long>(ResetKey(email), out var reset) ? reset : 0;
+    private long ResetOf(string email) => resets.TryGetValue<long>(ResetKey(email), out var reset) ? reset : 0;
 
     private static string ResetKey(string email) => "accounts-login-reset:" + Hash(email);
 

@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace InflueConnect.Accounts.Api.Authorization;
 
 internal sealed class MfaAttempts(
-    [FromKeyedServices(AccountsModuleExtensions.AttemptCacheKey)] IMemoryCache cache,
+    [FromKeyedServices(AccountsModuleExtensions.MfaAttemptCacheKey)] IMemoryCache cache,
     TimeProvider clock) : IMfaAttempts
 {
     private const int FailureLimit = 10;
