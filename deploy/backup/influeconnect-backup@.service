@@ -1,0 +1,22 @@
+[Unit]
+Description=InflueConnect encrypted PostgreSQL backup to Cloudflare R2 (%i)
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+EnvironmentFile=/opt/influeconnect/backup/%i.env
+ExecStart=/opt/influeconnect/scripts/backup/backup-postgres.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/tmp
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=influeconnect-backup-%i
