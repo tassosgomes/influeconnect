@@ -72,7 +72,7 @@ levantado pelo implementer no preflight da 1.0, run `run.RxJRrJhK`). O contrato 
 
 ## Tasks
 
-- [ ] 1.0 Cadastro por e-mail e senha com confirmação
+- [x] 1.0 Cadastro por e-mail e senha com confirmação
 - [ ] 2.0 Entrar, sair e manter a sessão na web
 - [ ] 3.0 Recuperação de senha
 - [ ] 4.0 Perfil do anunciante com segmento e região alvo

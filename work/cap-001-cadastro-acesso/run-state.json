@@ -10,7 +10,7 @@
   "attempt": 3,
   "max_attempts": 3,
   "full_attempt": 0,
-  "transport_retries": 0,
+  "transport_retries": 1,
   "specs": [
     "techspec.md"
   ],
@@ -90,6 +90,13 @@
       "task": "1.0",
       "run_id": "run.1PEZ1Tr9",
       "attempt": 3
+    },
+    {
+      "event": "transport_failure",
+      "task": "1.0",
+      "run_id": "run.dtwjxLTu",
+      "reason": "result_invalid",
+      "effect": "commit f6b4185 criado; status done e checkbox não aplicados"
     }
   ]
 }
