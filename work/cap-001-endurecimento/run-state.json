@@ -257,6 +257,17 @@
       "run_id": "run.568Vxgah",
       "reviewed_head": "6fb83b1",
       "note": "transporte expirou (result_missing) com o worker ativo; resultado gravado depois e conferido por run_id"
+    },
+    {
+      "event": "intervention",
+      "task": "3.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "3.0",
+      "run_id": "run.cHR7ABzB",
+      "attempt": 2
     }
   ]
 }

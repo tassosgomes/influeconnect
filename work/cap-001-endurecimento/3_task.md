@@ -1,5 +1,5 @@
 ---
-status: in_progress
+status: done
 task_kind: vertical
 blocked_by: []
 gate: 'dotnet test --project tests/InflueConnect.IntegrationTests --filter-trait "Integration=Accounts - Hardening Robustness" --minimum-expected-tests 2'
