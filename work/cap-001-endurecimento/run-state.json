@@ -2,14 +2,14 @@
   "schema_version": 1,
   "branch": "feat/cap-001-endurecimento",
   "original_base_ref": "bf05d641239ed036deb48db7d4b35b33fe9b3d6a",
-  "base_ref": "bf05d641239ed036deb48db7d4b35b33fe9b3d6a",
-  "target_ref": null,
-  "last_checkpoint": "78f1565",
-  "phase": "checkpoint_done",
-  "active_task": null,
+  "base_ref": "5f83eb8cb2548350806004fcf93a85e5589580bf",
+  "target_ref": "5f83eb8cb2548350806004fcf93a85e5589580bf",
+  "last_checkpoint": "2935534",
+  "phase": "task_reopened",
+  "active_task": "2.0",
   "attempt": 1,
   "max_attempts": 3,
-  "full_attempt": 0,
+  "full_attempt": 1,
   "transport_retries": 0,
   "specs": [
     "techspec.md"
@@ -19,7 +19,16 @@
   "worktree": "/home/tsgomes/.herdr/worktrees/influeconnect/cap-001",
   "validated_commit": null,
   "validated_tree": null,
-  "last_result": "checkpoint_ok",
+  "last_result": {
+    "role": "validator",
+    "mode": "full",
+    "run_id": "run.DdSMTbHa",
+    "outcome": "rejected",
+    "blockers": [
+      "1→4.0 (IP no Sentry)",
+      "2→2.0 (cache compartilhado)"
+    ]
+  },
   "pending_delegation": null,
   "history": [
     {
@@ -161,6 +170,24 @@
       "task": "4.0",
       "commit": "78f1565",
       "attempts": 1
+    },
+    {
+      "event": "integration_ready",
+      "run_id": "run.Tneodv3v",
+      "commit": "2935534",
+      "target_ref": "5f83eb8"
+    },
+    {
+      "event": "full_rejected",
+      "full_attempt": 1,
+      "run_id": "run.DdSMTbHa",
+      "reviewed_head": "2935534"
+    },
+    {
+      "event": "task_reopened",
+      "task": "2.0",
+      "run_id": "run.ULvB5Mac",
+      "reason": "blocker 2 da revisão full run.DdSMTbHa"
     }
   ]
 }
