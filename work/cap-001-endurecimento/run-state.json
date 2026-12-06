@@ -4,8 +4,8 @@
   "original_base_ref": "bf05d641239ed036deb48db7d4b35b33fe9b3d6a",
   "base_ref": "bf05d641239ed036deb48db7d4b35b33fe9b3d6a",
   "target_ref": null,
-  "last_checkpoint": "0fab6b4",
-  "phase": "checkpoint",
+  "last_checkpoint": "78f1565",
+  "phase": "checkpoint_done",
   "active_task": null,
   "attempt": 1,
   "max_attempts": 3,
@@ -154,6 +154,12 @@
     {
       "event": "task_done",
       "task": "4.0",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "4.0",
+      "commit": "78f1565",
       "attempts": 1
     }
   ]
