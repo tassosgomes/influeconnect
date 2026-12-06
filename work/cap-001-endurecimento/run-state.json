@@ -4,9 +4,9 @@
   "original_base_ref": "bf05d641239ed036deb48db7d4b35b33fe9b3d6a",
   "base_ref": "481dcf5b8612a4b3ca776dc05871b8501c89396c",
   "target_ref": "481dcf5b8612a4b3ca776dc05871b8501c89396c",
-  "last_checkpoint": "2c4e46f",
+  "last_checkpoint": "0cd3743",
   "phase": "full_fix",
-  "active_task": "4.0",
+  "active_task": "2.0",
   "attempt": 1,
   "max_attempts": 3,
   "full_attempt": 2,
@@ -268,6 +268,18 @@
       "task": "3.0",
       "run_id": "run.cHR7ABzB",
       "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "3.0",
+      "commit": "0cd3743",
+      "after": "full"
+    },
+    {
+      "event": "intervention",
+      "task": "2.0",
+      "note": "reaberta pela full (blocker 2: mutante sobrevivente LoginAttempts.cs:48)",
+      "run_id": "run.6xnkOWbw"
     }
   ]
 }
