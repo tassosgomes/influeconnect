@@ -8,9 +8,12 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   backend:
@@ -100,8 +103,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Validate docker-compose.yml
+      - name: Validate local docker-compose.yml
         run: docker compose config --quiet
+
+      - name: Validate deploy and proxy Compose files
+        env:
+          DEPLOY_ENV: homolog
+          GHCR_OWNER: influeconnect-ci
+          IMAGE_TAG: 0000000000000000000000000000000000000000
+          APP_DOMAIN: example.invalid
+          ASPNETCORE_ENVIRONMENT: Staging
+          POSTGRES_DB: influeconnect_homolog
+          POSTGRES_USER: influeconnect
+          POSTGRES_PASSWORD: ci-placeholder-password
+        run: |
+          docker compose -f deploy/docker-compose.deploy.yml --profile migrate config --quiet
+          docker compose -f deploy/docker-compose.proxy.yml config --quiet
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
@@ -130,17 +147,108 @@ jobs:
           push: false
           tags: influeconnect-web:ci
 
-  deploy-vps:
-    name: Deploy to VPS Hostinger (TODO - VPS not provisioned)
+      - name: Build Migrator image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: deploy/migrator/Dockerfile
+          push: false
+          tags: influeconnect-migrator:ci
+
+  publish-images:
+    name: Publish images to GHCR
     runs-on: ubuntu-latest
     needs:
       - docker
-    # Disabled until the Hostinger VPS, GHCR credentials and R2 backups are provisioned (ADR-002).
-    if: false
+    # Remains disabled until repository variable DEPLOY_ENABLED is explicitly set to 'true'.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      ghcr_owner: ${{ steps.meta.outputs.ghcr_owner }}
+      image_tag: ${{ steps.meta.outputs.image_tag }}
     steps:
-      - name: Placeholder
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Compute image metadata
+        id: meta
+        env:
+          REPO_OWNER: ${{ github.repository_owner }}
+          COMMIT_SHA: ${{ github.sha }}
         run: |
-          echo "TODO: Publish api, worker and web images to GHCR."
-          echo "TODO: Run EF Core migrations step (scripts/db/migrate-all.sh) against target Postgres."
-          echo "TODO: SSH into Hostinger VPS and run docker compose pull && docker compose up -d."
-          echo "TODO: Verify /health/ready on api, worker and web."
+          OWNER_LOWER="$(printf '%s' "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')"
+          printf 'ghcr_owner=%s\n' "$OWNER_LOWER" >> "$GITHUB_OUTPUT"
+          printf 'image_tag=%s\n' "$COMMIT_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: src/InflueConnect.Api/Dockerfile
+          push: true
+          tags: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/influeconnect-api:${{ steps.meta.outputs.image_tag }}
+
+      - name: Build and push Worker image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: src/InflueConnect.Worker/Dockerfile
+          push: true
+          tags: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/influeconnect-worker:${{ steps.meta.outputs.image_tag }}
+
+      - name: Build and push Web image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: ./web
+          file: web/Dockerfile
+          push: true
+          tags: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/influeconnect-web:${{ steps.meta.outputs.image_tag }}
+
+      - name: Build and push Migrator image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: deploy/migrator/Dockerfile
+          push: true
+          tags: ghcr.io/${{ steps.meta.outputs.ghcr_owner }}/influeconnect-migrator:${{ steps.meta.outputs.image_tag }}
+
+  deploy-homolog:
+    name: Deploy to Homologation (VPS)
+    runs-on: ubuntu-latest
+    needs:
+      - publish-images
+    # Remains disabled until repository variable DEPLOY_ENABLED is explicitly set to 'true'.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    environment:
+      name: homolog
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Deploy release to homologation VPS
+        env:
+          DEPLOY_ENV: homolog
+          IMAGE_TAG: ${{ needs.publish-images.outputs.image_tag }}
+          GHCR_OWNER: ${{ needs.publish-images.outputs.ghcr_owner }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+          GHCR_PULL_USERNAME: ${{ secrets.GHCR_PULL_USERNAME }}
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+        run: bash scripts/deploy/deploy-vps.sh
