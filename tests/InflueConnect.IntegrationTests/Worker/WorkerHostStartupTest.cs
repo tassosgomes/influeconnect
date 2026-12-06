@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Xunit;
 
@@ -95,31 +96,41 @@ public sealed class WorkerHostStartupTest
     [Trait("Integration", "Worker - Startup")]
     public async Task FailsValidateOnStartWhenResendApiKeyIsMissing()
     {
-        await using var factory = CreateWorkerFactory(new Dictionary<string, string?>
+        await AssertStartupValidationFailsAsync(new Dictionary<string, string?>
         {
             ["Email:Mode"] = "resend",
             ["Email:From"] = "InflueConnect <no-reply@influeconnect.test>",
             ["Email:ResendApiKey"] = ""
-        });
-
-        Action act = () => factory.CreateClient();
-        act.Should().Throw<OptionsValidationException>()
-            .WithMessage("*Email:ResendApiKey*");
+        }, "Email:ResendApiKey");
     }
 
     [Fact(DisplayName = nameof(FailsValidateOnStartWhenEmailModeIsInvalid))]
     [Trait("Integration", "Worker - Startup")]
     public async Task FailsValidateOnStartWhenEmailModeIsInvalid()
     {
-        await using var factory = CreateWorkerFactory(new Dictionary<string, string?>
+        await AssertStartupValidationFailsAsync(new Dictionary<string, string?>
         {
             ["Email:Mode"] = "smtp",
             ["Email:From"] = "InflueConnect <dev@influeconnect.test>"
-        });
+        }, "Email:Mode");
+    }
 
+    private static async Task AssertStartupValidationFailsAsync(
+        IReadOnlyDictionary<string, string?> settings,
+        string expectedMessage)
+    {
+        using var recorder = new StartupFailureRecorder();
+        await using var factory = CreateWorkerFactory(settings)
+            .WithWebHostBuilder(builder => builder.ConfigureServices(
+                services => services.AddSingleton<ILoggerProvider>(recorder)));
+
+        // Program disposes the failed host, so the client may see ObjectDisposedException instead of
+        // the validation failure. The client must fail; the reason comes from the host itself.
         Action act = () => factory.CreateClient();
-        act.Should().Throw<OptionsValidationException>()
-            .WithMessage("*Email:Mode*");
+        act.Should().Throw<Exception>();
+        recorder.Failures.OfType<OptionsValidationException>().Should().NotBeEmpty()
+            .And.OnlyContain(failure => failure.Message.Contains(
+                expectedMessage, StringComparison.Ordinal));
     }
 
     private static WebApplicationFactory<WorkerHost::Program> CreateWorkerFactory(
