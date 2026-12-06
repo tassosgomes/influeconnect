@@ -4,6 +4,8 @@ using InflueConnect.Accounts.Application.Common;
 using InflueConnect.Accounts.Application.UseCases.Accounts.Login;
 using InflueConnect.Accounts.Application.UseCases.Accounts.Logout;
 using InflueConnect.Accounts.Application.UseCases.Accounts.RefreshSession;
+using InflueConnect.Accounts.Application.UseCases.Accounts.RequestPasswordReset;
+using InflueConnect.Accounts.Application.UseCases.Accounts.ResetPassword;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -23,6 +25,11 @@ internal static class AuthEndpoints
             .RequireRateLimiting(AccountsTraffic.PublicIpPolicy)
             .Produces<SessionOutput>().ProducesValidationProblem()
             .ProducesProblem(401).ProducesProblem(403).ProducesProblem(429).ProducesProblem(500);
+        auth.MapPost("/password-reset-requests", RequestPasswordResetAsync).WithName("requestPasswordReset").AllowAnonymous()
+            .RequireRateLimiting(AccountsTraffic.PublicIpPolicy)
+            .Produces(202).ProducesValidationProblem().ProducesProblem(429).ProducesProblem(500);
+        auth.MapPost("/password-resets", ResetPasswordAsync).WithName("resetPassword").AllowAnonymous()
+            .Produces(204).ProducesValidationProblem().ProducesProblem(422).ProducesProblem(500);
         auth.MapPost("/logout", LogoutAsync).WithName("logout").RequireAuthorization()
             .Produces(204).ProducesValidationProblem().ProducesProblem(401).ProducesProblem(403).ProducesProblem(500);
     }
@@ -39,6 +46,20 @@ internal static class AuthEndpoints
         context.Response.Headers.CacheControl = "no-store";
         var result = await useCase.ExecuteAsync(input, context.RequestAborted);
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemResult(context);
+    }
+
+    private static async Task<IResult> RequestPasswordResetAsync(
+        RequestPasswordResetInput input, IRequestPasswordReset useCase, HttpContext context)
+    {
+        var result = await useCase.ExecuteAsync(input, context.RequestAborted);
+        return result.IsSuccess ? TypedResults.StatusCode(StatusCodes.Status202Accepted) : result.ToProblemResult(context);
+    }
+
+    private static async Task<IResult> ResetPasswordAsync(
+        ResetPasswordInput input, IResetPassword useCase, HttpContext context)
+    {
+        var result = await useCase.ExecuteAsync(input, context.RequestAborted);
+        return result.IsSuccess ? TypedResults.NoContent() : result.ToProblemResult(context);
     }
 
     private static async Task<IResult> LogoutAsync(RefreshTokenInput input, ILogout useCase, HttpContext context)

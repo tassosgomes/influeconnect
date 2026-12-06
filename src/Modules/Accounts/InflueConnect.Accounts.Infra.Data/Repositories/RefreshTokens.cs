@@ -18,6 +18,12 @@ public sealed class RefreshTokens(AccountsDbContext dbContext) : IRefreshTokens
 
     public void Add(RefreshToken token) => Tokens.Add(token);
 
+    public async Task RevokeAccountAsync(Guid accountId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        await Tokens.Where(token => token.AccountId == accountId && token.RevokedAt == null)
+            .ExecuteUpdateAsync(update => update.SetProperty(token => token.RevokedAt, now), cancellationToken);
+    }
+
     public async Task RevokeFamilyAsync(Guid familyId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         await Tokens.Where(token => token.FamilyId == familyId && token.RevokedAt == null)

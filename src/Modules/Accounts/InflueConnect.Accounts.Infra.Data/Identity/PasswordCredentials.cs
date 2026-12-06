@@ -61,6 +61,26 @@ public sealed class PasswordCredentials(
         return methods;
     }
 
+    public async Task<bool> TrySetPasswordAsync(Guid accountId, string password, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await userManager.FindByIdAsync(accountId.ToString());
+        if (user is null)
+        {
+            return false;
+        }
+
+        user.PasswordHash = userManager.PasswordHasher.HashPassword(user, password);
+        var result = await userManager.UpdateSecurityStampAsync(user);
+        if (!result.Succeeded)
+        {
+            var codes = string.Join(", ", result.Errors.Select(error => error.Code));
+            logger.LogWarning("Identity rejected a credential update ({ErrorCodes})", codes);
+        }
+
+        return result.Succeeded;
+    }
+
     public string HashPassword(string password)
         => userManager.PasswordHasher.HashPassword(new AccountCredential(), password);
 

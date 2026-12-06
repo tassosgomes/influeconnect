@@ -44,6 +44,7 @@ public static class AccountsEmailExtensions
         services.AddScoped<IIntegrationEventHandler<AccountCreated>, SendAccountConfirmation>();
         services.AddScoped<IIntegrationEventHandler<EmailConfirmationRequested>, SendAccountConfirmation>();
         services.AddScoped<IIntegrationEventHandler<ExistingEmailRegistration>, SendExistingEmailNotice>();
+        services.AddScoped<IIntegrationEventHandler<PasswordResetRequested>, SendPasswordReset>();
         return services;
     }
 
@@ -53,5 +54,6 @@ public static class AccountsEmailExtensions
         registry.Register<EmailConfirmed>(EmailConfirmed.Type);
         registry.Register<EmailConfirmationRequested>(EmailConfirmationRequested.Type);
         registry.Register<ExistingEmailRegistration>(ExistingEmailRegistration.Type);
+        registry.Register<PasswordResetRequested>(PasswordResetRequested.Type);
     }
 }

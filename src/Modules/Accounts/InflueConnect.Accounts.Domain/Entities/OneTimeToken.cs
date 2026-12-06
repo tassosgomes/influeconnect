@@ -5,6 +5,7 @@ namespace InflueConnect.Accounts.Domain.Entities;
 public sealed class OneTimeToken : Entity
 {
     public const string EmailConfirmation = "email_confirmation";
+    public const string PasswordReset = "password_reset";
 
     public Guid AccountId { get; private init; }
     public string Purpose { get; private init; } = null!;
@@ -24,6 +25,15 @@ public sealed class OneTimeToken : Entity
             Purpose = EmailConfirmation,
             Hash = hash,
             ExpiresAt = now.AddHours(48)
+        };
+
+    public static OneTimeToken IssuePasswordReset(Guid accountId, string hash, DateTimeOffset now)
+        => new()
+        {
+            AccountId = accountId,
+            Purpose = PasswordReset,
+            Hash = hash,
+            ExpiresAt = now.AddHours(1)
         };
 
     public bool TryConsume(DateTimeOffset now)

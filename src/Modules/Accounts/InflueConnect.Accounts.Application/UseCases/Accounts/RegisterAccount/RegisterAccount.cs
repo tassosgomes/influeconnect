@@ -5,6 +5,7 @@ using InflueConnect.Accounts.Application.Interfaces;
 using InflueConnect.Accounts.Domain.Entities;
 using InflueConnect.Accounts.Domain.Repositories;
 using InflueConnect.Accounts.Domain.SeedWork;
+using InflueConnect.Accounts.Domain.ValueObjects;
 using InflueConnect.SharedKernel.Results;
 
 namespace InflueConnect.Accounts.Application.UseCases.Accounts.RegisterAccount;
@@ -35,7 +36,7 @@ public sealed class RegisterAccount(
 
         var email = Account.NormalizeEmail(input.Email!);
         var password = input.Password!;
-        if (password.Length < 8 || string.Equals(password, email, StringComparison.OrdinalIgnoreCase))
+        if (!PasswordPolicy.IsSatisfiedBy(password, email))
         {
             return Result.Failure(Error.BusinessRule("ACCOUNTS_PASSWORD_POLICY", "Use at least eight characters and a password different from your email."));
         }

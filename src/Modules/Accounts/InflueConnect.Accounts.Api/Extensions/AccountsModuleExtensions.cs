@@ -8,6 +8,7 @@ using InflueConnect.Accounts.Application.Interfaces;
 using InflueConnect.Accounts.Application.UseCases.Terms.GetCurrentTerms;
 using InflueConnect.Accounts.Domain.Repositories;
 using InflueConnect.Accounts.Domain.SeedWork;
+using InflueConnect.Accounts.Domain.ValueObjects;
 using InflueConnect.Accounts.Infra.Data.Identity;
 using InflueConnect.Accounts.Infra.Data.Persistence;
 using InflueConnect.Accounts.Infra.Data.Repositories;
@@ -42,7 +43,7 @@ public static class AccountsModuleExtensions
         services.AddScoped<IAccountsUnitOfWork, AccountsUnitOfWork>();
         services.AddScoped<IAccountRepository, AccountRepository>();
         services.AddScoped<ITermsVersions, TermsVersions>();
-        services.AddScoped<IEmailConfirmationTokens, EmailConfirmationTokens>();
+        services.AddScoped<IOneTimeTokens, OneTimeTokens>();
         services.AddScoped<IAccountTransactions, AccountTransactions>();
         services.AddScoped<IRefreshTokens, RefreshTokens>();
         services.AddScoped<IMfaChallenges, MfaChallenges>();
@@ -54,7 +55,7 @@ public static class AccountsModuleExtensions
         services.AddIdentityCore<AccountCredential>(options =>
             {
                 options.User.RequireUniqueEmail = true;
-                options.Password.RequiredLength = 8;
+                options.Password.RequiredLength = PasswordPolicy.MinimumLength;
                 options.Password.RequireDigit = false;
                 options.Password.RequireLowercase = false;
                 options.Password.RequireUppercase = false;

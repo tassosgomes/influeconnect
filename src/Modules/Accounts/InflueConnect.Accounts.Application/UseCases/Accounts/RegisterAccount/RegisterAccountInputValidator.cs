@@ -21,7 +21,7 @@ public sealed class RegisterAccountInputValidator : AbstractValidator<RegisterAc
             .WithMessage("Provide a valid email address.")
             .OverridePropertyName("email");
         RuleFor(input => input.Password)
-            .NotNull().MaximumLength(128)
+            .NotNull().MaximumLength(PasswordPolicy.MaximumLength)
             .OverridePropertyName("password");
         RuleFor(input => input.IsAdult)
             .NotNull()

@@ -47,12 +47,14 @@ public sealed class WorkerHostStartupTest
         registry.Resolve(AccountCreated.Type).Should().Be(typeof(AccountCreated));
         registry.Resolve(EmailConfirmed.Type).Should().Be(typeof(EmailConfirmed));
         registry.Resolve(ExistingEmailRegistration.Type).Should().Be(typeof(ExistingEmailRegistration));
+        registry.Resolve(PasswordResetRequested.Type).Should().Be(typeof(PasswordResetRequested));
 
         await using var scope = factory.Services.CreateAsyncScope();
         var provider = scope.ServiceProvider;
         provider.GetRequiredService<IAccountEmailSender>().Should().BeOfType<FileAccountEmailSender>();
         provider.GetRequiredService<IIntegrationEventHandler<AccountCreated>>().Should().BeOfType<SendAccountConfirmation>();
         provider.GetRequiredService<IIntegrationEventHandler<ExistingEmailRegistration>>().Should().BeOfType<SendExistingEmailNotice>();
+        provider.GetRequiredService<IIntegrationEventHandler<PasswordResetRequested>>().Should().BeOfType<SendPasswordReset>();
         provider.GetRequiredService<UserManager<AccountCredential>>().Should().NotBeNull();
     }
 
@@ -75,12 +77,14 @@ public sealed class WorkerHostStartupTest
         registry.Resolve(AccountCreated.Type).Should().Be(typeof(AccountCreated));
         registry.Resolve(EmailConfirmed.Type).Should().Be(typeof(EmailConfirmed));
         registry.Resolve(ExistingEmailRegistration.Type).Should().Be(typeof(ExistingEmailRegistration));
+        registry.Resolve(PasswordResetRequested.Type).Should().Be(typeof(PasswordResetRequested));
 
         await using var scope = factory.Services.CreateAsyncScope();
         var provider = scope.ServiceProvider;
         provider.GetRequiredService<IAccountEmailSender>().Should().BeOfType<ResendAccountEmailSender>();
         provider.GetRequiredService<IIntegrationEventHandler<AccountCreated>>().Should().BeOfType<SendAccountConfirmation>();
         provider.GetRequiredService<IIntegrationEventHandler<ExistingEmailRegistration>>().Should().BeOfType<SendExistingEmailNotice>();
+        provider.GetRequiredService<IIntegrationEventHandler<PasswordResetRequested>>().Should().BeOfType<SendPasswordReset>();
     }
 
     [Fact(DisplayName = nameof(FailsValidateOnStartWhenResendApiKeyIsMissing))]

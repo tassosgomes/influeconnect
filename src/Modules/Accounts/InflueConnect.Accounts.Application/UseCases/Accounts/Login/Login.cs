@@ -12,6 +12,7 @@ public sealed class Login(
     IValidator<LoginInput> validator,
     IAccountRepository accounts,
     IPasswordCredentials credentials,
+    IAccountTransactions transactions,
     ILoginAttempts attempts,
     IRefreshTokens refreshTokens,
     IMfaChallenges challenges,
@@ -29,6 +30,10 @@ public sealed class Login(
         }
 
         var account = await accounts.FindByEmailAsync(email, cancellationToken);
+        // Keep the password check and session creation ordered with a password reset.
+        await using var transaction = account is null
+            ? null
+            : await transactions.LockAccountAsync(account.Id, cancellationToken);
         var passwordMatches = await credentials.VerifyPasswordAsync(account?.Id, input.Password!, cancellationToken);
         if (attempts.Complete(email, passwordMatches) is { } concurrentBlock)
         {
@@ -49,6 +54,7 @@ public sealed class Login(
             ? await IssueChallengeAsync(account.Id, cancellationToken)
             : IssueSession(account);
         await unitOfWork.CommitAsync(cancellationToken);
+        await transaction!.CommitAsync(CancellationToken.None);
         AccountsTelemetry.Logins.Add(1);
         return Result<LoginOutput>.Success(output);
     }

@@ -46,6 +46,9 @@ public sealed class Account : AggregateRoot
         }
     }
 
+    public void RequestPasswordReset()
+        => RaiseEvent(new PasswordResetRequested(Id));
+
     public void ConfirmEmail()
     {
         if (EmailConfirmed)

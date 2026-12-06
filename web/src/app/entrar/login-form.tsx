@@ -32,6 +32,7 @@ export function LoginForm() {
           Senha
           <input name="password" type="password" autoComplete="current-password" maxLength={128} required />
         </label>
+        <Link className="text-action auth-link" href="/esqueci-senha">Esqueci minha senha</Link>
         <Link className="text-action auth-link" href="/cadastro">Criar uma conta</Link>
       </div>
       <div className="submit-bar">

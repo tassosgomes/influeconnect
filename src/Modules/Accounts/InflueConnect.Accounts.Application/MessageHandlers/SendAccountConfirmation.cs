@@ -11,7 +11,7 @@ namespace InflueConnect.Accounts.Application.MessageHandlers;
 public sealed class SendAccountConfirmation(
     IAccountRepository accounts,
     IAccountTransactions transactions,
-    IEmailConfirmationTokens tokens,
+    IOneTimeTokens tokens,
     IEmailDeliveries deliveries,
     IAccountEmailSender emailSender,
     IAccountsUnitOfWork unitOfWork,
