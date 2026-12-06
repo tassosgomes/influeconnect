@@ -26,18 +26,24 @@ public sealed class Login(
             return Reject(SessionErrors.Blocked(block), "blocked");
         }
 
-        var account = await accounts.FindByEmailAsync(email, cancellationToken);
-        // Keep the password check and session creation ordered with a password reset.
-        await using var transaction = account is null
-            ? null
-            : await transactions.LockAccountAsync(account.Id, cancellationToken);
-        var passwordMatches = await credentials.VerifyPasswordAsync(account?.Id, input.Password!, cancellationToken);
+        var accountId = await accounts.FindIdByEmailAsync(email, cancellationToken);
+        // Read the account after locking so a concurrent suspension or password reset takes effect.
+        await using var transaction = accountId is { } id
+            ? await transactions.LockAccountAsync(id, cancellationToken)
+            : null;
+        var passwordMatches = await credentials.VerifyPasswordAsync(accountId, input.Password!, cancellationToken);
         if (attempts.Complete(email, passwordMatches) is { } concurrentBlock)
         {
             return Reject(SessionErrors.Blocked(concurrentBlock), "blocked");
         }
 
-        if (!passwordMatches || account is null)
+        if (!passwordMatches || accountId is null)
+        {
+            return Reject(SessionErrors.InvalidCredentials, "failure");
+        }
+
+        var account = await accounts.FindTrackedAsync(accountId.Value, cancellationToken);
+        if (account is null)
         {
             return Reject(SessionErrors.InvalidCredentials, "failure");
         }

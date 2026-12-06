@@ -5,6 +5,7 @@ import { accountsApi } from "./accounts-api";
 import { openSession, sealSession, sessionCookieName, sessionCookieOptions, type Session } from "./session-cookie";
 
 export type CurrentAccount = {
+  id: string;
   role: "advertiser" | "creator" | "admin";
   name: string;
   emailConfirmed: boolean;

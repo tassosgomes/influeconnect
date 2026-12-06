@@ -19,6 +19,8 @@ internal sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
         builder.Property(account => account.CreatedAt).HasColumnName("created_at");
         builder.Property(account => account.EmailConfirmed).HasColumnName("email_confirmed");
         builder.Property(account => account.Status).HasColumnName("status").HasMaxLength(16).IsRequired();
+        builder.Property(account => account.SessionVersion).HasColumnName("session_version");
+        builder.HasMany(account => account.AdminActions).WithOne().HasForeignKey("account_id").IsRequired();
         builder.HasMany(account => account.TermsAcceptances).WithOne().HasForeignKey("account_id").IsRequired();
         builder.OwnsOne(account => account.AdvertiserProfile, profile =>
         {

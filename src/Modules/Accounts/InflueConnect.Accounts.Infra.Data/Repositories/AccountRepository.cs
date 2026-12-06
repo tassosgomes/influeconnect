@@ -14,6 +14,9 @@ public sealed class AccountRepository(AccountsDbContext dbContext) : IAccountRep
         => dbContext.Set<Account>().Where(account => account.Email == email)
             .Select(account => (Guid?)account.Id).SingleOrDefaultAsync(cancellationToken);
 
+    public Task<Account?> FindTrackedAsync(Guid id, CancellationToken cancellationToken)
+        => dbContext.Set<Account>().SingleOrDefaultAsync(account => account.Id == id, cancellationToken);
+
     public Task<Account?> FindByIdWithTermsAsync(Guid id, CancellationToken cancellationToken)
         => dbContext.Set<Account>().AsNoTracking().Include(account => account.TermsAcceptances)
             .SingleOrDefaultAsync(account => account.Id == id, cancellationToken);

@@ -4,23 +4,23 @@ import { BatchSpanProcessor, type ReadableSpan } from "@opentelemetry/sdk-trace"
 
 const urlAttributes = ["http.target", "http.url", "url.full", "url.path", "url.query"];
 
-function containsToken(query: string) {
-  return Array.from(new URLSearchParams(query).keys()).some((key) => key.toLowerCase() === "token");
+function containsSensitiveValue(query: string) {
+  return Array.from(new URLSearchParams(query).keys()).some((key) => ["token", "email"].includes(key.toLowerCase()));
 }
 
-class TokenQueryProcessor extends BatchSpanProcessor {
+class SensitiveQueryProcessor extends BatchSpanProcessor {
   override onEnd(span: ReadableSpan) {
     for (const key of urlAttributes) {
       const value = span.attributes[key];
       if (typeof value !== "string") continue;
 
       if (key === "url.query") {
-        if (containsToken(value)) delete span.attributes[key];
+        if (containsSensitiveValue(value)) delete span.attributes[key];
         continue;
       }
 
       const separator = value.indexOf("?");
-      if (separator >= 0 && containsToken(value.slice(separator + 1))) {
+      if (separator >= 0 && containsSensitiveValue(value.slice(separator + 1))) {
         span.attributes[key] = value.slice(0, separator);
       }
     }
@@ -32,7 +32,7 @@ class TokenQueryProcessor extends BatchSpanProcessor {
 export function registerTracing() {
   const sdk = new NodeSDK({
     serviceName: "influeconnect-web",
-    spanProcessors: [new TokenQueryProcessor({ exporter: new OTLPTraceExporter() })],
+    spanProcessors: [new SensitiveQueryProcessor({ exporter: new OTLPTraceExporter() })],
     metricReaders: [],
     logRecordProcessors: [],
   });

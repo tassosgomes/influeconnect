@@ -52,6 +52,7 @@ public static class AccountsModuleExtensions
         services.AddScoped<IRefreshTokens, RefreshTokens>();
         services.AddScoped<IMfaChallenges, MfaChallenges>();
         services.AddScoped<IAdvertiserSegmentQueries, AdvertiserSegmentQueries>();
+        services.AddScoped<IAdminAccountQueries, AdminAccountQueries>();
         services.AddScoped<IListAdvertiserSegments, ListAdvertiserSegments>();
         services.AddScoped<AdvertiserProfileReader>();
         services.AddScoped<IAccountsModuleContract, AccountAccess>();
@@ -97,6 +98,7 @@ public static class AccountsModuleExtensions
         endpoints.MapAdvertiserProfileEndpoints();
         endpoints.MapAuthEndpoints();
         var admin = endpoints.MapGroup("/admin").RequireAuthorization(adminPolicy);
+        admin.MapAdminAccountEndpoints();
         admin.MapFallback("/{**path}", () => TypedResults.NotFound()).ExcludeFromDescription();
         return endpoints;
     }

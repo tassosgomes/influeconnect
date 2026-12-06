@@ -15,6 +15,7 @@ public sealed class AccountAccess(IAccountRepository accounts, ITermsVersions te
 
         var current = await terms.GetCurrentAsync(cancellationToken);
         var latest = account.LatestTermsAcceptance();
-        return new AccountAccessState(account.Role, account.Status, account.EmailConfirmed, latest?.Version == current.Version);
+        return new AccountAccessState(
+            account.Role, account.Status, account.EmailConfirmed, latest?.Version == current.Version, account.SessionVersion);
     }
 }

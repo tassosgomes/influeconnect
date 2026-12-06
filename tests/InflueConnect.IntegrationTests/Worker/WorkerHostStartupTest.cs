@@ -48,6 +48,8 @@ public sealed class WorkerHostStartupTest
         registry.Resolve(EmailConfirmed.Type).Should().Be(typeof(EmailConfirmed));
         registry.Resolve(ExistingEmailRegistration.Type).Should().Be(typeof(ExistingEmailRegistration));
         registry.Resolve(PasswordResetRequested.Type).Should().Be(typeof(PasswordResetRequested));
+        registry.Resolve(AccountSuspended.Type).Should().Be(typeof(AccountSuspended));
+        registry.Resolve(AccountReactivated.Type).Should().Be(typeof(AccountReactivated));
 
         await using var scope = factory.Services.CreateAsyncScope();
         var provider = scope.ServiceProvider;
@@ -55,6 +57,8 @@ public sealed class WorkerHostStartupTest
         provider.GetRequiredService<IIntegrationEventHandler<AccountCreated>>().Should().BeOfType<SendAccountConfirmation>();
         provider.GetRequiredService<IIntegrationEventHandler<ExistingEmailRegistration>>().Should().BeOfType<SendExistingEmailNotice>();
         provider.GetRequiredService<IIntegrationEventHandler<PasswordResetRequested>>().Should().BeOfType<SendPasswordReset>();
+        provider.GetRequiredService<IIntegrationEventHandler<AccountSuspended>>().Should().BeOfType<SendAccountStatusNotice>();
+        provider.GetRequiredService<IIntegrationEventHandler<AccountReactivated>>().Should().BeOfType<SendAccountStatusNotice>();
         provider.GetRequiredService<UserManager<AccountCredential>>().Should().NotBeNull();
     }
 

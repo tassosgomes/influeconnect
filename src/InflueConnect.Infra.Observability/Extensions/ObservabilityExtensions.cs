@@ -101,7 +101,7 @@ public static class ObservabilityExtensions
                 .AddHttpClientInstrumentation()
                 .AddEntityFrameworkCoreInstrumentation()
                 .AddNpgsql()
-                .AddProcessor(new TokenQueryProcessor()))
+                .AddProcessor(new SensitiveQueryProcessor()))
             .WithMetrics(metrics => metrics
                 .AddMeter(InflueConnectTelemetry.SourceName)
                 .AddAspNetCoreInstrumentation()
@@ -161,8 +161,8 @@ public static class ObservabilityExtensions
             return;
         }
 
-        request.Url = TokenQuery.ScrubUrl(request.Url);
-        if (TokenQuery.ContainsToken(request.QueryString))
+        request.Url = SensitiveQuery.ScrubUrl(request.Url);
+        if (SensitiveQuery.ContainsSensitiveValue(request.QueryString))
         {
             request.QueryString = null;
         }

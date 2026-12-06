@@ -28,6 +28,8 @@ internal sealed class AccountGate(RequestDelegate next)
             null => Error.Unauthorized(ErrorCodeMetadata.For(context, "UNAUTHENTICATED"), "Authentication is required."),
             { Status: "suspended" } => Error.Forbidden("ACCOUNTS_ACCOUNT_SUSPENDED",
                 "Sua conta está suspensa. Fale com contato@influeconnect.com.br."),
+            { SessionVersion: var version } when version != AccountSubject.ReadSessionVersion(context.User) =>
+                Error.Unauthorized(ErrorCodeMetadata.For(context, "UNAUTHENTICATED"), "Authentication is required."),
             { TermsUpToDate: false } when endpoint.Metadata.GetMetadata<AllowOutdatedTermsAttribute>() is null =>
                 Error.Forbidden("ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED", "Accept the current terms to continue."),
             _ => null

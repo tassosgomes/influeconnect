@@ -55,6 +55,10 @@ namespace InflueConnect.Accounts.Infra.Data.Persistence.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("role");
 
+                    b.Property<Guid?>("SessionVersion")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_version");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -67,6 +71,48 @@ namespace InflueConnect.Accounts.Infra.Data.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("accounts", "accounts");
+                });
+
+            modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.AdminAction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("action");
+
+                    b.Property<DateTimeOffset>("PerformedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("performed_at");
+
+                    b.Property<Guid>("PerformedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("performed_by");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("account_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("sequence")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("sequence"));
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("account_id", "PerformedAt", "sequence");
+
+                    b.ToTable("admin_actions", "accounts");
                 });
 
             modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.AdvertiserSegment", b =>
@@ -558,6 +604,15 @@ namespace InflueConnect.Accounts.Infra.Data.Persistence.Migrations
                     b.Navigation("AdvertiserProfile");
                 });
 
+            modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.AdminAction", b =>
+                {
+                    b.HasOne("InflueConnect.Accounts.Domain.Entities.Account", null)
+                        .WithMany("AdminActions")
+                        .HasForeignKey("account_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.MfaChallenge", b =>
                 {
                     b.HasOne("InflueConnect.Accounts.Domain.Entities.Account", null)
@@ -638,6 +693,8 @@ namespace InflueConnect.Accounts.Infra.Data.Persistence.Migrations
 
             modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.Account", b =>
                 {
+                    b.Navigation("AdminActions");
+
                     b.Navigation("TermsAcceptances");
                 });
 #pragma warning restore 612, 618

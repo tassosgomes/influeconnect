@@ -4,13 +4,13 @@
   "original_base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
   "base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
   "target_ref": null,
-  "last_checkpoint": "a9a012f",
+  "last_checkpoint": "a4329b9",
   "phase": "implement",
   "active_task": null,
   "attempt": 1,
   "max_attempts": 3,
   "full_attempt": 0,
-  "transport_retries": 2,
+  "transport_retries": 3,
   "specs": [
     "techspec.md"
   ],
@@ -22,8 +22,8 @@
   "last_result": {
     "role": "integrator",
     "mode": "checkpoint-task",
-    "task": "6.0",
-    "run_id": "run.fyOqXYkA",
+    "task": "8.0",
+    "run_id": "run.457w8OYh",
     "outcome": "checkpoint_ok"
   },
   "history": [
@@ -251,6 +251,43 @@
     {
       "event": "task_done",
       "task": "7.0",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "7.0",
+      "commit": "a4329b9",
+      "attempts": 1
+    },
+    {
+      "event": "stop",
+      "task": "8.0",
+      "role": "implementer",
+      "transport": "transport_failure",
+      "outcome": null,
+      "run_id": null
+    },
+    {
+      "event": "infra",
+      "task": "8.0",
+      "run_id": "run.0tq5KC11",
+      "reason": "codex usage limit (5h) — reset 08:36; sem alterações no código; tentativa não consumida"
+    },
+    {
+      "event": "implementation_complete",
+      "task": "8.0",
+      "run_id": "run.6MABnMcd",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "8.0",
+      "run_id": "run.PlgJUqAr",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "8.0",
       "attempts": 1
     }
   ],

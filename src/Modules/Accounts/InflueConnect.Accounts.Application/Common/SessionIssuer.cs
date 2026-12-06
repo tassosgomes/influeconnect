@@ -9,6 +9,7 @@ public sealed class SessionIssuer(IAccessTokenIssuer accessTokenIssuer, TimeProv
     {
         var expiresAt = DateTimeOffset.FromUnixTimeSeconds(clock.GetUtcNow().AddMinutes(15).ToUnixTimeSeconds());
         return new SessionOutput(
-            accessTokenIssuer.Issue(account.Id, account.Role, expiresAt), expiresAt, secret, refreshToken.ExpiresAt);
+            accessTokenIssuer.Issue(account.Id, account.Role, expiresAt, account.SessionVersion),
+            expiresAt, secret, refreshToken.ExpiresAt);
     }
 }

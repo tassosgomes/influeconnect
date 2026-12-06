@@ -45,6 +45,8 @@ public static class AccountsEmailExtensions
         services.AddScoped<IIntegrationEventHandler<EmailConfirmationRequested>, SendAccountConfirmation>();
         services.AddScoped<IIntegrationEventHandler<ExistingEmailRegistration>, SendExistingEmailNotice>();
         services.AddScoped<IIntegrationEventHandler<PasswordResetRequested>, SendPasswordReset>();
+        services.AddScoped<IIntegrationEventHandler<AccountSuspended>, SendAccountStatusNotice>();
+        services.AddScoped<IIntegrationEventHandler<AccountReactivated>, SendAccountStatusNotice>();
         return services;
     }
 
@@ -56,5 +58,7 @@ public static class AccountsEmailExtensions
         registry.Register<ExistingEmailRegistration>(ExistingEmailRegistration.Type);
         registry.Register<PasswordResetRequested>(PasswordResetRequested.Type);
         registry.Register<TermsAccepted>(TermsAccepted.Type);
+        registry.Register<AccountSuspended>(AccountSuspended.Type);
+        registry.Register<AccountReactivated>(AccountReactivated.Type);
     }
 }

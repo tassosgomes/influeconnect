@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using AwesomeAssertions;
 using InflueConnect.Accounts.Application.Common;
+using InflueConnect.Accounts.Application.Interfaces;
 using InflueConnect.Accounts.Application.UseCases.Accounts.EnrollMfa;
 using InflueConnect.Accounts.Application.UseCases.Accounts.Login;
 using InflueConnect.Accounts.Application.UseCases.Accounts.ProvisionAdmin;
@@ -115,7 +116,9 @@ public sealed class AdminMfaTest(RegistrationTestFixture fixture) : IAsyncLifeti
 
         var session = (await accepted.Content.ReadFromJsonAsync<SessionOutput>(Cancellation))!;
         using var adminRoute = await GetWithTokenAsync("/api/v1/admin/accounts", session.AccessToken);
-        adminRoute.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        adminRoute.StatusCode.Should().Be(HttpStatusCode.OK);
+        var adminAccounts = await adminRoute.Content.ReadFromJsonAsync<AdminAccountPage>(Cancellation);
+        adminAccounts!.Data.Should().ContainSingle().Which.Email.Should().Be(AdminEmail);
 
         await using var scope = fixture.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AccountsDbContext>();

@@ -1,0 +1,176 @@
+.shell {
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) 4rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.heading, .detailHeading {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detailHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  flex-wrap: wrap;
+}
+
+.detailHeading p { margin-top: .375rem; }
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: .75rem;
+}
+
+.filters > :first-child { grid-column: 1 / -1; }
+.filters button { min-height: 44px; padding-block: .5rem; }
+
+.results, .panel {
+  min-width: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 1rem;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+  table-layout: fixed;
+}
+
+.table th, .table td {
+  padding: .625rem .75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.table thead { background: #fcf7f1; }
+.table thead th:first-child { border-top-left-radius: 1rem; }
+.table thead th:last-child { border-top-right-radius: 1rem; }
+.table th:first-child { width: 66%; }
+.table td { color: var(--ink-muted); }
+.table thead th { font-size: .875rem; }
+
+.accountLink { display: inline-flex; align-items: center; min-height: 44px; }
+
+.accountEmail, .mobileRole {
+  display: block;
+  color: var(--ink-muted);
+  font-size: .875rem;
+  font-weight: 400;
+}
+
+.mobileRole { margin-top: .125rem; }
+.desktopOnly { display: none; }
+
+.status {
+  display: inline-block;
+  border-radius: 999px;
+  padding: .125rem .625rem;
+  background: #f4eae0;
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.status[data-status="suspended"] { background: var(--danger-bg); color: var(--danger); }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  padding: .375rem .75rem;
+  color: var(--ink-muted);
+}
+
+.pagination div { display: flex; gap: 1rem; }
+.pagination a, .back, .author a { display: inline-flex; align-items: center; min-height: 44px; }
+.back { justify-self: start; }
+
+.empty, .panel { padding: clamp(1rem, 3vw, 1.5rem); }
+
+.detail {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.panel h2 { margin-bottom: .875rem; font-size: 1.25rem; }
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .875rem 1rem;
+  margin: 0;
+}
+
+.facts dt { color: var(--ink-muted); font-size: .875rem; }
+.facts dd { margin: .125rem 0 0; overflow-wrap: anywhere; }
+
+.actionForm { display: grid; gap: .625rem; }
+.actionForm>p:first-of-type { margin-bottom: .375rem; }
+
+.actionForm textarea {
+  min-width: 0;
+  width: 100%;
+  padding: .625rem .75rem;
+  border: 1px solid var(--outline);
+  border-radius: .75rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  caret-color: var(--action);
+  resize: vertical;
+}
+
+.actionForm textarea[aria-invalid="true"] { border-color: var(--danger); }
+.actionForm button { justify-self: start; }
+.actionForm .dangerButton:not(:disabled) { background: var(--danger); }
+.actionForm .dangerButton:hover:not(:disabled) { background: #872019; }
+
+.confirmation { margin-bottom: .875rem; color: var(--ink); font-weight: 800; }
+
+.history { margin: 0; padding: 0; list-style: none; }
+
+.history li {
+  display: grid;
+  gap: .375rem;
+  padding-block: .875rem;
+  border-top: 1px solid var(--border);
+}
+
+.history li:last-child { padding-bottom: 0; }
+
+.historyHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+}
+
+.historyHeader h3 { margin: 0; font-size: 1rem; }
+.historyHeader time, .author { color: var(--ink-muted); font-size: .875rem; }
+.reason, .author { overflow-wrap: anywhere; }
+.reason { white-space: pre-wrap; }
+
+@media (min-width: 48rem) {
+  .filters { grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(8rem, 1fr)) minmax(6rem, .6fr) auto; }
+  .filters > :first-child { grid-column: auto; }
+  .detail { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .table th, .table td { padding-inline: 1.125rem; }
+  .table th:first-child { width: 44%; }
+  .desktopOnly { display: table-cell; }
+  .mobileRole { display: none; }
+  .pagination { padding-inline: 1.125rem; }
+}

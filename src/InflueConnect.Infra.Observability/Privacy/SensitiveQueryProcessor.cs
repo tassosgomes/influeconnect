@@ -3,13 +3,13 @@ using OpenTelemetry;
 
 namespace InflueConnect.Infra.Observability.Privacy;
 
-internal sealed class TokenQueryProcessor : BaseProcessor<Activity>
+internal sealed class SensitiveQueryProcessor : BaseProcessor<Activity>
 {
     private static readonly string[] UrlTags = ["url.full", "http.url", "http.target"];
 
     public override void OnEnd(Activity activity)
     {
-        if (activity.GetTagItem("url.query") is string query && TokenQuery.ContainsToken(query))
+        if (activity.GetTagItem("url.query") is string query && SensitiveQuery.ContainsSensitiveValue(query))
         {
             activity.SetTag("url.query", null);
         }
@@ -18,7 +18,7 @@ internal sealed class TokenQueryProcessor : BaseProcessor<Activity>
         {
             if (activity.GetTagItem(tag) is string url)
             {
-                activity.SetTag(tag, TokenQuery.ScrubUrl(url));
+                activity.SetTag(tag, SensitiveQuery.ScrubUrl(url));
             }
         }
     }
