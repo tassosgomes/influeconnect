@@ -73,7 +73,7 @@ https://homolog.{$APP_DOMAIN} {
 }
 
 # Homologation — API (REST + SignalR WebSockets)
-https://api.homolog.{$APP_DOMAIN} {
+https://api-homolog.{$APP_DOMAIN} {
 	import cloudflare_origin_tls
 	import security_headers
 	import structured_log
