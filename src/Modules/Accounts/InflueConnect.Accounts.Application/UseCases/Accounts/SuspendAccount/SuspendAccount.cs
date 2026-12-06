@@ -13,6 +13,7 @@ public sealed class SuspendAccount(
     IAccountTransactions transactions,
     IAccountRepository accounts,
     IRefreshTokens tokens,
+    IMfaChallenges mfaChallenges,
     IAccountsUnitOfWork unitOfWork,
     IGetAccountAdmin details,
     TimeProvider clock) : ISuspendAccount
@@ -27,6 +28,7 @@ public sealed class SuspendAccount(
         var now = clock.GetUtcNow();
         account.Suspend(input.ActorId, input.Request.Reason!, now);
         await tokens.RevokeAccountAsync(account.Id, now, cancellationToken);
+        await mfaChallenges.InvalidateAccountAsync(account.Id, now, cancellationToken);
         await unitOfWork.CommitAsync(cancellationToken);
 
         var detail = await details.ExecuteAsync(account.Id, cancellationToken);

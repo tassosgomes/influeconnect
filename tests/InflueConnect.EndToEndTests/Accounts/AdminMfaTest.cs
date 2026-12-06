@@ -148,10 +148,7 @@ public sealed class AdminMfaTest(RegistrationTestFixture fixture) : IAsyncLifeti
     {
         var challenge = await StartAsync();
         var enrollment = await EnrollAsync(challenge);
-        var now = DateTimeOffset.UtcNow;
-        var nearCodes = Enumerable.Range(-3, 7).Select(offset => Totp(enrollment.Secret, now.AddSeconds(30 * offset))).ToHashSet();
-        var wrong = Enumerable.Range(0, 8).Select(candidate => candidate.ToString("D6", CultureInfo.InvariantCulture))
-            .First(candidate => !nearCodes.Contains(candidate));
+        var wrong = WrongCode(enrollment.Secret);
 
         for (var attempt = 1; attempt < 5; attempt++)
         {
@@ -163,6 +160,71 @@ public sealed class AdminMfaTest(RegistrationTestFixture fixture) : IAsyncLifeti
         await ExpectProblemAsync(exhausted, HttpStatusCode.UnprocessableEntity, InvalidChallengeCode);
         using var validAfterExhaustion = await VerifyAsync(challenge, Totp(enrollment.Secret, DateTimeOffset.UtcNow));
         await ExpectProblemAsync(validAfterExhaustion, HttpStatusCode.UnprocessableEntity, InvalidChallengeCode);
+    }
+
+    [Fact(DisplayName = nameof(TenFailuresAcrossChallengesBlockOnlyThatAdmin))]
+    [Trait("EndToEnd", "Accounts - Hardening Access")]
+    public async Task TenFailuresAcrossChallengesBlockOnlyThatAdmin()
+    {
+        var secret = await EnableMfaAsync();
+        await FailCodesAsync(await LoginAdminAsync(), secret, 4);
+        await FailCodesAsync(await LoginAdminAsync(), secret, 4);
+        var latest = await LoginAdminAsync();
+        await FailCodesAsync(latest, secret, 2);
+
+        using var eleventh = await VerifyAsync(latest, WrongCode(secret));
+        await ExpectMfaBlockAsync(eleventh, TimeSpan.FromMinutes(15));
+        using var otherwiseValid = await VerifyAsync(latest, Totp(secret, DateTimeOffset.UtcNow));
+        await ExpectMfaBlockAsync(otherwiseValid, TimeSpan.FromMinutes(15));
+        using var login = await PostAsync("login", new { email = AdminEmail, password = TestPassword });
+        await ExpectMfaBlockAsync(login, TimeSpan.FromMinutes(15));
+
+        const string idToken = "blocked-admin-google-token";
+        fixture.Google.Tokens[idToken] = new("blocked-admin-subject", AdminEmail, "Test Administrator");
+        using var google = await PostAsync("google-login", new { idToken });
+        await ExpectMfaBlockAsync(google, TimeSpan.FromMinutes(15));
+
+        const string otherAdmin = "another-mfa-admin@example.test";
+        await ProvisionAsync(otherAdmin);
+        await SetPasswordAsync(otherAdmin);
+        await LoginAdminAsync(otherAdmin);
+    }
+
+    [Fact(DisplayName = nameof(MfaFailuresAgeOutAndBlockExpiresFifteenMinutesAfterThreshold))]
+    [Trait("EndToEnd", "Accounts - Hardening Access")]
+    public async Task MfaFailuresAgeOutAndBlockExpiresFifteenMinutesAfterThreshold()
+    {
+        var secret = await EnableMfaAsync();
+        await FailCodesAsync(await LoginAdminAsync(), secret, 4);
+        fixture.Clock.Advance(TimeSpan.FromMinutes(14));
+        await FailCodesAsync(await LoginAdminAsync(), secret, 4);
+        fixture.Clock.Advance(TimeSpan.FromMinutes(1));
+        await FailCodesAsync(await LoginAdminAsync(), secret, 2);
+        await FailCodesAsync(await LoginAdminAsync(), secret, 4);
+
+        fixture.Clock.Advance(TimeSpan.FromMinutes(14));
+        using var early = await PostAsync("login", new { email = AdminEmail, password = TestPassword });
+        await ExpectMfaBlockAsync(early, TimeSpan.FromMinutes(1));
+        fixture.Clock.Advance(TimeSpan.FromMinutes(1));
+        await LoginAdminAsync();
+    }
+
+    [Fact(DisplayName = nameof(ValidMfaCodeClearsFailuresAcrossChallenges))]
+    [Trait("EndToEnd", "Accounts - Hardening Access")]
+    public async Task ValidMfaCodeClearsFailuresAcrossChallenges()
+    {
+        var secret = await EnableMfaAsync();
+        await FailCodesAsync(await LoginAdminAsync(), secret, 4);
+        await FailCodesAsync(await LoginAdminAsync(), secret, 4);
+        var latest = await LoginAdminAsync();
+        await FailCodesAsync(latest, secret, 1);
+        using var accepted = await VerifyAsync(latest, Totp(secret, DateTimeOffset.UtcNow));
+        accepted.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        await FailCodesAsync(await LoginAdminAsync(), secret, 4);
+        await FailCodesAsync(await LoginAdminAsync(), secret, 4);
+        await FailCodesAsync(await LoginAdminAsync(), secret, 1);
+        await LoginAdminAsync();
     }
 
     [Fact(DisplayName = nameof(RejectsBothEnrollmentAndVerificationAtExpiration))]
@@ -218,27 +280,52 @@ public sealed class AdminMfaTest(RegistrationTestFixture fixture) : IAsyncLifeti
         return await LoginAdminAsync();
     }
 
-    private async Task ProvisionAsync()
+    private async Task<string> EnableMfaAsync()
+    {
+        var challenge = await StartAsync();
+        var enrollment = await EnrollAsync(challenge);
+        using var accepted = await VerifyAsync(challenge, Totp(enrollment.Secret, DateTimeOffset.UtcNow));
+        accepted.StatusCode.Should().Be(HttpStatusCode.OK);
+        return enrollment.Secret;
+    }
+
+    private async Task FailCodesAsync(MfaChallengeOutput challenge, string secret, int count)
+    {
+        var wrong = WrongCode(secret);
+        for (var attempt = 0; attempt < count; attempt++)
+        {
+            using var rejected = await VerifyAsync(challenge, wrong);
+            await ExpectProblemAsync(rejected, HttpStatusCode.Unauthorized, "ACCOUNTS_MFA_CODE_INVALID");
+        }
+    }
+
+    private static async Task ExpectMfaBlockAsync(HttpResponseMessage response, TimeSpan retryAfter)
+    {
+        await ExpectProblemAsync(response, HttpStatusCode.TooManyRequests, "ACCOUNTS_TOO_MANY_ATTEMPTS");
+        response.Headers.RetryAfter?.Delta.Should().Be(retryAfter);
+    }
+
+    private async Task ProvisionAsync(string email = AdminEmail)
     {
         await using var scope = fixture.CreateScope();
         var useCase = scope.ServiceProvider.GetRequiredService<IProvisionAdmin>();
-        var result = await useCase.ExecuteAsync(new(AdminEmail, "Test Administrator"), Cancellation);
+        var result = await useCase.ExecuteAsync(new(email, "Test Administrator"), Cancellation);
         result.IsSuccess.Should().BeTrue();
     }
 
-    private async Task SetPasswordAsync()
+    private async Task SetPasswordAsync(string email = AdminEmail)
     {
         await fixture.DispatchAsync(Cancellation);
-        var mail = fixture.Mailbox.Messages.Single(message => message.Recipient == AdminEmail);
+        var mail = fixture.Mailbox.Messages.Single(message => message.Recipient == email);
         var url = new Uri(mail.Text.Split('\n').Last());
         var token = QueryHelpers.ParseQuery(url.Query)["token"].ToString();
         using var reset = await PostAsync("password-resets", new { token, newPassword = TestPassword });
         reset.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
-    private async Task<MfaChallengeOutput> LoginAdminAsync()
+    private async Task<MfaChallengeOutput> LoginAdminAsync(string email = AdminEmail)
     {
-        using var response = await PostAsync("login", new { email = AdminEmail, password = TestPassword });
+        using var response = await PostAsync("login", new { email, password = TestPassword });
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var login = (await response.Content.ReadFromJsonAsync<LoginOutput>(Cancellation))!;
         login.Type.Should().Be("mfaChallenge");
@@ -288,6 +375,14 @@ public sealed class AdminMfaTest(RegistrationTestFixture fixture) : IAsyncLifeti
         response.StatusCode.Should().Be(status);
         var problem = await response.Content.ReadFromJsonAsync<Dictionary<string, System.Text.Json.JsonElement>>(Cancellation);
         problem!["code"].GetString().Should().Be(code);
+    }
+
+    private static string WrongCode(string secret)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var nearCodes = Enumerable.Range(-3, 7).Select(offset => Totp(secret, now.AddSeconds(30 * offset))).ToHashSet();
+        return Enumerable.Range(0, 8).Select(candidate => candidate.ToString("D6", CultureInfo.InvariantCulture))
+            .First(candidate => !nearCodes.Contains(candidate));
     }
 
     private static string Totp(string secret, DateTimeOffset time)

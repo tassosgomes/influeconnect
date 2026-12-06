@@ -69,10 +69,6 @@
       "stage": "backlog"
     },
     {
-      "id": "CAP-008",
-      "stage": "backlog"
-    },
-    {
       "id": "CAP-009",
       "stage": "backlog"
     },
@@ -341,6 +337,12 @@
       "id": "D24",
       "what": "Servidor de desenvolvimento",
       "decision": "Contabo para dev/homologação; produção em provedor a definir (ADR-004)",
+      "decided_at": "2026-12-06"
+    },
+    {
+      "id": "D25",
+      "what": "Endurecimento antes da CAP-002",
+      "decision": "Segundo PRD da CAP-001 (work/cap-001-endurecimento/)",
       "decided_at": "2026-12-06"
     },
     {

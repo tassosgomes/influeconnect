@@ -22,6 +22,20 @@ namespace InflueConnect.Infra.Observability.Extensions;
 public static class ObservabilityExtensions
 {
     private static readonly TimeSpan DefaultShutdownTimeout = TimeSpan.FromSeconds(30);
+    private static readonly HashSet<string> SensitiveRequestHeaders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Authorization",
+        "Cookie",
+        "Referer",
+        "X-Forwarded-For",
+        "X-Real-IP",
+        "CF-Connecting-IP",
+        "CF-Connecting-IPv6",
+        "True-Client-IP",
+        "X-Client-IP",
+        "Forwarded",
+        "X-Original-For"
+    };
 
     public static WebApplicationBuilder AddObservabilityConfiguration(
         this WebApplicationBuilder builder,
@@ -169,8 +183,10 @@ public static class ObservabilityExtensions
 
         request.Cookies = null;
         request.Data = null;
-        request.Headers.Remove("Authorization");
-        request.Headers.Remove("Cookie");
-        request.Headers.Remove("Referer");
+        var headersToRemove = request.Headers.Keys.Where(SensitiveRequestHeaders.Contains).ToArray();
+        foreach (var header in headersToRemove)
+        {
+            request.Headers.Remove(header);
+        }
     }
 }

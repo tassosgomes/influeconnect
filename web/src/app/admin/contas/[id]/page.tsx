@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { accountsApi } from "../../../accounts-api";
-import { getCurrentAccount, readSession, type CurrentAccount } from "../../../current-session";
+import { getCurrentAccount, readSession, redirectExpiredSession, type CurrentAccount } from "../../../current-session";
 import { AccountStatus } from "../account-status";
 import {
   accountsApiPath, accountsPath, actionLabels, formatAccountDateTime, roleLabels, type AdminAccountDetail,
@@ -22,7 +22,7 @@ export default async function AdminAccountPage({ params }: { params: Promise<{ i
       .catch(() => null),
     getCurrentAccount(session.accessToken).catch(() => null),
   ]);
-  if (response?.status === 401 || current?.status === 401) redirect("/entrar");
+  if (response?.status === 401 || current?.status === 401) redirectExpiredSession(session);
   if (response?.status === 404) notFound();
 
   const back = <Link href={accountsPath} className={`text-action ${styles.back}`}>Voltar para contas</Link>;

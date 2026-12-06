@@ -8,12 +8,13 @@ public static class PipelineExtensions
     {
         ArgumentNullException.ThrowIfNull(app);
 
+        app.UseForwardedHeaders();
         app.UseExceptionHandler();
         app.UseRouting();
         app.UseAuthentication();
         app.UseAuthorization();
-        app.UseMiddleware<AccountGate>();
         app.UseRateLimiter();
+        app.UseMiddleware<AccountGate>();
         app.MapHealthChecksEndpoints();
         app.MapOpenApiConfiguration();
         app.MapApiEndpoints();

@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "branch": "feat/cap-001-endurecimento",
+  "original_base_ref": "bf05d641239ed036deb48db7d4b35b33fe9b3d6a",
+  "base_ref": "481dcf5b8612a4b3ca776dc05871b8501c89396c",
+  "target_ref": "481dcf5b8612a4b3ca776dc05871b8501c89396c",
+  "last_checkpoint": "5605c1a",
+  "phase": "complete",
+  "active_task": "3.0",
+  "attempt": 1,
+  "max_attempts": 3,
+  "full_attempt": 4,
+  "transport_retries": 1,
+  "specs": [
+    "techspec.md"
+  ],
+  "delivery": "pr",
+  "transport": "herdr",
+  "worktree": "/home/tsgomes/.herdr/worktrees/influeconnect/cap-001",
+  "validated_commit": "5605c1a53e99c4ed8bca79408d7fadd38e39ac11",
+  "validated_tree": "c959560c1a97f3b001f34cc9d10573ba11d98af7",
+  "last_result": {
+    "role": "validator",
+    "mode": "full",
+    "run_id": "run.sYPKp3Ou",
+    "outcome": "approved",
+    "full_attempt": 4
+  },
+  "pending_delegation": null,
+  "history": [
+    {
+      "event": "init",
+      "note": "branch já criada com o planejamento (b30006e), base na PR #11 aberta"
+    },
+    {
+      "event": "implementation_complete",
+      "task": "1.0",
+      "run_id": "run.UTbvesTO",
+      "attempt": 1
+    },
+    {
+      "event": "rejected",
+      "task": "1.0",
+      "run_id": "run.AF7FTDFu",
+      "attempt": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "1.0",
+      "run_id": "run.YWBFj7ow",
+      "attempt": 2
+    },
+    {
+      "event": "rejected",
+      "task": "1.0",
+      "run_id": "run.kdmUbhXK",
+      "attempt": 2
+    },
+    {
+      "event": "implementation_complete",
+      "task": "1.0",
+      "run_id": "run.fvt6slEO",
+      "attempt": 3
+    },
+    {
+      "event": "approved",
+      "task": "1.0",
+      "run_id": "run.tL6RbsMC",
+      "attempt": 3
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "1.0",
+      "run_id": "run.qhCTKszF",
+      "attempt": 3
+    },
+    {
+      "event": "task_done",
+      "task": "1.0",
+      "commit": "0349311",
+      "attempts": 3
+    },
+    {
+      "event": "implementation_complete",
+      "task": "2.0",
+      "run_id": "run.fjVnf6O0",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "2.0",
+      "run_id": "run.n5yw6JsN",
+      "attempt": 1
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "2.0",
+      "run_id": "run.6apYeopo",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "2.0",
+      "commit": "e8e14d4",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "3.0",
+      "run_id": "run.F5fxaaut",
+      "attempt": 1
+    },
+    {
+      "event": "rejected",
+      "task": "3.0",
+      "run_id": "run.3Qln6zxE",
+      "attempt": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "3.0",
+      "run_id": "run.LdtTjnuo",
+      "attempt": 2
+    },
+    {
+      "event": "approved",
+      "task": "3.0",
+      "run_id": "run.0u4NewWn",
+      "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "3.0",
+      "attempts": 2
+    },
+    {
+      "event": "task_done",
+      "task": "3.0",
+      "commit": "0fab6b4",
+      "attempts": 2
+    },
+    {
+      "event": "implementation_complete",
+      "task": "4.0",
+      "run_id": "run.WIvO7dnz",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "4.0",
+      "run_id": "run.2NxxMiz3",
+      "attempt": 1
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "4.0",
+      "run_id": "run.XfMtt6zl",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "4.0",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "4.0",
+      "commit": "78f1565",
+      "attempts": 1
+    },
+    {
+      "event": "integration_ready",
+      "run_id": "run.Tneodv3v",
+      "commit": "2935534",
+      "target_ref": "5f83eb8"
+    },
+    {
+      "event": "full_rejected",
+      "full_attempt": 1,
+      "run_id": "run.DdSMTbHa",
+      "reviewed_head": "2935534"
+    },
+    {
+      "event": "task_reopened",
+      "task": "2.0",
+      "run_id": "run.ULvB5Mac",
+      "reason": "blocker 2 da revisão full run.DdSMTbHa"
+    },
+    {
+      "event": "intervention",
+      "task": "2.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "2.0",
+      "run_id": "run.9TvI7W2V",
+      "attempt": 2
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "2.0",
+      "run_id": "run.LlmLvbnt",
+      "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "2.0",
+      "attempts": 2
+    },
+    {
+      "event": "task_done",
+      "task": "2.0",
+      "commit": "81e483d",
+      "after": "full"
+    },
+    {
+      "event": "task_reopened",
+      "task": "4.0",
+      "run_id": "run.1r4MuMi3",
+      "reason": "blocker 1 da revisão full run.DdSMTbHa"
+    },
+    {
+      "event": "intervention",
+      "task": "4.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "4.0",
+      "run_id": "run.tcxA97PL",
+      "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "4.0",
+      "commit": "2c4e46f",
+      "after": "full"
+    },
+    {
+      "event": "integration_ready",
+      "run_id": "run.gKHIL4OR",
+      "commit": "6fb83b1",
+      "target_ref": "481dcf5",
+      "note": "run.qUDcd9hV devolveu ready sem integrar a main; refeito"
+    },
+    {
+      "event": "full_rejected",
+      "full_attempt": 2,
+      "run_id": "run.568Vxgah",
+      "reviewed_head": "6fb83b1",
+      "note": "transporte expirou (result_missing) com o worker ativo; resultado gravado depois e conferido por run_id"
+    },
+    {
+      "event": "intervention",
+      "task": "3.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "3.0",
+      "run_id": "run.cHR7ABzB",
+      "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "3.0",
+      "commit": "0cd3743",
+      "after": "full"
+    },
+    {
+      "event": "intervention",
+      "task": "2.0",
+      "note": "reaberta pela full (blocker 2: mutante sobrevivente LoginAttempts.cs:48)",
+      "run_id": "run.6xnkOWbw"
+    },
+    {
+      "event": "intervention",
+      "task": "2.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "2.0",
+      "run_id": "run.KQdE9SE3",
+      "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "2.0",
+      "commit": "ae0a9e4",
+      "after": "full"
+    },
+    {
+      "event": "full_approved",
+      "run_id": "run.npSabfUF",
+      "full_attempt": 3,
+      "recommendations": 11
+    },
+    {
+      "event": "prd_complete",
+      "delivery": "pr",
+      "pr": 14,
+      "run_id": "run.E8icQgAi",
+      "commit": "d8a1d72"
+    },
+    {
+      "event": "delivery_check_failed",
+      "pr": 14,
+      "check": "SonarCloud",
+      "detail": "new_duplicated_lines_density 6.4 > 3 em web/src/proxy.ts",
+      "note": "reabre 3.0; aprovação full invalidada por mudança de código"
+    },
+    {
+      "event": "intervention",
+      "task": "3.0",
+      "note": "reaberta pelo Quality Gate do SonarCloud da PR #14 (new_duplicated_lines_density 6.4% > 3% em web/src/proxy.ts)",
+      "run_id": "run.a5aogfpI"
+    },
+    {
+      "event": "intervention",
+      "task": "3.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "3.0",
+      "run_id": "run.syhZML87",
+      "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "3.0",
+      "commit": "5605c1a",
+      "after": "full"
+    },
+    {
+      "event": "full_approved",
+      "run_id": "run.sYPKp3Ou",
+      "full_attempt": 4
+    },
+    {
+      "event": "prd_complete",
+      "delivery": "pr",
+      "pr": 14
+    }
+  ]
+}

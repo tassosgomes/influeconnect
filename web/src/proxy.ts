@@ -7,22 +7,28 @@ import {
 } from "./app/session-cookie";
 
 export async function proxy(request: NextRequest) {
+  const prefetch = isPrefetch(request);
   const value = request.cookies.get(sessionCookieName)?.value;
   const session = openSession(value);
   if (!session) {
-    return toLogin(request);
+    return prefetch ? skipPrefetch() : toLogin(request);
+  }
+
+  const needsRefresh = sessionNeedsRefresh(session);
+  if (prefetch && needsRefresh) {
+    return skipPrefetch();
   }
 
   const pathname = request.nextUrl.pathname;
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
-  const prefetch = request.headers.has("next-router-prefetch") || request.headers.get("purpose") === "prefetch";
-  const refresh = sessionNeedsRefresh(session) && !prefetch;
-  const activeSession = refresh ? await refreshSession(session.refreshToken) : session;
+  const activeSession = needsRefresh ? await refreshSession(session.refreshToken, request.headers) : session;
   if (!activeSession) return toLogin(request);
 
-  const response = isAdmin ? await authorizeAdmin(request, activeSession.accessToken) : NextResponse.next();
-  if (isAdmin || refresh) response.headers.set("Cache-Control", "private, no-store");
-  if (refresh) {
+  const response = isAdmin
+    ? await authorizeAdmin(request, activeSession.accessToken, prefetch)
+    : NextResponse.next();
+  if (isAdmin || needsRefresh) response.headers.set("Cache-Control", "private, no-store");
+  if (needsRefresh && !response.cookies.has(sessionCookieName)) {
     response.cookies.set(sessionCookieName, sealSession(activeSession), {
       ...sessionCookieOptions,
       expires: new Date(activeSession.refreshTokenExpiresAt),
@@ -31,9 +37,11 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-async function authorizeAdmin(request: NextRequest, accessToken: string) {
-  const response = await accountsApi("/accounts/me", undefined, { accessToken }).catch(() => null);
-  if (response?.status === 401) return NextResponse.redirect(new URL("/entrar", request.url), 303);
+async function authorizeAdmin(request: NextRequest, accessToken: string, prefetch: boolean) {
+  const response = await accountsApi("/accounts/me", undefined, {
+    accessToken, incomingHeaders: request.headers,
+  }).catch(() => null);
+  if (response?.status === 401) return prefetch ? skipPrefetch() : toLogin(request);
   if (response?.status === 403) {
     return new NextResponse("Sua conta não pode acessar a área administrativa.", { status: 403 });
   }
@@ -52,13 +60,39 @@ async function authorizeAdmin(request: NextRequest, accessToken: string) {
     : NextResponse.next();
 }
 
+function isPrefetch(request: NextRequest) {
+  const purpose = request.headers.get("purpose");
+  const secPurpose = request.headers.get("sec-purpose");
+  return request.headers.has("next-router-prefetch")
+    || request.headers.has("next-router-segment-prefetch")
+    || purpose === "prefetch"
+    || Boolean(secPurpose?.includes("prefetch"));
+}
+
+function skipPrefetch() {
+  return new NextResponse(null, { status: 204, headers: { "Cache-Control": "private, no-store" } });
+}
+
 function toLogin(request: NextRequest) {
-  const response = NextResponse.redirect(new URL("/entrar", request.url), 303);
+  // Force a document navigation on client router transitions so RootLayout clears "Sair".
+  const response = request.headers.has("next-url")
+    ? new NextResponse(null, { status: 204 })
+    : NextResponse.redirect(new URL("/entrar", request.url), 303);
   response.headers.set("Cache-Control", "private, no-store");
   response.cookies.set(sessionCookieName, "", { ...sessionCookieOptions, maxAge: 0 });
   return response;
 }
 
 export const config = {
-  matcher: ["/anunciante/:path*", "/criador/:path*", "/admin/:path*", "/termos/aceitar"],
+  matcher: [
+    {
+      source: "/((?:anunciante|criador|admin)(?:/[^/#?]+)*|termos/aceitar)",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "next-router-segment-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+        { type: "header", key: "sec-purpose", value: ".*prefetch.*" },
+      ],
+    },
+  ],
 };

@@ -129,6 +129,33 @@ public sealed class AdminAccountsTest(RegistrationTestFixture fixture) : IAsyncL
             .Which.Should().Match<AccountEmail>(mail => mail.Recipient == email && mail.Subject == "Sua conta foi suspensa");
     }
 
+    [Fact(DisplayName = nameof(SuspendingAdminConsumesPendingChallengeEvenAfterReactivation))]
+    [Trait("EndToEnd", "Accounts - Hardening Access")]
+    public async Task SuspendingAdminConsumesPendingChallengeEvenAfterReactivation()
+    {
+        var actor = await ProvisionAdminAsync();
+        const string email = "suspended-admin@example.test";
+        var target = await ProvisionAdminAsync(email);
+        await using var scope = fixture.CreateScope();
+        var credentials = scope.ServiceProvider.GetRequiredService<IPasswordCredentials>();
+        (await credentials.TrySetPasswordAsync(target.Id, Password, Cancellation)).Should().BeTrue();
+
+        using var login = await fixture.Client.PostAsJsonAsync(LoginPath, new { email, password = Password }, Cancellation);
+        var challenge = (await ReadAsync<LoginOutput>(login)).MfaChallenge!;
+        using var suspended = await ChangeAsync(target.Id, "suspend", actor.Token);
+        suspended.StatusCode.Should().Be(HttpStatusCode.OK);
+        var input = new { challenge.ChallengeToken, code = "123456" };
+        using var verification = await fixture.Client.PostAsJsonAsync("/api/v1/auth/mfa/verify", input, Cancellation);
+        await ExpectProblemAsync(verification, HttpStatusCode.UnprocessableEntity, "ACCOUNTS_TOKEN_INVALID_OR_EXPIRED");
+
+        using var reactivated = await ChangeAsync(target.Id, "reactivate", actor.Token);
+        reactivated.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var stale = await fixture.Client.PostAsJsonAsync("/api/v1/auth/mfa/verify", input, Cancellation);
+        await ExpectProblemAsync(stale, HttpStatusCode.UnprocessableEntity, "ACCOUNTS_TOKEN_INVALID_OR_EXPIRED");
+        var db = scope.ServiceProvider.GetRequiredService<AccountsDbContext>();
+        (await db.Set<RefreshToken>().AnyAsync(token => token.AccountId == target.Id, Cancellation)).Should().BeFalse();
+    }
+
     [Fact(DisplayName = nameof(ReactivatesWithANewSessionAndReturnsTheHistoryNewestFirst))]
     public async Task ReactivatesWithANewSessionAndReturnsTheHistoryNewestFirst()
     {
@@ -232,6 +259,27 @@ public sealed class AdminAccountsTest(RegistrationTestFixture fixture) : IAsyncL
         await ExpectProblemAsync(reactivate, HttpStatusCode.NotFound, "ACCOUNTS_NOT_FOUND");
     }
 
+    [Fact(DisplayName = nameof(ReturnsTheSameNotFoundProblemForMalformedAndUnknownAccountIds))]
+    [Trait("EndToEnd", "Accounts - Hardening Robustness")]
+    public async Task ReturnsTheSameNotFoundProblemForMalformedAndUnknownAccountIds()
+    {
+        var admin = await ProvisionAdminAsync();
+        using var malformed = await SendAsync($"{AdminPath}/nao-e-uuid", admin.Token);
+        using var missing = await SendAsync($"{AdminPath}/{Guid.CreateVersion7()}", admin.Token);
+        foreach (var response in new[] { malformed, missing })
+        {
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+            response.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
+            using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Cancellation));
+            var details = problem.RootElement;
+            details.GetProperty("status").GetInt32().Should().Be(404);
+            details.GetProperty("type").GetString().Should().Be("/problems/not-found");
+            details.GetProperty("code").GetString().Should().Be("ACCOUNTS_NOT_FOUND");
+            details.GetProperty("traceId").GetString().Should().NotBeNullOrWhiteSpace();
+            response.Headers.CacheControl?.NoStore.Should().BeTrue();
+        }
+    }
+
     [Fact(DisplayName = nameof(RequiresAdminAuthorizationForReadsAndWrites))]
     public async Task RequiresAdminAuthorizationForReadsAndWrites()
     {
@@ -250,9 +298,8 @@ public sealed class AdminAccountsTest(RegistrationTestFixture fixture) : IAsyncL
         await ExpectProblemAsync(reactivate, HttpStatusCode.Forbidden, "ACCOUNTS_FORBIDDEN");
     }
 
-    private async Task<(Guid Id, string Token)> ProvisionAdminAsync()
+    private async Task<(Guid Id, string Token)> ProvisionAdminAsync(string email = "admin-accounts@example.test")
     {
-        const string email = "admin-accounts@example.test";
         await using var scope = fixture.CreateScope();
         var provider = scope.ServiceProvider;
         var result = await provider.GetRequiredService<IProvisionAdmin>()

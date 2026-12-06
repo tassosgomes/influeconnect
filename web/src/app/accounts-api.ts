@@ -1,3 +1,5 @@
+import { headers as requestHeaders } from "next/headers";
+
 export type CurrentTerms = {
   version: string;
   publishedAt: string;
@@ -14,10 +16,16 @@ export const termsAcceptanceRequired = "ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED";
 export async function accountsApi(
   path: string,
   body?: Record<string, unknown>,
-  options?: { accessToken?: string; method?: "POST" | "PUT" },
+  options?: { accessToken?: string; method?: "POST" | "PUT"; incomingHeaders?: Headers },
 ) {
   const apiBase = process.env.API_BASE_URL || "http://localhost:8080";
   const headers = new Headers();
+  const incoming = options?.incomingHeaders ?? await requestHeaders();
+  const forwardedFor = incoming.get("x-forwarded-for");
+  // Caddy sets both headers to the client IP. Next.js can supply X-Forwarded-For on direct connections.
+  if (forwardedFor && forwardedFor === incoming.get("x-real-ip")) {
+    headers.set("X-Forwarded-For", forwardedFor);
+  }
   if (body) {
     headers.set("Content-Type", "application/json");
   }

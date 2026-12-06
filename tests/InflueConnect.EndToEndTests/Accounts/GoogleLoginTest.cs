@@ -131,8 +131,9 @@ public sealed class GoogleLoginTest(RegistrationTestFixture fixture) : IAsyncLif
         await ExpectProblemAsync(response, HttpStatusCode.Unauthorized, "ACCOUNTS_GOOGLE_TOKEN_INVALID");
     }
 
-    [Fact(DisplayName = nameof(SuspendedAccountReceivesNoSession))]
-    public async Task SuspendedAccountReceivesNoSession()
+    [Fact(DisplayName = nameof(SuspendedAccountIsNotLinkedConfirmedOrSignedIn))]
+    [Trait("EndToEnd", "Accounts - Hardening Access")]
+    public async Task SuspendedAccountIsNotLinkedConfirmedOrSignedIn()
     {
         await RegisterPasswordAccountAsync();
         await SetAccountStateAsync("creator", "suspended");
@@ -141,6 +142,10 @@ public sealed class GoogleLoginTest(RegistrationTestFixture fixture) : IAsyncLif
 
         await using var scope = fixture.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AccountsDbContext>();
+        (await db.Set<Account>().SingleAsync(Cancellation)).EmailConfirmed.Should().BeFalse();
+        (await db.Set<AccountCredential>().SingleAsync(Cancellation)).EmailConfirmed.Should().BeFalse();
+        (await db.Set<IdentityUserLogin<Guid>>().AnyAsync(Cancellation)).Should().BeFalse();
+        (await db.OutboxMessages.AnyAsync(message => message.Type == EmailConfirmed.Type, Cancellation)).Should().BeFalse();
         (await db.Set<RefreshToken>().CountAsync(Cancellation)).Should().Be(0);
     }
 

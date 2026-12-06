@@ -106,6 +106,31 @@ public sealed class ResendAccountEmailSenderTest
         assertion.Which.InnerException.Should().BeNull();
     }
 
+    [Fact(DisplayName = nameof(RetriesTransientResendFailureWithTheSameTokenIdempotencyKey))]
+    [Trait("Integration", "Accounts - Hardening Robustness")]
+    public async Task RetriesTransientResendFailureWithTheSameTokenIdempotencyKey()
+    {
+        var eventId = Guid.CreateVersion7();
+        var tokenId = Guid.CreateVersion7();
+        var keys = new List<string>();
+        using var handler = new RecordingHttpMessageHandler(request =>
+        {
+            keys.Add(request.Headers.GetValues("Idempotency-Key").Single());
+            return keys.Count == 1
+                ? CreateJsonResponse(HttpStatusCode.ServiceUnavailable, """{"message":"Unavailable"}""")
+                : CreateJsonResponse(HttpStatusCode.OK, """{"id":"00000000-0000-0000-0000-000000000001"}""");
+        });
+        await using var provider = BuildProvider(handler);
+        await using var scope = provider.CreateAsyncScope();
+        var sender = scope.ServiceProvider.GetRequiredService<IAccountEmailSender>();
+
+        await sender.SendAsync(new AccountEmail(eventId, "creator@example.test", "Test", "Test body", tokenId),
+            TestContext.Current.CancellationToken);
+
+        var expected = $"{eventId:N}/{tokenId:N}";
+        keys.Should().Equal(expected, expected);
+    }
+
     private static ServiceProvider BuildProvider(RecordingHttpMessageHandler handler)
     {
         var configuration = new ConfigurationBuilder()

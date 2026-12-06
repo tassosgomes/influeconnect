@@ -62,6 +62,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:?ASPNETCORE_ENVIRONMENT must be set}
       ASPNETCORE_URLS: http://+:8080
+      Network__TrustedProxies: ${Network__TrustedProxies:-172.16.0.0/12,192.168.0.0/16,10.0.0.0/8}
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       Sentry__Dsn: ${SENTRY_DSN:-}

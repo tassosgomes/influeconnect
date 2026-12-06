@@ -1,9 +1,11 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using AwesomeAssertions;
+using InflueConnect.Accounts.Application.UseCases.Accounts.Login;
 using InflueConnect.Accounts.Contracts.Events;
 using InflueConnect.Accounts.Domain.Entities;
 using InflueConnect.Accounts.Infra.Data.Identity;
@@ -92,6 +94,26 @@ public sealed class PasswordResetTest(RegistrationTestFixture fixture) : IAsyncL
         unaffected.StatusCode.Should().Be(HttpStatusCode.OK);
         using var replay = await ResetAsync(token);
         await ExpectProblemAsync(replay, HttpStatusCode.UnprocessableEntity, InvalidTokenCode);
+    }
+
+    [Fact(DisplayName = nameof(PasswordResetInvalidatesAccessAndAllowsLoginWithNewPassword))]
+    [Trait("EndToEnd", "Accounts - Hardening Access")]
+    public async Task PasswordResetInvalidatesAccessAndAllowsLoginWithNewPassword()
+    {
+        var email = await RegisterAsync();
+        using var originalLogin = await LoginAsync(email, OriginalPassword);
+        var originalToken = await ReadAccessTokenAsync(originalLogin);
+        using var beforeReset = await ReadCurrentAccountAsync(originalToken);
+        beforeReset.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var reset = await ResetAsync(await RequestAndDeliverAsync(email));
+        reset.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var expired = await ReadCurrentAccountAsync(originalToken);
+        await ExpectProblemAsync(expired, HttpStatusCode.Unauthorized, "ACCOUNTS_UNAUTHENTICATED");
+
+        using var newLogin = await LoginAsync(email, NewPassword);
+        using var current = await ReadCurrentAccountAsync(await ReadAccessTokenAsync(newLogin));
+        current.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact(DisplayName = nameof(RejectsPasswordsOutsideThePolicyWithoutConsumingTheToken))]
@@ -289,6 +311,20 @@ public sealed class PasswordResetTest(RegistrationTestFixture fixture) : IAsyncL
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation);
         return body.GetProperty("session").GetProperty("refreshToken").GetString()!;
+    }
+
+    private static async Task<string> ReadAccessTokenAsync(HttpResponseMessage login)
+    {
+        login.StatusCode.Should().Be(HttpStatusCode.OK);
+        var output = await login.Content.ReadFromJsonAsync<LoginOutput>(Cancellation);
+        return output!.Session!.AccessToken;
+    }
+
+    private async Task<HttpResponseMessage> ReadCurrentAccountAsync(string accessToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/accounts/me");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        return await fixture.Client.SendAsync(request, Cancellation);
     }
 
     private static async Task ExpectProblemAsync(HttpResponseMessage response, HttpStatusCode status, string code)

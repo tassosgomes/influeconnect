@@ -57,6 +57,7 @@ public sealed class ResetPassword(
             return Reject(InvalidToken, "credential_rejected");
         }
 
+        account.RotateSessionVersion(now);
         await refreshTokens.RevokeAccountAsync(account.Id, now, cancellationToken);
         if (account.Role == "admin")
         {

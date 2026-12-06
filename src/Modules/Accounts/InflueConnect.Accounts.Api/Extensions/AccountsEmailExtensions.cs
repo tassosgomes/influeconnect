@@ -9,6 +9,7 @@ using InflueConnect.Infra.Persistence.Outbox;
 using InflueConnect.SharedKernel.Application;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Polly;
 using Resend;
 
 namespace InflueConnect.Accounts.Api.Extensions;
@@ -32,7 +33,21 @@ public static class AccountsEmailExtensions
 
         if (section["Mode"] == "resend")
         {
-            services.AddResend(options => options.ApiToken = section["ResendApiKey"] ?? string.Empty);
+            services.AddResend(options => options.ApiToken = section["ResendApiKey"] ?? string.Empty)
+                .AddStandardResilienceHandler(options =>
+                {
+                    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(5);
+                    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(20);
+                    options.Retry.MaxRetryAttempts = 3;
+                    var shouldRetry = options.Retry.ShouldHandle;
+                    options.Retry.ShouldHandle = args =>
+                        args.Context.GetRequestMessage() is { } request
+                        && request.Method == HttpMethod.Post
+                        && request.RequestUri?.AbsolutePath == "/emails"
+                        && request.Headers.Contains("Idempotency-Key")
+                            ? shouldRetry(args)
+                            : ValueTask.FromResult(false);
+                });
             services.AddScoped<IAccountEmailSender, ResendAccountEmailSender>();
         }
         else
