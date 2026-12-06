@@ -1,0 +1,7 @@
+using InflueConnect.Accounts.Application.Interfaces;
+using InflueConnect.Accounts.Application.UseCases.Accounts.Common;
+using InflueConnect.SharedKernel.Application;
+
+namespace InflueConnect.Accounts.Application.UseCases.Accounts.SuspendAccount;
+
+public interface ISuspendAccount : IUseCase<AdminActionInput, AdminAccountDetail>;

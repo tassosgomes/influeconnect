@@ -2,15 +2,15 @@
 tsg_artifact: tasks
 product: influeconnect
 capability: CAP-001
-version: 1.0
+version: 1.1
 status: approved
 updated: 2026-12-05
-sources: work/cap-001-cadastro-acesso/prd.md@1.0, work/cap-001-cadastro-acesso/techspec.md@1.0
+sources: work/cap-001-cadastro-acesso/prd.md@1.0, work/cap-001-cadastro-acesso/techspec.md@1.1
 ---
 
 # Plano de Implementação — CAP-001 Cadastro e acesso
 
-> **TechSpec de origem:** [techspec.md](techspec.md) (v1.0, aprovada em 2026-12-05)
+> **TechSpec de origem:** [techspec.md](techspec.md) (v1.1, aprovada em 2026-12-05; ajuste de 2026-12-06)
 > **Escopo:** Full-stack (API .NET: `Accounts` e `Creators`; Worker; web Next.js)
 > **ADRs pertinentes:** [ADR-001](../../docs/adr/adr-001.md), [ADR-002](../../docs/adr/adr-002.md), [ADR-003](../../docs/adr/adr-003.md)
 > **Status do plano:** Confirmado para implementação (2026-12-05)
@@ -50,8 +50,8 @@ hora.
 
 | Fatia | Task | Comportamento observável | Gate | Bloqueado por |
 |---|---|---|---|---|
-| V-01 | 1.0 | Cadastro por e-mail com confirmação e reenvio; resposta igual para e-mail existente | `dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Register" --minimum-expected-tests 10` | Nenhum |
-| V-02 | 2.0 | Entrar, renovar, sair; bloqueio por tentativas; gate de conta suspensa | `dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Session" --minimum-expected-tests 11` | 1.0 |
+| V-01 | 1.0 | Cadastro por e-mail com confirmação; resposta igual para e-mail existente | `dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Register" --minimum-expected-tests 9` | Nenhum |
+| V-02 | 2.0 | Entrar, renovar, sair; reenvio da confirmação; bloqueio por tentativas; gate de conta suspensa | `dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Session" --minimum-expected-tests 12` | 1.0 |
 | V-03 | 3.0 | Recuperação de senha que encerra as outras sessões | `dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - PasswordReset" --minimum-expected-tests 6` | 2.0 |
 | V-04 | 4.0 | Perfil do anunciante com segmento e região (regiões do `Creators`) | `dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - AdvertiserProfile" --minimum-expected-tests 10` | 2.0 |
 | V-05 | 5.0 | Cadastro e entrada com Google, ligando a conta existente | `dotnet test --project tests/InflueConnect.EndToEndTests --filter-trait "EndToEnd=Accounts - Google" --minimum-expected-tests 7` | 2.0 |
@@ -66,16 +66,20 @@ que precisa deles.
 A sintaxe do seletor foi conferida em 2026-12-05 no projeto real: `--filter-trait` com
 `--minimum-expected-tests` seleciona os testes, e um filtro sem testes sai com código 8.
 
+**Ajuste aprovado em 2026-12-06:** o reenvio da confirmação de e-mail saiu da 1.0 e foi para a 2.0.
+O contrato exige sessão para `resendEmailConfirmation`, e o login só nasce na 2.0 (bloqueio
+levantado pelo implementer no preflight da 1.0, run `run.RxJRrJhK`). O contrato não mudou.
+
 ## Tasks
 
-- [ ] 1.0 Cadastro por e-mail e senha com confirmação
-- [ ] 2.0 Entrar, sair e manter a sessão na web
-- [ ] 3.0 Recuperação de senha
-- [ ] 4.0 Perfil do anunciante com segmento e região alvo
-- [ ] 5.0 Cadastro e entrada com Google
-- [ ] 6.0 Aceite de nova versão dos termos
-- [ ] 7.0 Acesso do administrador com segundo fator
-- [ ] 8.0 Gestão de contas pelo administrador
+- [x] 1.0 Cadastro por e-mail e senha com confirmação
+- [x] 2.0 Entrar, sair e manter a sessão na web
+- [x] 3.0 Recuperação de senha
+- [x] 4.0 Perfil do anunciante com segmento e região alvo
+- [x] 5.0 Cadastro e entrada com Google
+- [x] 6.0 Aceite de nova versão dos termos
+- [x] 7.0 Acesso do administrador com segundo fator
+- [x] 8.0 Gestão de contas pelo administrador
 
 ## Verificação herdada
 

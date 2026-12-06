@@ -13,10 +13,13 @@
     <ProjectReference Include="..\InflueConnect.Accounts.Application\InflueConnect.Accounts.Application.csproj" />
     <ProjectReference Include="..\InflueConnect.Accounts.Contracts\InflueConnect.Accounts.Contracts.csproj" />
     <ProjectReference Include="..\InflueConnect.Accounts.Infra.Data\InflueConnect.Accounts.Infra.Data.csproj" />
+    <ProjectReference Include="..\InflueConnect.Accounts.Infra.Email\InflueConnect.Accounts.Infra.Email.csproj" />
+    <ProjectReference Include="..\InflueConnect.Accounts.Infra.Google\InflueConnect.Accounts.Infra.Google.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Scrutor" />
   </ItemGroup>
 

@@ -11,6 +11,8 @@
     <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Domain/InflueConnect.Accounts.Domain.csproj" />
     <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Application/InflueConnect.Accounts.Application.csproj" />
     <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Infra.Data/InflueConnect.Accounts.Infra.Data.csproj" />
+    <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Infra.Email/InflueConnect.Accounts.Infra.Email.csproj" />
+    <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Infra.Google/InflueConnect.Accounts.Infra.Google.csproj" />
     <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Api/InflueConnect.Accounts.Api.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Creators/">
@@ -73,6 +75,7 @@
     <Project Path="tests/InflueConnect.Tests.Common/InflueConnect.Tests.Common.csproj" />
     <Project Path="tests/InflueConnect.ArchitectureTests/InflueConnect.ArchitectureTests.csproj" />
     <Project Path="tests/InflueConnect.UnitTests/InflueConnect.UnitTests.csproj" />
+    <Project Path="tests/InflueConnect.EndToEndTests/InflueConnect.EndToEndTests.csproj" />
     <Project Path="tests/InflueConnect.IntegrationTests/InflueConnect.IntegrationTests.csproj" />
   </Folder>
 </Solution>

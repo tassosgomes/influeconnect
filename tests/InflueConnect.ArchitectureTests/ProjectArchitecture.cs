@@ -6,6 +6,8 @@ using InflueConnect.Accounts.Application;
 using InflueConnect.Accounts.Contracts;
 using InflueConnect.Accounts.Domain;
 using InflueConnect.Accounts.Infra.Data.Persistence;
+using InflueConnect.Accounts.Infra.Email.Delivery;
+using InflueConnect.Accounts.Infra.Google.Validation;
 using InflueConnect.Billing.Api.Extensions;
 using InflueConnect.Billing.Application;
 using InflueConnect.Billing.Contracts;
@@ -83,6 +85,8 @@ internal static class ProjectArchitecture
         typeof(AccountsDomainAssembly).Assembly,
         typeof(AccountsApplicationAssembly).Assembly,
         typeof(AccountsDbContext).Assembly,
+        typeof(FileAccountEmailSender).Assembly,
+        typeof(GoogleIdTokenVerifier).Assembly,
         typeof(AccountsModuleExtensions).Assembly,
         // Creators
         typeof(ICreatorsModuleContract).Assembly,

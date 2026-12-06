@@ -62,7 +62,9 @@ web em Next.js App Router + PostgreSQL 18), seguindo `docs/product/architecture-
 ## Subindo localmente com Docker Compose
 
 1. Crie o arquivo `.env` a partir do template e preencha ao menos as credenciais locais do
-   PostgreSQL (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`):
+   PostgreSQL (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) e as chaves locais de sessão
+   (`Auth__Jwt__SigningKey`, `SESSION_SECRET`). Execute `openssl rand -base64 32` uma vez para
+   cada chave e grave os valores apenas no `.env`:
 
    ```bash
    cp .env.example .env
@@ -78,17 +80,34 @@ web em Next.js App Router + PostgreSQL 18), seguindo `docs/product/architecture-
      bash scripts/db/migrate-all.sh
    ```
 
-3. Suba toda a stack (Postgres, API, Worker e Web):
+3. Prepare a caixa de saída de desenvolvimento e suba toda a stack:
 
    ```bash
-   docker compose up --build
+   install -d -m 700 .mail-outbox
+   WORKER_USER="$(id -u):$(id -g)" docker compose up --build
    ```
+
+   O Worker grava os e-mails de cadastro em `.mail-outbox/`. Abra o link da mensagem no navegador
+   para verificar a confirmação. Para envio pelo Resend, configure `Email__Mode=resend`, `Email__From`
+   com um remetente verificado e `RESEND_API_KEY` no ambiente.
 
 4. Endpoints disponíveis localmente:
    - **Web:** `http://localhost:3000` (`GET /api/health/live`, `GET /api/health/ready`)
    - **API:** `http://localhost:8080` (`GET /health/live`, `GET /health/ready`, `/api/v1`)
    - **OpenAPI + Scalar (Development):** `http://localhost:8080/openapi/v1.json` e `http://localhost:8080/scalar`
    - **Worker (probes):** `http://localhost:8081` (`GET /health/live`, `GET /health/ready`)
+
+### Provisionar um administrador
+
+Com a stack em execução e os termos vigentes publicados, rode o comando no container do Worker.
+
+```bash
+docker compose exec worker dotnet InflueConnect.Worker.dll provision-admin \
+  --email admin@example.test --name "Pessoa Administradora"
+```
+
+O Worker envia o link de definição de senha pelo canal de e-mail configurado. No primeiro
+acesso, a pessoa configura o autenticador pelo QR code e confirma o código de seis dígitos.
 
 ---
 

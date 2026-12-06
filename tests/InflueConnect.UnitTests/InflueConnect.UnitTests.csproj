@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\InflueConnect.SharedKernel\InflueConnect.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Accounts\InflueConnect.Accounts.Domain\InflueConnect.Accounts.Domain.csproj" />
     <ProjectReference Include="..\InflueConnect.Tests.Common\InflueConnect.Tests.Common.csproj" />
   </ItemGroup>
 

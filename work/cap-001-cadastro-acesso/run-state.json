@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "branch": "feat/cap-001-cadastro-acesso",
+  "original_base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
+  "base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
+  "target_ref": null,
+  "last_checkpoint": "2c959d9",
+  "phase": "prepare_integration",
+  "active_task": null,
+  "attempt": 1,
+  "max_attempts": 3,
+  "full_attempt": 0,
+  "transport_retries": 3,
+  "specs": [
+    "techspec.md"
+  ],
+  "delivery": "pr",
+  "transport": "herdr",
+  "worktree": "/home/tsgomes/.herdr/worktrees/influeconnect/cap-001",
+  "validated_commit": null,
+  "validated_tree": null,
+  "last_result": {
+    "role": "integrator",
+    "mode": "checkpoint-task",
+    "task": "8.0",
+    "run_id": "run.457w8OYh",
+    "outcome": "checkpoint_ok"
+  },
+  "history": [
+    {
+      "event": "prepare-prd-branch",
+      "run_id": "run.cWsJLkHI",
+      "commit": "58307b5"
+    },
+    {
+      "event": "task_blocked",
+      "task": "1.0",
+      "run_id": "run.RxJRrJhK",
+      "reason": "reenvio de confirmação exige BearerAuth, mas login só existe na 2.0"
+    },
+    {
+      "event": "intervention",
+      "task": "1.0",
+      "decision": "opção (a): reenvio movido para 2.0; techspec v1.1, tasks v1.1; contrato inalterado",
+      "by": "usuário",
+      "round": 2
+    },
+    {
+      "event": "implementation_complete",
+      "task": "1.0",
+      "run_id": "run.QK6iWXD9",
+      "gate": "16 passed (min 9)"
+    },
+    {
+      "event": "rejected",
+      "task": "1.0",
+      "run_id": "run.UObyYrVC",
+      "blockers": [
+        "Identity não configurado (ADR-003/TD-01)",
+        "sem evidência do host Worker e dos adaptadores reais de e-mail"
+      ]
+    },
+    {
+      "event": "fix_complete",
+      "task": "1.0",
+      "run_id": "run.wS1WWJLq",
+      "attempt": 2
+    },
+    {
+      "event": "rejected",
+      "task": "1.0",
+      "run_id": "run.3vXYf1QR",
+      "blockers": [
+        "e-mail aceito pelo validator da aplicação e recusado pelo Identity → 500"
+      ]
+    },
+    {
+      "event": "fix_complete",
+      "task": "1.0",
+      "run_id": "run.Mg9j7SQz",
+      "attempt": 3
+    },
+    {
+      "event": "approved",
+      "task": "1.0",
+      "run_id": "run.1PEZ1Tr9",
+      "attempt": 3
+    },
+    {
+      "event": "transport_failure",
+      "task": "1.0",
+      "run_id": "run.dtwjxLTu",
+      "reason": "result_invalid",
+      "effect": "commit f6b4185 criado; status done e checkbox não aplicados"
+    },
+    {
+      "event": "task_done",
+      "task": "1.0",
+      "commits": [
+        "f6b4185",
+        "0b519c5"
+      ],
+      "attempts": 3
+    },
+    {
+      "event": "implementation_complete",
+      "task": "2.0",
+      "run_id": "run.p9tyjL9c",
+      "gate": "17 passed (min 12)"
+    },
+    {
+      "event": "approved",
+      "task": "2.0",
+      "run_id": "run.sDSFGTU6",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "2.0",
+      "run_id": "run.Ug5gk253",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "2.0",
+      "commit": "138d37c",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "3.0",
+      "run_id": "run.xmCZP8pg",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "3.0",
+      "run_id": "run.0Y442gIM",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "3.0",
+      "run_id": "run.4bTRh2Ek",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "3.0",
+      "commit": "f362d35",
+      "attempts": 1
+    },
+    {
+      "event": "stop",
+      "task": "4.0",
+      "role": "implementer",
+      "transport": "transport_failure",
+      "outcome": null,
+      "run_id": null
+    },
+    {
+      "event": "infra",
+      "task": "4.0",
+      "run_id": "run.yi5QgVVo",
+      "reason": "codex usage limit (5h) — reset 03:36; sem alterações no código; tentativa não consumida"
+    },
+    {
+      "event": "implementation_complete",
+      "task": "4.0",
+      "run_id": "run.pjmfswd2",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "4.0",
+      "run_id": "run.i1KwoVMc",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "4.0",
+      "run_id": "run.u2OwqLQw",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "4.0",
+      "commit": "0ef2055",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "5.0",
+      "run_id": "run.g0fUKCLN",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "5.0",
+      "run_id": "run.ZrVIl17J",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "5.0",
+      "run_id": "run.06X1PowS",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "5.0",
+      "commit": "b90fc40",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "6.0",
+      "run_id": "run.o8XUrpaz",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "6.0",
+      "run_id": "run.EVxjxvCA",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "6.0",
+      "run_id": "run.fyOqXYkA",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "6.0",
+      "commit": "a9a012f",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "7.0",
+      "run_id": "run.YSl6yVpQ",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "7.0",
+      "run_id": "run.pY0DLz1O",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "7.0",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "7.0",
+      "commit": "a4329b9",
+      "attempts": 1
+    },
+    {
+      "event": "stop",
+      "task": "8.0",
+      "role": "implementer",
+      "transport": "transport_failure",
+      "outcome": null,
+      "run_id": null
+    },
+    {
+      "event": "infra",
+      "task": "8.0",
+      "run_id": "run.0tq5KC11",
+      "reason": "codex usage limit (5h) — reset 08:36; sem alterações no código; tentativa não consumida"
+    },
+    {
+      "event": "implementation_complete",
+      "task": "8.0",
+      "run_id": "run.6MABnMcd",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "8.0",
+      "run_id": "run.PlgJUqAr",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "8.0",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "8.0",
+      "commit": "2c959d9",
+      "attempts": 1
+    }
+  ],
+  "notes_for_full": [
+    "2.0: recomendações não bloqueantes em 2.0_task_review.md (métrica accounts.logins com outcome; testes de partida JWT/reenvio no Worker; limpeza de cookie em 401)"
+  ],
+  "pending_delegation": {
+    "role": "integrator",
+    "mode": "prepare-integration"
+  }
+}

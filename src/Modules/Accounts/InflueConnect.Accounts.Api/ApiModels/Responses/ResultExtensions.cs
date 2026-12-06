@@ -1,7 +1,9 @@
 using System.Diagnostics;
+using System.Globalization;
 using InflueConnect.SharedKernel.Results;
+using Microsoft.AspNetCore.Http;
 
-namespace InflueConnect.Api.ApiModels.Responses;
+namespace InflueConnect.Accounts.Api.ApiModels.Responses;
 
 public static class ResultExtensions
 {
@@ -24,8 +26,15 @@ public static class ResultExtensions
             ErrorType.Conflict => (StatusCodes.Status409Conflict, "/problems/conflict", "Conflict"),
             ErrorType.Forbidden => (StatusCodes.Status403Forbidden, "/problems/forbidden", "Forbidden"),
             ErrorType.Unauthorized => (StatusCodes.Status401Unauthorized, "/problems/unauthorized", "Unauthorized"),
+            ErrorType.TooManyRequests => (StatusCodes.Status429TooManyRequests, "/problems/too-many-requests", "Too many requests"),
             _ => (StatusCodes.Status500InternalServerError, "/problems/unexpected-error", "Unexpected error")
         };
+
+        if (error.RetryAfter is { } retryAfter)
+        {
+            httpContext.Response.Headers.RetryAfter = Math.Max(1, Math.Ceiling(retryAfter.TotalSeconds))
+                .ToString(CultureInfo.InvariantCulture);
+        }
 
         var detail = status >= StatusCodes.Status500InternalServerError
             ? "An unexpected error occurred while processing the request."

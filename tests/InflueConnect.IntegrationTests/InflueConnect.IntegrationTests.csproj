@@ -7,7 +7,14 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\InflueConnect.Api\InflueConnect.Api.csproj" />
+    <ProjectReference Include="..\..\src\InflueConnect.Infra.Persistence\InflueConnect.Infra.Persistence.csproj" />
+    <ProjectReference Include="..\..\src\InflueConnect.SharedKernel\InflueConnect.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\src\InflueConnect.Worker\InflueConnect.Worker.csproj" Aliases="WorkerHost" />
+    <ProjectReference Include="..\..\src\Modules\Accounts\InflueConnect.Accounts.Api\InflueConnect.Accounts.Api.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Accounts\InflueConnect.Accounts.Application\InflueConnect.Accounts.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Accounts\InflueConnect.Accounts.Contracts\InflueConnect.Accounts.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Modules\Accounts\InflueConnect.Accounts.Infra.Data\InflueConnect.Accounts.Infra.Data.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Accounts\InflueConnect.Accounts.Infra.Email\InflueConnect.Accounts.Infra.Email.csproj" />
     <ProjectReference Include="..\..\src\Modules\Billing\InflueConnect.Billing.Infra.Data\InflueConnect.Billing.Infra.Data.csproj" />
     <ProjectReference Include="..\..\src\Modules\Connections\InflueConnect.Connections.Infra.Data\InflueConnect.Connections.Infra.Data.csproj" />
     <ProjectReference Include="..\..\src\Modules\Creators\InflueConnect.Creators.Infra.Data\InflueConnect.Creators.Infra.Data.csproj" />

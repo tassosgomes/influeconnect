@@ -7,6 +7,9 @@ builder.AddObservabilityConfiguration(typeof(Program).Assembly);
 builder.Services
     .AddErrorHandlingConfiguration()
     .AddOpenApiConfiguration()
+    .AddAuthenticationConfiguration(builder.Configuration)
+    .AddAuthorizationConfiguration()
+    .AddRateLimitingConfiguration(builder.Configuration)
     .AddModulesConfiguration(builder.Configuration, builder.Environment)
     .AddHealthChecksConfiguration(builder.Configuration);
 

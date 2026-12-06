@@ -40,12 +40,13 @@ services:
       Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
       Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
       Storage__FilesBucket: ${R2_BUCKET_FILES:-}
-      Email__ResendApiKey: ${RESEND_API_KEY:-}
-      Email__FromEmail: ${RESEND_FROM_EMAIL:-}
+      App__WebBaseUrl: ${App__WebBaseUrl:-http://localhost:3000}
       Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
       Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
-      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
-      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+      Auth__Jwt__SigningKey: ${Auth__Jwt__SigningKey:-}
+      Auth__Jwt__Issuer: ${Auth__Jwt__Issuer:-InflueConnect}
+      Auth__Jwt__Audience: ${Auth__Jwt__Audience:-InflueConnect.Clients}
+      Google__ClientIds: ${Google__ClientIds:-}
     ports:
       - "8080:8080"
     healthcheck:
@@ -60,6 +61,7 @@ services:
       context: .
       dockerfile: src/InflueConnect.Worker/Dockerfile
     container_name: influeconnect-worker
+    user: ${WORKER_USER:-app}
     restart: unless-stopped
     depends_on:
       postgres:
@@ -75,10 +77,14 @@ services:
       Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
       Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
       Storage__FilesBucket: ${R2_BUCKET_FILES:-}
+      App__WebBaseUrl: ${App__WebBaseUrl:-http://localhost:3000}
+      Email__Mode: ${Email__Mode:-file}
+      Email__From: ${Email__From:-${RESEND_FROM_EMAIL:-InflueConnect <dev@influeconnect.test>}}
       Email__ResendApiKey: ${RESEND_API_KEY:-}
-      Email__FromEmail: ${RESEND_FROM_EMAIL:-}
       Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
       Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+    volumes:
+      - ./.mail-outbox:/app/.mail-outbox
     ports:
       - "8081:8081"
     healthcheck:
@@ -99,8 +105,10 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: production
+      SESSION_SECRET: ${SESSION_SECRET:-}
       API_BASE_URL: ${API_BASE_URL:-http://api:8080}
       NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8080}
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
       NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
       NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}

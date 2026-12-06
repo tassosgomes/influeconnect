@@ -1,12 +1,11 @@
+import Link from "next/link";
+
 export default function HomePage() {
   return (
-    <main className="container">
-      <span className="badge">Fase 0 · Fundação</span>
-      <h1>InflueConnect</h1>
-      <p>
-        Aplicação web inicial (Next.js App Router). Nenhuma capacidade de negócio foi implementada
-        ainda — esta página confirma que o serviço web compila e sobe localmente.
-      </p>
+    <main className="shell home">
+      <h1>Encontre criadores para o seu negócio</h1>
+      <p>A InflueConnect aproxima pequenos negócios e criadores de conteúdo.</p>
+      <Link className="button" href="/cadastro">Criar minha conta</Link>
     </main>
   );
 }

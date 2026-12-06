@@ -1,4 +1,6 @@
 using InflueConnect.Accounts.Api.Extensions;
+using InflueConnect.Api.Authorization;
+using InflueConnect.Api.ExceptionHandlers;
 using InflueConnect.Billing.Api.Extensions;
 using InflueConnect.Connections.Api.Extensions;
 using InflueConnect.Creators.Api.Extensions;
@@ -44,11 +46,13 @@ public static class ModulesExtensions
     {
         ArgumentNullException.ThrowIfNull(endpoints);
 
-        var v1 = endpoints.MapGroup(ApiVersionPrefix);
+        var v1 = endpoints.MapGroup(ApiVersionPrefix).RequireAuthorization();
 
-        v1.MapAccountsModule()
-            .MapCreatorsModule()
-            .MapVerificationModule()
+        v1.MapGroup("").WithMetadata(new ErrorCodeMetadata("ACCOUNTS")).MapAccountsModule(Policies.RequireAdmin);
+
+        v1.MapGroup("").WithMetadata(new ErrorCodeMetadata("CREATORS")).MapCreatorsModule();
+
+        v1.MapVerificationModule()
             .MapDiscoveryModule()
             .MapConnectionsModule()
             .MapEngagementsModule()
