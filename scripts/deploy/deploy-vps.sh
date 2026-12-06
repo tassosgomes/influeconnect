@@ -116,9 +116,14 @@ trap cleanup_remote EXIT
 
 export IMAGE_TAG GHCR_OWNER
 
+# This script is fed to `bash -s` through stdin. Without </dev/null, `compose run`/`compose exec`
+# consume the remaining lines and the deploy ends early with exit code 0.
 compose() {
-  docker compose --env-file .env -f docker-compose.deploy.yml "$@"
+  docker compose --env-file .env -f docker-compose.deploy.yml "$@" </dev/null
 }
+
+# The runner only accepts the release if this marker is rewritten by the last step.
+rm -f .deployed-sha
 
 echo "[1/5] Pulling images for SHA ${IMAGE_TAG}..."
 compose --profile migrate pull migrator api worker web
@@ -127,7 +132,7 @@ echo "[2/5] Ensuring Postgres is running and healthy..."
 compose up -d --wait postgres
 
 echo "[3/5] Applying EF Core idempotent migrations..."
-compose --profile migrate run --rm migrator
+compose --profile migrate run --rm -T migrator
 
 echo "[4/5] Persisting IMAGE_TAG in .env and starting api, worker and web..."
 TMP_ENV="$(mktemp "${REMOTE_ENV_DIR}/.env.tmp.XXXXXX")"
@@ -166,3 +171,10 @@ check_ready web "wget -qO- http://127.0.0.1:3000/api/health/ready"
 printf '%s\n' "$IMAGE_TAG" > .deployed-sha
 echo "Deploy finished cleanly for ${DEPLOY_ENV} (${IMAGE_TAG})."
 REMOTE_EOF
+
+DEPLOYED_SHA="$(ssh "${SSH_OPTS[@]}" "$REMOTE_TARGET" cat -- "${REMOTE_ENV_DIR}/.deployed-sha" 2>/dev/null || true)"
+if [[ "$DEPLOYED_SHA" != "$IMAGE_TAG" ]]; then
+  echo "ERROR: remote deploy did not reach the final step (expected ${IMAGE_TAG}, got '${DEPLOYED_SHA:-none}')." >&2
+  exit 1
+fi
+echo "Confirmed ${DEPLOY_ENV} is running ${IMAGE_TAG}."
