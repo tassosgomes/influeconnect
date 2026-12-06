@@ -2,15 +2,15 @@
   "schema_version": 1,
   "branch": "feat/cap-001-endurecimento",
   "original_base_ref": "bf05d641239ed036deb48db7d4b35b33fe9b3d6a",
-  "base_ref": "5f83eb8cb2548350806004fcf93a85e5589580bf",
-  "target_ref": "5f83eb8cb2548350806004fcf93a85e5589580bf",
+  "base_ref": "481dcf5b8612a4b3ca776dc05871b8501c89396c",
+  "target_ref": "481dcf5b8612a4b3ca776dc05871b8501c89396c",
   "last_checkpoint": "2c4e46f",
-  "phase": "task_reopened",
+  "phase": "full_fix",
   "active_task": "4.0",
   "attempt": 1,
   "max_attempts": 3,
-  "full_attempt": 1,
-  "transport_retries": 0,
+  "full_attempt": 2,
+  "transport_retries": 1,
   "specs": [
     "techspec.md"
   ],
@@ -22,14 +22,18 @@
   "last_result": {
     "role": "validator",
     "mode": "full",
-    "run_id": "run.DdSMTbHa",
+    "run_id": "run.568Vxgah",
     "outcome": "rejected",
     "blockers": [
-      "1→4.0 (IP no Sentry)",
-      "2→2.0 (cache compartilhado)"
+      "1→3.0 (prefetch apaga sessão renovável)",
+      "2→2.0 (teste do re-bloqueio após Clear)"
     ]
   },
-  "pending_delegation": null,
+  "pending_delegation": {
+    "role": "integrator",
+    "mode": "reopen-task",
+    "task": "3.0"
+  },
   "history": [
     {
       "event": "init",
@@ -239,6 +243,20 @@
       "task": "4.0",
       "commit": "2c4e46f",
       "after": "full"
+    },
+    {
+      "event": "integration_ready",
+      "run_id": "run.gKHIL4OR",
+      "commit": "6fb83b1",
+      "target_ref": "481dcf5",
+      "note": "run.qUDcd9hV devolveu ready sem integrar a main; refeito"
+    },
+    {
+      "event": "full_rejected",
+      "full_attempt": 2,
+      "run_id": "run.568Vxgah",
+      "reviewed_head": "6fb83b1",
+      "note": "transporte expirou (result_missing) com o worker ativo; resultado gravado depois e conferido por run_id"
     }
   ]
 }

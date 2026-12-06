@@ -1,124 +1,130 @@
 # Revisão Full do PRD — CAP-001 Cadastro e acesso: endurecimento
 
-Run: run.DdSMTbHa
+Run: run.568Vxgah
 
-- **Modo:** full (tentativa 1)
+- **Modo:** full (tentativa 2)
 - **Branch:** `feat/cap-001-endurecimento`
-- **base_ref:** `5f83eb8cb2548350806004fcf93a85e5589580bf` (`origin/main`)
-- **target_ref:** `origin/main` (`5f83eb8cb2548350806004fcf93a85e5589580bf`)
-- **validated_commit:** `2935534a959652b29107aafecbbe2f8ae07e4421`
-- **validated_tree:** `4ee5b0307bea152f5eec0a0cbd519bc11801fd6f`
-- **Estabilidade da árvore:** `HEAD`, árvore e `git status --porcelain` (`M work/cap-001-endurecimento/run-state.json`) permaneceram idênticos antes e depois da revisão e do sensor.
-- **Bloqueantes:** 2
-- **Recomendações:** 8 (3 remanescentes das reviews 1.0–4.0 + 5 novas)
+- **base_ref:** `481dcf5b8612a4b3ca776dc05871b8501c89396c` (`origin/main`)
+- **target_ref:** `origin/main` (`481dcf5b8612a4b3ca776dc05871b8501c89396c`)
+- **validated_commit:** `6fb83b13b773b71880563d5d3d4f6ce1adb94078`
+- **validated_tree:** `7ab924971b7e5ff412d2f346c501e17b8d1b50ff`
+- **Estabilidade da árvore:** `HEAD`, árvore e `git status --porcelain` (`M work/cap-001-endurecimento/run-state.json`) permaneceram idênticos antes e depois da matriz do CI, da revisão semântica e do sensor em worktrees isolados (removidos ao final).
+- **Bloqueantes da tentativa 1 (`run.DdSMTbHa`):** ambos **resolvidos e verificados** (`81e483d` e `2c4e46f`).
+- **Bloqueantes abertos:** 2 (1 regressão funcional da task 3.0 em `web/src/proxy.ts` + 1 mutante sobrevivente no sensor de discriminação em `LoginAttempts.cs:48`)
+- **Recomendações:** 11 (não bloqueantes)
 - **Veredito:** FULL VALIDATION REPROVADA
 
 ---
 
 ## Matriz de evidência por componente (CI + Proxy)
 
-Fonte principal: `.github/workflows/ci.yml` (sem workflows reutilizáveis externos). Todos os passos reproduzíveis de PR foram executados localmente sobre `2935534a959652b29107aafecbbe2f8ae07e4421`.
+Fonte principal: `.github/workflows/ci.yml` (sem workflows reutilizáveis externos; `.github/workflows/deploy-production.yml` é apenas `workflow_dispatch`). Como a base avançou para `481dcf5b8612a4b3ca776dc05871b8501c89396c` (PR #12: `DESIGN.md` e `.impeccable/design.json`), a matriz completa foi reexecutada sobre `6fb83b13b773b71880563d5d3d4f6ce1adb94078`.
 
 | Componente | Fonte | Passos obrigatórios e limites | Comando executado | Exit | Resultado |
 |---|---|---|---|---:|---|
-| Backend (.NET 10) | `ci.yml` job `backend` | Restore tools/solution, build (`TreatWarningsAsErrors`, `EnforceCodeStyleInBuild`, `BannedSymbols.txt`, `TsgCheckBannedPackages`), suíte completa, migrations pendentes e imutáveis | `dotnet tool restore` / `dotnet restore InflueConnect.slnx` / `dotnet build InflueConnect.slnx --no-restore --configuration Debug` | 0 | 0 warnings, 0 errors |
-| Backend (.NET 10) | `ci.yml` job `backend` | Suíte agregada (Unit, Architecture, Integration, EndToEnd) | `dotnet test InflueConnect.slnx --no-build --configuration Debug` | 0 | 268/268 passaram (0 falhas, 0 pulados) |
+| Backend (.NET 10) | `ci.yml` job `backend` | Restore tools/solution, build (`TreatWarningsAsErrors`, `EnforceCodeStyleInBuild`, `BannedSymbols.txt`, `TsgCheckBannedPackages`) | `dotnet tool restore && dotnet restore InflueConnect.slnx && dotnet build InflueConnect.slnx --no-restore --configuration Debug` | 0 | 0 warnings, 0 errors |
+| Backend (.NET 10) | `ci.yml` job `backend` | Suíte agregada (Unit, Architecture, Integration, EndToEnd) | `dotnet test InflueConnect.slnx --no-build --configuration Debug` | 0 | 272/272 passaram (0 falhas, 0 pulados) |
 | Backend (.NET 10) | `ci.yml` job `backend` | Sem pendências de modelo nos 9 `DbContext`s | `bash scripts/db/check-pending-migrations.sh` | 0 | 9 DbContexts sem alterações pendentes |
-| Backend (.NET 10) | `ci.yml` job `backend` (PR) | Migrations da base preservadas | `BASE_REF=5f83eb8cb2548350806004fcf93a85e5589580bf bash scripts/ci/check-migrations-immutable.sh` | 0 | Nenhuma migration da base alterada |
-| Web (Next.js) | `ci.yml` job `web` | `npm ci`, lint, typecheck, build de produção (sem runner de testes automatizados em `web/package.json`) | `cd web && npm ci --ignore-scripts` / `npm run lint` / `npm run typecheck` / `npm run build` | 0 | 426 pacotes, ESLint 0 erros, `tsc` 0 erros, Next.js 16.5.0 build OK (18 rotas) |
+| Backend (.NET 10) | `ci.yml` job `backend` (PR) | Migrations da base preservadas | `BASE_REF=481dcf5b8612a4b3ca776dc05871b8501c89396c bash scripts/ci/check-migrations-immutable.sh` | 0 | Nenhuma migration da base alterada |
+| Web (Next.js) | `ci.yml` job `web` | `npm ci`, lint, typecheck, build de produção (sem runner de testes automatizados em `web/package.json`) | `cd web && npm ci --ignore-scripts && npm run lint && npm run typecheck && npm run build` | 0 | 426 pacotes, ESLint 0 erros, `tsc` 0 erros, Next.js 16.5.0 build OK (18 rotas) |
 | Contrato OpenAPI | `ci.yml` job `contracts` | Spectral `--fail-severity=error` sobre `work/**/api-contract.yaml` (contrato 1.0.1 congelado em `contracts.md`) | `npx --yes @stoplight/spectral-cli lint 'work/**/api-contract.yaml' --ruleset .claude/skills/tsg-flow-contract-creator/rulesets/openapi.yaml --fail-severity=error` | 0 | 0 erros, 1 warning pré-existente (`regions/.../municipalities`) |
 | Docker & Compose | `ci.yml` job `docker` | Validação dos 3 Compose (local, deploy `--profile migrate`, proxy) + build das 4 imagens | `docker compose config --quiet`; `deploy/docker-compose.deploy.yml --profile migrate config --quiet`; `deploy/docker-compose.proxy.yml config --quiet`; `docker build` de `api`, `worker`, `web`, `migrator` | 0 | 3 Compose válidos; 4 imagens construídas sem erros |
-| Proxy (Caddy 2) | `docs/foundation/plataforma.md` / `1_task.md` | Validação sintática e estrutural de `deploy/proxy/Caddyfile` com certificado TLS descartável | `docker run --rm -e APP_DOMAIN=example.invalid ... caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile` | 0 | `Valid configuration` |
-| Qualidade diff | — | Espaços em branco/conflitos | `git diff --check 5f83eb8cb2548350806004fcf93a85e5589580bf..HEAD` | 0 | Limpo |
+| Proxy (Caddy 2) | `docs/foundation/plataforma.md` / `1_task.md` | Validação sintática e estrutural de `deploy/proxy/Caddyfile` com certificado TLS descartável (`origin.pem`/`origin.key`) | `docker run --rm -e APP_DOMAIN=example.invalid ... caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile` | 0 | `Valid configuration` |
+| Qualidade diff | — | Espaços em branco/conflitos | `git diff --check 481dcf5b8612a4b3ca776dc05871b8501c89396c..HEAD` | 0 | Limpo |
 
-**Passos não reproduzíveis localmente (classificados fora do espelho completo do CI):**
-- `publish-images` (`ci.yml:162-229`): requer evento `push` na `main`, variável `DEPLOY_ENABLED == 'true'` e credenciais GHCR.
-- `deploy-homolog` (`ci.yml:231-258`): requer ambiente `homolog`, segredos SSH da VPS e imagem publicada no GHCR.
+**Passos não reproduzíveis localmente (fora do espelho completo do CI):**
+- `publish-images` (`ci.yml:162-229`): exige evento `push` na `main`, variável `DEPLOY_ENABLED == 'true'` e credenciais GHCR.
+- `deploy-homolog` (`ci.yml:231-258`) e `deploy-production.yml`: exigem ambientes `homolog`/`prod`, segredos SSH da VPS e imagem publicada no GHCR.
 - SonarCloud Quality Gate (`tasks.md:56`): serviço externo, não executável localmente.
 - Contas externas (Resend, Google OAuth, Sentry real): verificadas com fakes/adaptadores controlados conforme contexto da chamada (não é bloqueio).
 
 ---
 
-## Sensor de discriminação (8 mutações comportamentais em worktree isolado)
+## Verificação das correções da tentativa 1 (`run.DdSMTbHa`) e `DESIGN.md`
 
-Executado em `git worktree add --detach` temporário fora da árvore real (removido ao final; `HEAD` e `git status` confirmados inalterados).
-
-| ID | Fatia / Critério | Arquivo e linha | Mutação comportamental | Suíte focalizada | Exit | Resultado |
-|---|---|---|---|---|---:|---|
-| M1 | H-1 / RF-10 (fail-closed) | `src/InflueConnect.Api/Extensions/ForwardedHeadersExtensions.cs:26` | Sempre habilita `ForwardedHeaders.XForwardedFor` mesmo com `TrustedProxies` vazio | `EndToEnd=Accounts - Hardening Origin` | 2 | **Morto** (1/3 falhou) |
-| M2 | H-1 / RF-11 (ordem pipeline) | `src/InflueConnect.Api/Extensions/PipelineExtensions.cs:16-17` | Inverte `UseRateLimiter()` para depois de `UseMiddleware<AccountGate>()` | `EndToEnd=Accounts - Hardening Origin` | 2 | **Morto** (1/3 falhou) |
-| M3 | H-1 / RF-10 (lockout por origem) | `src/Modules/Accounts/InflueConnect.Accounts.Api/Authorization/LoginAttempts.cs:90` | Remove `Hash(origin)` da chave de lockout | `EndToEnd=Accounts - Hardening Origin Lockout` | 2 | **Morto** (2/2 falharam) |
-| M4 | H-2 / RF-12 (reset encerra acesso) | `src/Modules/Accounts/InflueConnect.Accounts.Application/UseCases/Accounts/ResetPassword/ResetPassword.cs:60` | Remove `account.RotateSessionVersion(now)` | `EndToEnd=Accounts - Hardening Access` | 2 | **Morto** (1/6 falhou) |
-| M5 | H-2 / RF-14 (limite 2FA) | `src/Modules/Accounts/InflueConnect.Accounts.Api/Authorization/MfaAttempts.cs:12` | Altera `FailureLimit` de `10` para `11` | `EndToEnd=Accounts - Hardening Access` | 2 | **Morto** (2/6 falharam) |
-| M6 | H-3 / RF-16 (retry Resend) | `src/Modules/Accounts/InflueConnect.Accounts.Api/Extensions/AccountsEmailExtensions.cs:46` | Desabilita predicado `/emails` no retry | `Integration=Accounts - Hardening Robustness` | 2 | **Morto** (2/2 falharam) |
-| M7 | H-3 / RF-18 (404 admin) | `src/Modules/Accounts/InflueConnect.Accounts.Api/Extensions/AccountsModuleExtensions.cs:115` | Troca código `ACCOUNTS_NOT_FOUND` para `ACCOUNTS_WRONG_CODE` | `EndToEnd=Accounts - Hardening Robustness` | 2 | **Morto** (1/1 falhou) |
-| M8 | H-4 / RF-19 (Sentry case-insensitive) | `src/InflueConnect.Infra.Observability/Extensions/ObservabilityExtensions.cs:25` | Troca `OrdinalIgnoreCase` para `Ordinal` | `Integration=Observability - Privacy` | 2 | **Morto** (2/2 falharam) |
-
-**Resultado do sensor:** 8/8 mutantes mortos (0 sobreviventes). Limitação declarada: o frontend Next.js não possui suíte automatizada de testes; a cobertura comportamental da web baseia-se em revisão estática, build/typecheck e cenários manuais/Playwright registrados na task 3.0.
+- **Bloqueante 1 anterior (`2c4e46f`, task 4.0 — IP real no Sentry + `CF-Connecting-IP` no Caddy): RESOLVIDO.**
+  - `src/InflueConnect.Infra.Observability/Extensions/ObservabilityExtensions.cs:25-38, 150-191` passou a remover de forma case-insensitive `Authorization`, `Cookie`, `Referer`, `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP`, `CF-Connecting-IPv6`, `True-Client-IP`, `X-Client-IP`, `Forwarded` e `X-Original-For` em eventos (`SetBeforeSend`) e transações (`SetBeforeSendTransaction`).
+  - `deploy/proxy/Caddyfile:57` adicionou `header_up -CF-Connecting-IP` no snippet `(upstream_client_ip)` usado pelos 4 proxies (`prod-web`, `prod-api`, `homolog-web`, `homolog-api`).
+  - `tests/InflueConnect.IntegrationTests/Observability/SentryPrivacyTest.cs:23-227` reproduz o cenário real com `TestServer` + `UseForwardedHeaders()` (`192.0.2.0/24`, `ForwardLimit = 1`) e confirma ausência de cabeçalhos e valores brutos de IP/segredos em eventos e transações (4/4 passaram; mutantes M9 e M10 mortos).
+- **Bloqueante 2 anterior (`81e483d`, task 2.0 — `IMemoryCache` compartilhado): RESOLVIDO.**
+  - `src/Modules/Accounts/InflueConnect.Accounts.Api/Extensions/AccountsModuleExtensions.cs:35-40, 72-79` isolou três `IMemoryCache` keyed com `SizeLimit` próprios (`accounts-login-attempts` = 10.000, `accounts-login-resets` = 10.000, `accounts-mfa-attempts` = 1.000), descartados pelo container DI no shutdown.
+  - `LoginAttempts` (`:11-12, 66, 78-82`) grava marcadores de reset em `accounts-login-resets`; `MfaAttempts` (`:9`) usa apenas `accounts-mfa-attempts`, acessível somente a administradores ativos com desafio válido (`VerifyMfa.cs:25-51`).
+  - `tests/InflueConnect.EndToEndTests/Accounts/HardeningAttemptCacheIsolationTest.cs:38-105` confirma isolamento sob saturação (2/2 passaram; mutantes M3 e M4 mortos).
+- **Conformidade com `DESIGN.md` e `.impeccable/design.json` (PR #12, `481dcf5`):**
+  - O rodapé (`web/src/app/layout.tsx:28-36`, `web/src/app/globals.css:56-88`) e a seção de privacidade nos termos (`web/src/app/termos/terms-documents.tsx:5-35`) respeitam as regras nomeadas do `DESIGN.md`: `Urucum Toca` (`#b5360a` apenas nos links interativos), `Verde É Prova`, `Sombra Só Onde Flutua` (rodapé plano), `Algarismo Tabular`, `Rótulo Humano` (PT-BR direto), `Polegar Primeiro` (`.auth-link` com `min-height: 44px` e `margin-bottom` mobile para não ficar sob `.submit-bar`), modo Claro único e contraste AA/AAA (~7,1:1 e ~5,4:1 sobre `#fbf1e6`). Divergências herdadas de tokens em `globals.css` ficam em Recomendações.
+- **Rastreabilidade de specs e contrato 1.0.1:** RF-10 a RF-19, RN-16 a RN-22, DP-07/DP-08, TD-H1 a TD-H4, ADR-003 e ADR-004 atendidos no código — exceto pela regressão de prefetch administrativo na task 3.0 e pela lacuna de cobertura pós-`Clear()` detectada pelo sensor (abaixo).
 
 ---
 
-## Cadeia de confiança de origem e rastreabilidade
+## Sensor de discriminação (10 mutações comportamentais em worktrees isolados)
 
-- **Cadeia Cloudflare → Caddy → Web → API:**
-  - `deploy/proxy/Caddyfile:9-10,54-57`: as 15 faixas IPv4 e 7 faixas IPv6 batem com a lista oficial do Cloudflare; `trusted_proxies static` + `client_ip_headers CF-Connecting-IP` + `header_up X-Forwarded-For {client_ip}` / `header_up X-Real-IP {client_ip}` sobrescrevem cabeçalhos forjados e ignoram `CF-Connecting-IP` de origens fora do Cloudflare.
-  - `web/src/app/accounts-api.ts:24-28`, `web/src/proxy.ts:20,36`, `web/src/app/refresh-session.ts:23`: no Next.js 16.5.0 (`base-server.js:620`, `??=`), a igualdade `x-forwarded-for === x-real-ip` distingue o valor do Caddy de conexões diretas locais; em local sem proxy, nenhum cabeçalho é encaminhado.
-  - `src/InflueConnect.Api/Extensions/ForwardedHeadersExtensions.cs:10-29`: limpa `KnownProxies` (incluindo loopback padrão) e `KnownIPNetworks`, aplica `ForwardedHeaders.None` quando `Network:TrustedProxies` está vazio (fail-closed, TD-H2), limita a `ForwardLimit = 1` (TD-H1), valida CIDRs com `ValidateOnStart()`.
-  - `docker-compose.yml:35` e `.env.example:65` mantêm `Network__TrustedProxies` vazio; `deploy/docker-compose.deploy.yml:65` e `deploy/.env.deploy.example:62` definem `172.16.0.0/12,192.168.0.0/16,10.0.0.0/8` (redes internas sem portas expostas em `api` nem `web`).
-  - `PipelineExtensions.cs:11-17`: `UseForwardedHeaders` → `UseExceptionHandler` → `UseRouting` → `UseAuthentication` → `UseAuthorization` → `UseRateLimiter` → `UseMiddleware<AccountGate>` (RN-21 atendida).
-- **Rastreabilidade de specs e contrato 1.0.1:** RF-10 a RF-19, RN-16 a RN-22, DP-07/DP-08, TD-H1 a TD-H4, ADR-003 e ADR-004 estão implementados e cobertos individualmente — porém a revisão integrada identificou **2 defeitos bloqueantes de interação entre tasks** (Task 1.0 × Task 4.0 e Task 2.0 × Task 3.0), detalhados abaixo.
+Executado em `git worktree add --detach` temporários fora da árvore real (removidos ao final; `HEAD` e `git status` confirmados inalterados). Todas as falhas dos mutantes mortos foram conferidas nos logs como falhas reais de asserção (não de infraestrutura).
+
+| ID | Fatia / Critério | Arquivo e linha | Mutação comportamental | Suíte focalizada | Exit | Resultado |
+|---|---|---|---|---|---:|---|
+| M1 | H-1 / RF-10 (fail-closed) | `src/InflueConnect.Api/Extensions/ForwardedHeadersExtensions.cs:26` | Habilita `ForwardedHeaders.XForwardedFor` mesmo com `cidrs` vazio | `EndToEnd=Accounts - Hardening Origin` | 2 | **Morto** (1/3 falhou: `IgnoresForwardedOriginsWithoutATrustedProxy`) |
+| M2 | H-1 / RF-11 (ordem pipeline) | `src/InflueConnect.Api/Extensions/PipelineExtensions.cs:16-17` | Inverte `UseRateLimiter()` para depois de `UseMiddleware<AccountGate>()` | `EndToEnd=Accounts - Hardening Origin` | 2 | **Morto** (1/3 falhou: `RejectsAboveTheLimitBeforeLookingUpAnAuthenticatedAccount`) |
+| M3 | H-2 / RF-14 (cache isolado 2FA) | `src/Modules/Accounts/InflueConnect.Accounts.Api/Authorization/MfaAttempts.cs:9` | Troca `MfaAttemptCacheKey` para `LoginAttemptCacheKey` | `EndToEnd=Accounts - Hardening Access` | 2 | **Morto** (1/8 falhou: `MfaAttemptsUsesItsOwnBoundedCacheIndependentOfLoginAttempts`) |
+| M4 | H-2 / RF-12 (cache isolado `Clear`) | `src/Modules/Accounts/InflueConnect.Accounts.Api/Authorization/LoginAttempts.cs:12` | Troca `LoginResetCacheKey` para `LoginAttemptCacheKey` | `EndToEnd=Accounts - Hardening Access` | 2 | **Morto** (1/8 falhou: `SaturatingPublicLoginCacheDoesNotBypassAdminMfaLockoutOrDropLoginClear`) |
+| M5 | H-1+H-2 / RF-10 + RN-08 (re-bloqueio pós-`Clear`) | `src/Modules/Accounts/InflueConnect.Accounts.Api/Authorization/LoginAttempts.cs:48` | Troca `Reset = ResetOf(normalizedEmail)` por `Reset = 0` | Toda `InflueConnect.EndToEndTests` (112 testes) | 0 | **SOBREVIVENTE (bloqueante)** — 112/112 passaram |
+| M6 | H-2 / RF-13 (suspensão invalida 2FA) | `src/Modules/Accounts/InflueConnect.Accounts.Application/UseCases/Accounts/SuspendAccount/SuspendAccount.cs:31` | Omite `await mfaChallenges.InvalidateAccountAsync(...)` (`_ = mfaChallenges;`) | `EndToEnd=Accounts - Hardening Access` | 2 | **Morto** (1/8 falhou: `SuspendingAdminConsumesPendingChallengeEvenAfterReactivation`) |
+| M7 | H-3 / RF-16 (retry Resend) | `src/Modules/Accounts/InflueConnect.Accounts.Api/Extensions/AccountsEmailExtensions.cs:46` | Desabilita predicado `AbsolutePath == "/emails"` no retry | `Integration=Accounts - Hardening Robustness` | 2 | **Morto** (2/2 falharam) |
+| M8 | H-3 / RF-18 (404 admin) | `src/Modules/Accounts/InflueConnect.Accounts.Api/Extensions/AccountsModuleExtensions.cs:123` | Troca `ACCOUNTS_NOT_FOUND` para `ACCOUNTS_WRONG_CODE` | `EndToEnd=Accounts - Hardening Robustness` | 2 | **Morto** (1/1 falhou) |
+| M9 | H-4 / RF-19 (Sentry IP `X-Real-IP`) | `src/InflueConnect.Infra.Observability/Extensions/ObservabilityExtensions.cs:31` | Remove `"X-Real-IP"` de `SensitiveRequestHeaders` | `Integration=Observability - Privacy` | 2 | **Morto** (4/4 falharam) |
+| M10 | H-4 / RF-19 (Sentry transações) | `src/InflueConnect.Infra.Observability/Extensions/ObservabilityExtensions.cs:165` | Remove `ScrubRequest(transaction.Request)` em `SetBeforeSendTransaction` | `Integration=Observability - Privacy` | 2 | **Morto** (2/4 falharam) |
+
+**Resultado do sensor:** 9/10 mortos, **1 sobrevivente (M5)**. Limitação declarada: o frontend Next.js não possui suíte automatizada de testes; a verificação da web apoia-se em revisão estática, lint/typecheck/build e nos cenários manuais registrados nas tasks 3.0 e 4.0.
 
 ---
 
 ## Bloqueantes (2)
 
-### 1. Vazamento do endereço IP real do usuário para o Sentry via `Request.Headers` (interação Task 1.0 × Task 4.0)
+### 1. Regressão na task 3.0: prefetch do Next.js em `/admin/*` apaga o cookie válido renovável do administrador quando o `accessToken` de 15 min expira
 
 - **Locais:**
-  - `src/InflueConnect.Infra.Observability/Extensions/ObservabilityExtensions.cs:25-30`, `:163-183`
-  - `deploy/proxy/Caddyfile:54-57`, `:86-88`, `:108-110`
-- **Requisitos descumpridos:** `prd.md:48,285` (*"Nenhum dado pessoal em logs, traces ou erros"*) e `techspec.md:194` (*"Endereço de origem (IP) — Lido pelo limitador em memória, só como chave de contagem, e expirado com a janela. **Nunca vai para logs, traces ou eventos**."*).
-- **Causa e evidência empírica:**
-  - O Caddy envia `X-Forwarded-For: {client_ip}` e `X-Real-IP: {client_ip}` aos upstreams da API (`Caddyfile:55-56`) e deixa `CF-Connecting-IP` recebido do Cloudflare passar sem remoção (embora os próprios logs do Caddy apaguem esses cabeçalhos em `Caddyfile:43-47`).
-  - Na API, `ForwardedHeadersMiddleware` (`ForwardedHeaders.XForwardedFor`, `ForwardLimit = 1`) consome apenas o último salto de `X-Forwarded-For` (e grava `X-Original-For`), deixando `X-Real-IP` e `CF-Connecting-IP` (além de `X-Forwarded-For` quando o peer não é confiável ou há múltiplos saltos) em `HttpContext.Request.Headers`.
-  - `ObservabilityExtensions.ScrubRequest` remove apenas `Authorization`, `Cookie` e `Referer`.
-  - **Reproduzido empiricamente** em host real com `AddObservabilityConfiguration` + `UseForwardedHeaders()` (`KnownIPNetworks = 192.0.2.0/24`, `ForwardLimit = 1`, `SendDefaultPii = false`) recebendo requisição de `192.0.2.1` com `X-Forwarded-For`, `X-Real-IP` e `CF-Connecting-IP = 198.51.100.42`: o JSON efetivamente serializado ao transporte do Sentry incluiu:
-    `{"headers":{"X-Real-IP":"198.51.100.42","CF-Connecting-IP":"198.51.100.42","Host":"localhost","X-Original-For":"192.0.2.1:0"},...}`
+  - `web/src/proxy.ts:18-23, 34-38, 57-62`
+  - `web/src/app/admin/contas/page.tsx:83-84, 101, 120, 123` e `web/src/app/admin/contas/[id]/page.tsx:28` (`<Link>` com prefetch padrão)
+- **Requisitos / jornada descumpridos:** Regressão direta introduzida na task 3.0 (`a228c5b`) sobre RF-17 (`prd.md:215-230`) e a jornada de renovação transparente da sessão de 7 dias da CAP-001 (`work/cap-001-cadastro-acesso/prd.md`).
+- **Causa e evidência:**
+  - Antes da task 3.0 (`481dcf5`), `authorizeAdmin` em `401` respondia `NextResponse.redirect(new URL("/entrar", request.url), 303)` sem limpar o cookie. Em `a228c5b`, `web/src/proxy.ts:38` passou a retornar `toLogin(request)`, que envia `Set-Cookie: influeconnect_session=; Path=/; Max-Age=0` (`:60`).
+  - Porém `web/src/proxy.ts:18-20` pula intencionalmente a renovação em requisições de prefetch (`const refresh = sessionNeedsRefresh(session) && !prefetch;`), mantendo `activeSession` com o `accessToken` expirado (enquanto o `refreshToken` de 7 dias segue válido), e na linha `:23` **ainda executa `authorizeAdmin(request, activeSession.accessToken)`**.
+  - Assim, qualquer administrador que fique >15 min em `/admin/contas` (ou `/admin/contas/[id]`) e acione um prefetch de `<Link>` (`Next-Router-Prefetch: 1`) dispara `GET /accounts/me` com o JWT expirado → `401` → `toLogin(request)` com `Max-Age=0` → o navegador aplica o `Set-Cookie` da resposta de prefetch same-origin e **destrói a sessão válida antes mesmo do clique**, obrigando novo login + 2FA.
+  - Nas rotas não administrativas, a própria task 3.0 evitou esse efeito em `web/src/app/sessao/expirada/route.ts:7-9` devolvendo `204` sem apagar o cookie quando `RSC: 1`.
 - **Correção esperada:**
-  - Incluir `"X-Forwarded-For"`, `"X-Real-IP"`, `"CF-Connecting-IP"`, `"True-Client-IP"`, `"Forwarded"` e `"X-Original-For"` em `SensitiveRequestHeaders` (`ObservabilityExtensions.cs:25-30`, case-insensitive) e cobrir no `SentryPrivacyTest.cs` (eventos e transações, incluindo exercício de requisição HTTP real).
-  - Em `deploy/proxy/Caddyfile` (`upstream_client_ip`), remover `CF-Connecting-IP` (`header_up -CF-Connecting-IP`), que não é consumido nem por `web` nem por `api`.
+  - Em `web/src/proxy.ts`, nunca limpar o cookie durante `prefetch`: em rotas `/admin/*` com `prefetch === true`, quando `sessionNeedsRefresh(session)` for `true` (ou quando `authorizeAdmin` receber `401` em prefetch), devolver `new NextResponse(null, { status: 204, headers: { "Cache-Control": "private, no-store" } })` sem `Set-Cookie: Max-Age=0`, permitindo que a navegação real renove o token ou limpe a sessão.
 
-### 2. Bypass do bloqueio de 2FA do administrador (e da limpeza de bloqueio no `ResetPassword`) por `IMemoryCache` compartilhado com `LoginAttempts` público (interação Task 2.0 × Task 3.0)
+### 2. Mutante sobrevivente no sensor de discriminação (M5): nenhuma suíte verifica o re-bloqueio de login após `LoginAttempts.Clear()`
 
 - **Locais:**
-  - `src/Modules/Accounts/InflueConnect.Accounts.Api/Extensions/AccountsModuleExtensions.cs:35-36`, `:68-71`
-  - `src/Modules/Accounts/InflueConnect.Accounts.Api/Authorization/LoginAttempts.cs:55`, `:65-66`
-  - `src/Modules/Accounts/InflueConnect.Accounts.Api/Authorization/MfaAttempts.cs:47`
-- **Requisitos descumpridos:** RF-14 (`prd.md:166-183`), RN-19 (`prd.md:68-70`) e modelo de ameaça explícito do PRD (`prd.md:92-93`: impedir força bruta do 2FA por quem possui a senha do administrador).
-- **Causa e evidência empírica:**
-  - `LoginAttempts` (alimentado por tentativas públicas não autenticadas em `POST /api/v1/auth/login` com e-mails arbitrários inexistentes) e `MfaAttempts` (bloqueio de 2FA por conta `admin`) compartilham o mesmo `IMemoryCache` com `SizeLimit = 10_000` (`AttemptCacheKey = "accounts-attempts"`).
-  - No `Microsoft.Extensions.Caching.Memory.MemoryCache` do .NET 10, quando `SizeLimit` é atingido, `cache.Set(...)` **descarta silenciosamente** novas entradas sem despejar entradas antigas e sem lançar exceção.
-  - **Reproduzido empiricamente** no runtime .NET 10: após 10.000 entradas `SetSize(1)` com expiração de 15 min, `cache.Set("accounts-mfa:admin-1", ..., SetSize(1))` retorna silenciosamente com `cache.Get("accounts-mfa:admin-1") == null` (`BLOQ2_MFA_STORED_WHEN_FULL=False`).
-  - **Impacto:** Um atacante com a senha do admin pode preencher as 10.000 entradas com falhas públicas em `/api/v1/auth/login` (~12 origens × 60 req/min em 15 min) e fazer `MfaAttempts.RecordFailure(accountId)` descartar silenciosamente todas as falhas — neutralizando o limite de 10 tentativas em múltiplos desafios. O mesmo descarte silencioso impede `LoginAttempts.Clear(normalizedEmail)` (`LoginAttempts.cs:65-66`) de gravar `ResetKey` quando o cache está cheio.
-- **Correção esperada:**
-  - Isolar `MfaAttempts` em um `IMemoryCache` keyed dedicado com seu próprio `SizeLimit` (só armazena IDs de contas `admin` autenticadas, nunca tráfego anônimo).
-  - Garantir que `LoginAttempts.Clear(normalizedEmail)` não seja silenciosamente descartado quando o cache de falhas públicas atingir o limite (por exemplo, separando o cache/estrutura de marcadores de reset do cache de tentativas de login), com teste cobrindo a saturação do cache de login sem afetar `MfaAttempts` nem `Clear`.
+  - Código mutado: `src/Modules/Accounts/InflueConnect.Accounts.Api/Authorization/LoginAttempts.cs:48` (interação com `:66, 78-82`, introduzida em `2df2090`/`81e483d`)
+  - Testes que deveriam ter falhado: `tests/InflueConnect.EndToEndTests/Accounts/HardeningOriginLockoutTest.cs:39-54` e/ou `tests/InflueConnect.EndToEndTests/Accounts/HardeningAttemptCacheIsolationTest.cs:62-65`
+- **Critério de aceite correspondente:** RF-10 (`prd.md:98-118`, bloqueio por tentativas por conta + origem), RN-08 (`work/cap-001-cadastro-acesso/prd.md`) e regra do sensor de discriminação (`roles/validator.md`).
+- **Mutação aplicada:** `new AttemptWindow { Reset = ResetOf(normalizedEmail) }` → `new AttemptWindow { Reset = 0 }` em `LoginAttempts.cs:48`.
+- **Impacto comportamental não discriminado:** Após qualquer redefinição de senha (`Clear(email)` grava `ResetOf(email) >= 1` no cache `accounts-login-resets` por 15 min), cada nova falha cria uma janela com `Reset = 0`; na falha seguinte, `Current()` avalia `attempts.Reset < ResetOf(email)` (`:78`) e remove a entrada (`:80`), desativando por completo o bloqueio de 5 tentativas durante 15 minutos após toda redefinição de senha.
+- **Evidência:** Com a mutação ativa, todos os **112/112** testes de `InflueConnect.EndToEndTests` passaram (`exit 0`).
+- **Correção esperada (somente teste — o código de produção em `LoginAttempts.cs:48` está correto):**
+  - Adicionar asserção em `HardeningOriginLockoutTest` (ou `HardeningAttemptCacheIsolationTest`) executando 5 novas falhas da mesma origem após `Clear(email)` / redefinição de senha e confirmando que a 6ª tentativa volta a responder `429 ACCOUNTS_TOO_MANY_ATTEMPTS` com `Retry-After`.
 
 ---
 
-## Classificação das recomendações das reviews 1.0–4.0 e novas recomendações (8 — não bloqueantes)
+## Recomendações (11 — não bloqueantes)
 
-### Recomendações das reviews 1.0 a 4.0
+### Segurança, privacidade e testes (novas / defesa em profundidade)
 
-1. **`1.0_task_review.md` (Rec #1 — documentar acoplamento de `X-Real-IP` no `Caddyfile` e `accounts-api.ts`):** **Resolvida** na tentativa 3 (`deploy/proxy/Caddyfile:52-57`). Não entra na contagem em aberto.
-2. **`3.0_task_review.md` Rec #1 — `web/src/app/session-cookie.ts:47` (`data.length < tagEnd` vs `<= tagEnd`):** **Não bloqueante.** Payload de exatamente 28 bytes (ciphertext vazio) já é descartado sem 500 pelo `try/catch` em `:44-57`.
-3. **`3.0_task_review.md` Rec #2 — `web/src/app/pending-mfa.ts:48-53` (`readPendingMfa()` retorna o objeto com `expiryTimer`):** **Não bloqueante.** Todos os chamadores (`entrar/segundo-fator/page.tsx:35` e `actions.ts:19`) consomem o objeto apenas no servidor sem serializá-lo; projetar `{ challengeToken, enrollmentRequired, expiresAt }` evita risco futuro em fronteira RSC/JSON.
-4. **`3.0_task_review.md` Rec #3 — `src/Modules/Accounts/InflueConnect.Accounts.Api/Extensions/AccountsModuleExtensions.cs:112-117` (`admin.MapFallback("/{**path}", ...)` amplo sob `/admin/*`):** **Não bloqueante.** Hoje `/admin` só possui `/accounts`, exige `adminPolicy` e responde `404 ACCOUNTS_NOT_FOUND` em `application/problem+json` com `no-store`; restringir a `/admin/accounts` quando novos sub-recursos administrativos forem criados.
+1. **Paridade de cabeçalhos de IP no Caddy e Sentry (`deploy/proxy/Caddyfile:35-48, 54-58` e `src/InflueConnect.Infra.Observability/Extensions/ObservabilityExtensions.cs:25-38`):** No Caddy `(structured_log)` e `(upstream_client_ip)`, remover também `Cf-Connecting-Ipv6`, `Cf-Pseudo-Ipv4`, `True-Client-Ip`, `Forwarded`, `X-Client-Ip` e `X-Original-For` (hoje só `CF-Connecting-IP`/`X-Forwarded-For`/`X-Real-IP` são removidos nos logs e só `-CF-Connecting-IP` no upstream); no Sentry, incluir `CF-Pseudo-IPv4` ou migrar `ScrubRequest` para allowlist de cabeçalhos + limpar `request.Env`/`request.Other` e registrar `SetBeforeBreadcrumb`.
+2. **Dívida pré-existente em `SensitiveQuery.cs:14-16` (fora do diff desta entrega):** `QueryHelpers.ParseQuery(query)` usa comparação case-sensitive, então `?Email=...` ou `?Token=...` em chamadas diretas à API (onde o binding de `AdminAccountQuery` é case-insensitive) escapam da filtragem no Sentry e no OTel; usar `StringComparison.OrdinalIgnoreCase` em `SensitiveQuery.cs` (e alinhar o `Caddyfile:36-39`).
+3. **`SentryPrivacyTest.cs:125-132` (transação HTTP automática):** `HttpRequestTransactionOmitsOriginAndSensitiveHeaders` inicia uma transação manual no handler e `RecordingSentryTransport` resolve no primeiro item de transação, antes da transação automática do middleware `SentryTracingMiddleware`; testar também a transação gerada automaticamente pelo middleware.
+4. **Determinismo de saturação em `HardeningAttemptCacheIsolationTest.cs:53-75`:** Em M3, o 1º teste passou porque a compactação assíncrona de 5% do `MemoryCache` liberou slots entre `SaturateLoginCache` e as chamadas HTTP de MFA (M3 foi morto pelo 2º teste). Reafirmar a saturação antes das falhas de MFA (ou isolar o teste unitário do cache) fortalece o 1º teste.
+5. **Descarte de `WebApplicationFactory` intermediária e helpers duplicados:** Em `HardeningAttemptCacheIsolationTest.cs:107-109` e `HardeningOriginLockoutTest.cs:56-58`, `fixture.WithRateLimit(1000).WithWebHostBuilder(...)` deixa a factory intermediária para o teardown da fixture; `Totp`/`WrongCode` podem ser compartilhados entre `AdminMfaTest.cs:255-285` e `HardeningAttemptCacheIsolationTest.cs:211-242`.
 
-### Novas recomendações da revisão full (não bloqueantes)
+### Conformidade incremental com `DESIGN.md` (PR #12 — dívida pré-existente em `web/src/app/globals.css`)
 
-5. **`docs/product/flow-state.json:115-119` (`NA20`):** ainda aponta para aprovação do PRD de endurecimento; atualizar na etapa de integração/encerramento (e limpar a duplicata pré-existente de `CAP-008` em `:65-71`).
-6. **`web/src/app/google-login-action.ts:49-73` e `work/cap-001-cadastro-acesso/api-contract.yaml:385-420`:** `/auth/google-login` não declara `429` no contrato 1.0.1 (pré-existente para o limitador por IP, agora também emitido no bloqueio de 2FA admin em `GoogleLogin.cs:68-71`) e `googleProblem()` cai no erro genérico seguro em vez de mostrar o tempo de espera como `entrar/actions.ts:40-45`.
-7. **`web/src/app/pending-mfa.ts:21`:** o `Map` em memória não tem teto absoluto de entradas (mitigado por TTL de 5 min, rate limit da API e exigência de credencial admin válida); um limite simples com evicção da entrada mais antiga reforçaria o RF-17.
-8. **Operação / defesa em profundidade:** (a) na ativação da VPS (`docs/foundation/plataforma.md:79-85`), não publicar registro `AAAA` no Cloudflare sem IPv6 nativo no Docker Engine (evita SNAT pelo `userland-proxy` para gateway IPv4 fora de `trusted_proxies`); (b) restringir `Network__TrustedProxies` no `.env` da VPS às subnets exatas de `edge` e `internal` (conforme `deploy/.env.deploy.example:61`); (c) usar `crypto.timingSafeEqual` em `web/src/app/sessao/expirada/route.ts:12`.
-9. **Unificação futura do e-mail em avisos de suspensão (fora do escopo de RF-19/DP-08):** `src/InflueConnect.Api/Authorization/AccountGate.cs:30`, `web/src/app/suspension-notice.tsx:1`, `web/src/app/anunciante/perfil/actions.ts:63` e `web/src/app/session-actions.ts:52` ainda citam `contato@influeconnect.com.br` (do PRD original); alinhar quando o domínio definitivo entrar em uso.
+6. **Tokens e detalhes visuais em `web/src/app/globals.css` e `terms-documents.tsx`:** Alinhar `--border` de `#eadccd` (`damasco-300`) para `#e9ded3` (`tinta-200`, `border/default`), migrar nomes de variáveis para `--color-*` / `--space-*`, adotar o anel duplo `:focus-visible` (`urucum-500`) e avaliar a altura de linha de `<a className="text-action auth-link">` inline dentro do parágrafo em `web/src/app/termos/terms-documents.tsx:29-32`.
+
+### Remanescentes da tentativa 1 (ainda não bloqueantes; `flow-state.json` `NA20` e `CAP-008` duplicada foram resolvidos em `073b2e7`)
+
+7. **`web/src/app/session-cookie.ts:47` (`data.length < tagEnd` vs `<= tagEnd`):** Payload de exatamente 28 bytes já é descartado sem 500 pelo `try/catch` em `:44-57`.
+8. **`web/src/app/pending-mfa.ts:21, 48-53`:** Projetar `{ challengeToken, enrollmentRequired, expiresAt }` sem expor `expiryTimer` em `readPendingMfa()`, e considerar teto absoluto de entradas com evicção da mais antiga no `Map`.
+9. **`src/Modules/Accounts/InflueConnect.Accounts.Api/Extensions/AccountsModuleExtensions.cs:118-125`:** Restringir `admin.MapFallback("/{**path}", ...)` a `/admin/accounts` quando novos sub-recursos administrativos forem criados.
+10. **`web/src/app/google-login-action.ts:49-73` e `work/cap-001-cadastro-acesso/api-contract.yaml` (1.0.1):** Documentar `429` em `/auth/google-login`, `/auth/refresh` e `/accounts/email-confirmations` na próxima revisão do contrato e exibir `Retry-After` em `googleProblem()` como em `entrar/actions.ts:40-45`.
+11. **Operação / defesa em profundidade:** (a) não publicar registro `AAAA` no Cloudflare sem IPv6 nativo no Docker Engine (`docs/foundation/plataforma.md:79-85`); (b) restringir `Network__TrustedProxies` no `.env` da VPS às subnets exatas de `edge` e `internal` (`deploy/.env.deploy.example:61`); (c) usar `crypto.timingSafeEqual` em `web/src/app/sessao/expirada/route.ts:12` e incluir `sessao/expirada` em `web/next.config.ts:8`; (d) unificar `contato@influeconnect.com.br` nos avisos de suspensão (`AccountGate.cs:30`, `suspension-notice.tsx:1`, `anunciante/perfil/actions.ts:63`, `session-actions.ts:52`) quando o domínio definitivo entrar em uso; (e) atualizar `"updated"` em `docs/product/flow-state.json:4`.
