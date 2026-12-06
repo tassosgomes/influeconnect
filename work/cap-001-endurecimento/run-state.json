@@ -5,8 +5,8 @@
   "base_ref": "481dcf5b8612a4b3ca776dc05871b8501c89396c",
   "target_ref": "481dcf5b8612a4b3ca776dc05871b8501c89396c",
   "last_checkpoint": "ae0a9e4",
-  "phase": "complete",
-  "active_task": "2.0",
+  "phase": "full_fix",
+  "active_task": "3.0",
   "attempt": 1,
   "max_attempts": 3,
   "full_attempt": 3,
@@ -303,6 +303,19 @@
       "pr": 14,
       "run_id": "run.E8icQgAi",
       "commit": "d8a1d72"
+    },
+    {
+      "event": "delivery_check_failed",
+      "pr": 14,
+      "check": "SonarCloud",
+      "detail": "new_duplicated_lines_density 6.4 > 3 em web/src/proxy.ts",
+      "note": "reabre 3.0; aprovação full invalidada por mudança de código"
+    },
+    {
+      "event": "intervention",
+      "task": "3.0",
+      "note": "reaberta pelo Quality Gate do SonarCloud da PR #14 (new_duplicated_lines_density 6.4% > 3% em web/src/proxy.ts)",
+      "run_id": "run.a5aogfpI"
     }
   ]
 }
