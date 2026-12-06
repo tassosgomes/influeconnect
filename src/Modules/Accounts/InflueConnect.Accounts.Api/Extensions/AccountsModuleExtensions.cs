@@ -1,5 +1,7 @@
 using FluentValidation;
+using InflueConnect.Accounts.Api.Authorization;
 using InflueConnect.Accounts.Api.Endpoints;
+using InflueConnect.Accounts.Contracts;
 using InflueConnect.Accounts.Application;
 using InflueConnect.Accounts.Application.Common;
 using InflueConnect.Accounts.Application.Interfaces;
@@ -42,6 +44,13 @@ public static class AccountsModuleExtensions
         services.AddScoped<ITermsVersions, TermsVersions>();
         services.AddScoped<IEmailConfirmationTokens, EmailConfirmationTokens>();
         services.AddScoped<IAccountTransactions, AccountTransactions>();
+        services.AddScoped<IRefreshTokens, RefreshTokens>();
+        services.AddScoped<IMfaChallenges, MfaChallenges>();
+        services.AddScoped<IAccountsModuleContract, AccountAccess>();
+        services.AddScoped<SessionIssuer>();
+        services.AddSingleton<IAccessTokenIssuer, AccessTokenIssuer>();
+        services.AddMemoryCache();
+        services.AddSingleton<ILoginAttempts, LoginAttempts>();
         services.AddIdentityCore<AccountCredential>(options =>
             {
                 options.User.RequireUniqueEmail = true;
@@ -72,6 +81,7 @@ public static class AccountsModuleExtensions
     {
         ArgumentNullException.ThrowIfNull(endpoints);
         endpoints.MapAccountEndpoints();
+        endpoints.MapAuthEndpoints();
         return endpoints;
     }
 

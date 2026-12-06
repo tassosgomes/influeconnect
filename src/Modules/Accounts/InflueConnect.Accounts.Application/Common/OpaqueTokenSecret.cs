@@ -3,7 +3,7 @@ using System.Text;
 
 namespace InflueConnect.Accounts.Application.Common;
 
-internal static class EmailConfirmationSecret
+internal static class OpaqueTokenSecret
 {
     public static string Create() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
 

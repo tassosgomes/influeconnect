@@ -43,6 +43,8 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
             {
                 builder.UseEnvironment("EndToEndTest");
                 builder.UseSetting("ConnectionStrings:DefaultConnection", connection);
+                builder.UseSetting("Auth:Jwt:SigningKey", "test-only-signing-key-for-accounts-end-to-end");
+                builder.UseSetting("Auth:PublicRequestsPerMinute", "1000");
                 builder.ConfigureTestServices(services =>
                 {
                     services.AddAccountsEmailDelivery(new ConfigurationBuilder().Build());
@@ -56,6 +58,10 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
         await scope.ServiceProvider.GetRequiredService<AccountsDbContext>().Database.MigrateAsync(cancellationToken);
         Client = _factory.CreateClient();
     }
+
+    internal WebApplicationFactory<Program> WithRateLimit(int limit)
+        => _factory!.WithWebHostBuilder(builder =>
+            builder.UseSetting("Auth:PublicRequestsPerMinute", limit.ToString(System.Globalization.CultureInfo.InvariantCulture)));
 
     internal AsyncServiceScope CreateScope() => _factory!.Services.CreateAsyncScope();
 

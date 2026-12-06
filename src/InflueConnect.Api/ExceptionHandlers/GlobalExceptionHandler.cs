@@ -128,6 +128,7 @@ public sealed class GlobalExceptionHandler(
             "$.isadult" => "isAdult",
             "$.acceptedtermsversion" => "acceptedTermsVersion",
             "$.token" => "token",
+            "$.refreshtoken" => "refreshToken",
             _ => "body"
         };
         problem.Extensions["errors"] = new Dictionary<string, string[]>

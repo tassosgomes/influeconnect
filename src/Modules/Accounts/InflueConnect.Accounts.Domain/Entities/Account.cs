@@ -10,6 +10,7 @@ public sealed class Account : AggregateRoot
     public string Role { get; private init; } = null!;
     public string Name { get; private init; } = null!;
     public string Email { get; private init; } = null!;
+    public DateTimeOffset CreatedAt { get; private init; }
     public bool EmailConfirmed { get; private set; }
     public string Status { get; private set; } = "active";
     public IReadOnlyCollection<TermsAcceptance> TermsAcceptances => _termsAcceptances.AsReadOnly();
@@ -26,7 +27,8 @@ public sealed class Account : AggregateRoot
         {
             Role = registration.Role,
             Name = registration.Name.Trim(),
-            Email = NormalizeEmail(registration.Email)
+            Email = NormalizeEmail(registration.Email),
+            CreatedAt = acceptedAt
         };
         account._termsAcceptances.Add(TermsAcceptance.Create(registration.TermsVersion, acceptedAt));
         account.RaiseEvent(new AccountCreated(account.Id, account.Role, "password"));
@@ -35,6 +37,14 @@ public sealed class Account : AggregateRoot
 
     public void RecordExistingEmailRegistration()
         => RaiseEvent(new ExistingEmailRegistration(Id));
+
+    public void RequestEmailConfirmation()
+    {
+        if (!EmailConfirmed)
+        {
+            RaiseEvent(new EmailConfirmationRequested(Id));
+        }
+    }
 
     public void ConfirmEmail()
     {

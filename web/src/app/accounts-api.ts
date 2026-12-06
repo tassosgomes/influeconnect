@@ -9,15 +9,25 @@ export type AccountProblem = {
   errors?: Record<string, string[]>;
 };
 
-export async function accountsApi(path: string, body?: Record<string, unknown>) {
+export async function accountsApi(
+  path: string,
+  body?: Record<string, unknown>,
+  options?: { accessToken?: string; method?: "POST" },
+) {
   const apiBase = process.env.API_BASE_URL || "http://localhost:8080";
+  const headers = new Headers();
+  if (body) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (options?.accessToken) {
+    headers.set("Authorization", `Bearer ${options.accessToken}`);
+  }
+
   return fetch(new URL(`/api/v1${path}`, apiBase), {
     cache: "no-store",
     signal: AbortSignal.timeout(10000),
-    ...(body && {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }),
+    method: options?.method || (body ? "POST" : "GET"),
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
   });
 }

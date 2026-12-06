@@ -4,10 +4,10 @@
   "original_base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
   "base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
   "target_ref": null,
-  "last_checkpoint": "58307b5cc8f9ce5dc78cdcb0194dc65e595af9d4",
+  "last_checkpoint": "0b519c5",
   "phase": "checkpoint",
-  "active_task": "1.0",
-  "attempt": 3,
+  "active_task": null,
+  "attempt": 1,
   "max_attempts": 3,
   "full_attempt": 0,
   "transport_retries": 1,
@@ -20,16 +20,11 @@
   "validated_commit": null,
   "validated_tree": null,
   "last_result": {
-    "role": "validator",
-    "mode": "revalidation",
-    "task": "1.0",
-    "run_id": "run.1PEZ1Tr9",
-    "outcome": "approved"
-  },
-  "pending_delegation": {
     "role": "integrator",
     "mode": "checkpoint-task",
-    "task": "1.0"
+    "task": "2.0",
+    "run_id": "run.Ug5gk253",
+    "outcome": "checkpoint_ok"
   },
   "history": [
     {
@@ -97,6 +92,33 @@
       "run_id": "run.dtwjxLTu",
       "reason": "result_invalid",
       "effect": "commit f6b4185 criado; status done e checkbox não aplicados"
+    },
+    {
+      "event": "task_done",
+      "task": "1.0",
+      "commits": [
+        "f6b4185",
+        "0b519c5"
+      ],
+      "attempts": 3
+    },
+    {
+      "event": "implementation_complete",
+      "task": "2.0",
+      "run_id": "run.p9tyjL9c",
+      "gate": "17 passed (min 12)"
+    },
+    {
+      "event": "approved",
+      "task": "2.0",
+      "run_id": "run.sDSFGTU6",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "2.0",
+      "run_id": "run.Ug5gk253",
+      "attempts": 1
     }
   ]
 }

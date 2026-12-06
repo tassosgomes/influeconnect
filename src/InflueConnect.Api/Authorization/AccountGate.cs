@@ -1,0 +1,41 @@
+using InflueConnect.Accounts.Api.ApiModels.Responses;
+using InflueConnect.Accounts.Api.Authorization;
+using InflueConnect.Accounts.Contracts;
+using InflueConnect.Api.ExceptionHandlers;
+using InflueConnect.SharedKernel.Results;
+using Microsoft.AspNetCore.Authorization;
+
+namespace InflueConnect.Api.Authorization;
+
+internal sealed class AccountGate(RequestDelegate next)
+{
+    public async Task InvokeAsync(HttpContext context, IAccountsModuleContract accounts)
+    {
+        var endpoint = context.GetEndpoint();
+        if (endpoint is null || endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null
+            || context.User.Identity?.IsAuthenticated != true)
+        {
+            await next(context);
+            return;
+        }
+
+        var access = AccountSubject.TryRead(context.User, out var id)
+            ? await accounts.GetAccessStateAsync(id, context.RequestAborted)
+            : null;
+
+        var error = access?.Status switch
+        {
+            null => Error.Unauthorized(ErrorCodeMetadata.For(context, "UNAUTHENTICATED"), "Authentication is required."),
+            "suspended" => Error.Forbidden("ACCOUNTS_ACCOUNT_SUSPENDED",
+                "Sua conta está suspensa. Fale com contato@influeconnect.com.br."),
+            _ => null
+        };
+        if (error is not null)
+        {
+            await Result.Failure(error).ToProblemResult(context).ExecuteAsync(context);
+            return;
+        }
+
+        await next(context);
+    }
+}

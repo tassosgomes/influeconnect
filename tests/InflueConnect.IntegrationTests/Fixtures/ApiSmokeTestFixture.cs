@@ -49,6 +49,7 @@ public sealed class ApiSmokeTestFixture : IAsyncLifetime
             {
                 builder.UseEnvironment("EndToEndTest");
                 builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
+                builder.UseSetting("Auth:Jwt:SigningKey", "test-only-signing-key-for-api-smoke-test");
             });
 
         await MigrateAllModulesAsync(_factory.Services);

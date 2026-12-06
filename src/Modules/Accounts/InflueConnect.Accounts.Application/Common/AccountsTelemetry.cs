@@ -7,5 +7,6 @@ internal static class AccountsTelemetry
 {
     private static readonly Meter Meter = new(InflueConnectTelemetry.SourceName);
     public static readonly Counter<long> Signups = Meter.CreateCounter<long>("accounts.signups");
+    public static readonly Counter<long> Logins = Meter.CreateCounter<long>("accounts.logins");
     public static readonly Counter<long> EmailConfirmations = Meter.CreateCounter<long>("accounts.email_confirmations");
 }

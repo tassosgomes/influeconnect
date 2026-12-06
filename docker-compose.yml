@@ -43,6 +43,9 @@ services:
       App__WebBaseUrl: ${App__WebBaseUrl:-http://localhost:3000}
       Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
       Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+      Auth__Jwt__SigningKey: ${Auth__Jwt__SigningKey:-}
+      Auth__Jwt__Issuer: ${Auth__Jwt__Issuer:-InflueConnect}
+      Auth__Jwt__Audience: ${Auth__Jwt__Audience:-InflueConnect.Clients}
       Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
       Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
     ports:
@@ -103,6 +106,7 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: production
+      SESSION_SECRET: ${SESSION_SECRET:-}
       API_BASE_URL: ${API_BASE_URL:-http://api:8080}
       NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8080}
       NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}

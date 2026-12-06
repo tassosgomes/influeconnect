@@ -62,7 +62,9 @@ web em Next.js App Router + PostgreSQL 18), seguindo `docs/product/architecture-
 ## Subindo localmente com Docker Compose
 
 1. Crie o arquivo `.env` a partir do template e preencha ao menos as credenciais locais do
-   PostgreSQL (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`):
+   PostgreSQL (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) e as chaves locais de sessão
+   (`Auth__Jwt__SigningKey`, `SESSION_SECRET`). Execute `openssl rand -base64 32` uma vez para
+   cada chave e grave os valores apenas no `.env`:
 
    ```bash
    cp .env.example .env

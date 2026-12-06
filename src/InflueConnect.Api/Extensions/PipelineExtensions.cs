@@ -1,3 +1,5 @@
+using InflueConnect.Api.Authorization;
+
 namespace InflueConnect.Api.Extensions;
 
 public static class PipelineExtensions
@@ -7,6 +9,11 @@ public static class PipelineExtensions
         ArgumentNullException.ThrowIfNull(app);
 
         app.UseExceptionHandler();
+        app.UseRouting();
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.UseRateLimiter();
+        app.UseMiddleware<AccountGate>();
         app.MapHealthChecksEndpoints();
         app.MapOpenApiConfiguration();
         app.MapApiEndpoints();

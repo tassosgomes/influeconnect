@@ -21,7 +21,7 @@ public sealed class ConfirmEmail(
     public async Task<Result> ExecuteAsync(ConfirmEmailInput input, CancellationToken cancellationToken)
     {
         await validator.ValidateAndThrowAsync(input, cancellationToken);
-        var hash = EmailConfirmationSecret.Hash(input.Token!);
+        var hash = OpaqueTokenSecret.Hash(input.Token!);
         var accountId = await tokens.FindAccountIdAsync(hash, cancellationToken);
         if (accountId is null)
         {

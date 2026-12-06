@@ -45,7 +45,7 @@ public static class ModulesExtensions
     {
         ArgumentNullException.ThrowIfNull(endpoints);
 
-        var v1 = endpoints.MapGroup(ApiVersionPrefix);
+        var v1 = endpoints.MapGroup(ApiVersionPrefix).RequireAuthorization();
 
         v1.MapGroup("").WithMetadata(new ErrorCodeMetadata("ACCOUNTS")).MapAccountsModule();
 

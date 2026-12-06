@@ -29,6 +29,10 @@ namespace InflueConnect.Accounts.Infra.Data.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(254)
@@ -63,6 +67,44 @@ namespace InflueConnect.Accounts.Infra.Data.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("accounts", "accounts");
+                });
+
+            modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.MfaChallenge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("hash");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("Hash")
+                        .IsUnique();
+
+                    b.ToTable("mfa_challenges", "accounts");
                 });
 
             modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.OneTimeToken", b =>
@@ -109,6 +151,50 @@ namespace InflueConnect.Accounts.Infra.Data.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("one_time_tokens", "accounts");
+                });
+
+            modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("family_id");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("hash");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("FamilyId");
+
+                    b.HasIndex("Hash")
+                        .IsUnique();
+
+                    b.ToTable("refresh_tokens", "accounts");
                 });
 
             modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.TermsAcceptance", b =>
@@ -395,7 +481,25 @@ namespace InflueConnect.Accounts.Infra.Data.Persistence.Migrations
                     b.ToTable("identity_user_tokens", "accounts");
                 });
 
+            modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.MfaChallenge", b =>
+                {
+                    b.HasOne("InflueConnect.Accounts.Domain.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.OneTimeToken", b =>
+                {
+                    b.HasOne("InflueConnect.Accounts.Domain.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InflueConnect.Accounts.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("InflueConnect.Accounts.Domain.Entities.Account", null)
                         .WithMany()

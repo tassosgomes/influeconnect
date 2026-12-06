@@ -16,38 +16,41 @@ public sealed class SendAccountConfirmation(
     IAccountEmailSender emailSender,
     IAccountsUnitOfWork unitOfWork,
     AccountWebLinks links,
-    TimeProvider timeProvider) : IIntegrationEventHandler<AccountCreated>
+    TimeProvider timeProvider) : IIntegrationEventHandler<AccountCreated>, IIntegrationEventHandler<EmailConfirmationRequested>
 {
-    public async Task HandleAsync(AccountCreated message, CancellationToken cancellationToken)
-    {
-        if (message.Method != "password")
-        {
-            return;
-        }
+    public Task HandleAsync(AccountCreated message, CancellationToken cancellationToken)
+        => message.Method == "password"
+            ? SendAsync(message.EventId, message.AccountId, cancellationToken)
+            : Task.CompletedTask;
 
-        var email = await IssueEmailAsync(message, cancellationToken);
+    public Task HandleAsync(EmailConfirmationRequested message, CancellationToken cancellationToken)
+        => SendAsync(message.EventId, message.AccountId, cancellationToken);
+
+    private async Task SendAsync(Guid eventId, Guid accountId, CancellationToken cancellationToken)
+    {
+        var email = await IssueEmailAsync(eventId, accountId, cancellationToken);
         if (email is null)
         {
             return;
         }
 
         await emailSender.SendAsync(email, cancellationToken);
-        deliveries.Record(message.EventId);
+        deliveries.Record(eventId);
         await unitOfWork.CommitAsync(CancellationToken.None);
     }
 
-    private async Task<AccountEmail?> IssueEmailAsync(AccountCreated message, CancellationToken cancellationToken)
+    private async Task<AccountEmail?> IssueEmailAsync(Guid eventId, Guid accountId, CancellationToken cancellationToken)
     {
-        await using var transaction = await transactions.LockAccountAsync(message.AccountId, cancellationToken);
-        var account = await accounts.GetAsync(message.AccountId, cancellationToken);
-        if (account.EmailConfirmed || await deliveries.ExistsAsync(message.EventId, cancellationToken))
+        await using var transaction = await transactions.LockAccountAsync(accountId, cancellationToken);
+        var account = await accounts.GetAsync(accountId, cancellationToken);
+        if (account.EmailConfirmed || await deliveries.ExistsAsync(eventId, cancellationToken))
         {
             return null;
         }
 
-        var rawToken = EmailConfirmationSecret.Create();
+        var rawToken = OpaqueTokenSecret.Create();
         var now = timeProvider.GetUtcNow();
-        var token = OneTimeToken.IssueEmailConfirmation(account.Id, EmailConfirmationSecret.Hash(rawToken), now);
+        var token = OneTimeToken.IssueEmailConfirmation(account.Id, OpaqueTokenSecret.Hash(rawToken), now);
         await tokens.ReplaceAsync(token, now, cancellationToken);
 
         // Commit the token before the email can be opened by its recipient.
@@ -56,7 +59,7 @@ public sealed class SendAccountConfirmation(
 
         var url = links.ToWebUri($"/confirmar-email?token={rawToken}");
         return new AccountEmail(
-            message.EventId, account.Email, "Confirme seu e-mail na InflueConnect",
+            eventId, account.Email, "Confirme seu e-mail na InflueConnect",
             $"Abra o link para confirmar seu e-mail em até 48 horas:\n{url}", token.Id);
     }
 }

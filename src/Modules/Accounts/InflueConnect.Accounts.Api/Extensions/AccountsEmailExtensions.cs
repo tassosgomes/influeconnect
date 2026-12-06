@@ -42,6 +42,7 @@ public static class AccountsEmailExtensions
 
         services.AddScoped<IEmailDeliveries, EmailDeliveries>();
         services.AddScoped<IIntegrationEventHandler<AccountCreated>, SendAccountConfirmation>();
+        services.AddScoped<IIntegrationEventHandler<EmailConfirmationRequested>, SendAccountConfirmation>();
         services.AddScoped<IIntegrationEventHandler<ExistingEmailRegistration>, SendExistingEmailNotice>();
         return services;
     }
@@ -50,6 +51,7 @@ public static class AccountsEmailExtensions
     {
         registry.Register<AccountCreated>(AccountCreated.Type);
         registry.Register<EmailConfirmed>(EmailConfirmed.Type);
+        registry.Register<EmailConfirmationRequested>(EmailConfirmationRequested.Type);
         registry.Register<ExistingEmailRegistration>(ExistingEmailRegistration.Type);
     }
 }

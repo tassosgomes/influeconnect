@@ -255,3 +255,25 @@ button, input { font: inherit; }
 
   .submit-bar .button { margin: 0; width: 100%; }
 }
+
+.header-content { justify-content: space-between; gap: 1rem; }
+
+.auth-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+button.auth-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auth-link:hover { color: var(--action-hover); }
+.auth-link:disabled { color: var(--ink-muted); cursor: wait; }
+
+.sign-out-form { display: flex; align-items: center; gap: .75rem; }
+.account-area { overflow-wrap: anywhere; }
