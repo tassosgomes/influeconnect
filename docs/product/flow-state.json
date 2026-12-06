@@ -22,7 +22,7 @@
   "capabilities": [
     {
       "id": "CAP-001",
-      "stage": "tasks",
+      "stage": "done",
       "mvp_order": 1,
       "artifacts": {
         "prd": "work/cap-001-cadastro-acesso/prd.md",
@@ -112,9 +112,9 @@
   ],
   "next_actions": [
     {
-      "id": "NA18",
-      "what": "Executar CAP-001: tsg-flow-orchestrator-v2 --prd-dir=work/cap-001-cadastro-acesso",
-      "skill": "tsg-flow-orchestrator-v2",
+      "id": "NA19",
+      "what": "Decidir: PRD de endurecimento da CAP-001 ou seguir para CAP-002",
+      "skill": "tsg-flow-next",
       "blocked_by": []
     },
     {
@@ -318,6 +318,18 @@
       "what": "Plano de tasks CAP-001 aprovado",
       "decision": "tasks.md v1.0 (8 tasks verticais 1.0..8.0)",
       "decided_at": "2026-12-05"
+    },
+    {
+      "id": "D23",
+      "what": "CAP-001 concluída",
+      "decision": "Entregue pelas PRs #8 e #10 (full aprovada em ef0cf29, run.dYT17QY5); 15 recomendações não bloqueantes em work/cap-001-cadastro-acesso/prd_review.md",
+      "decided_at": "2026-12-06"
+    },
+    {
+      "id": "D24",
+      "what": "Servidor de desenvolvimento",
+      "decision": "Contabo para dev/homologação; produção em provedor a definir (ADR-004)",
+      "decided_at": "2026-12-06"
     }
   ],
   "foundation": {
