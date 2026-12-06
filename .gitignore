@@ -29,6 +29,20 @@ web/.env*
 .env
 .env.local
 .env.*.local
+.env.prod
+.env.homolog
+deploy/.env*
+!deploy/.env.*.example
+
+# TLS certificates, private keys & encrypted backup artifacts (never commit)
+*.pem
+*.key
+*.crt
+*.gpg
+*.age
+*.asc
+deploy/proxy/certs/
+
 
 # OS
 .DS_Store

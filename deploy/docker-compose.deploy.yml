@@ -1,0 +1,163 @@
+name: influeconnect-${DEPLOY_ENV:?DEPLOY_ENV must be set (homolog or prod)}
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: influeconnect-${DEPLOY_ENV}-postgres
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB must be set}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging: *default-logging
+
+  migrator:
+    image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER must be set}/influeconnect-migrator:${IMAGE_TAG:?IMAGE_TAG must be set}
+    container_name: influeconnect-${DEPLOY_ENV}-migrator
+    profiles:
+      - migrate
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: ${POSTGRES_DB:?POSTGRES_DB must be set}
+      PGUSER: ${POSTGRES_USER:?POSTGRES_USER must be set}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+    networks:
+      - internal
+    logging: *default-logging
+
+  api:
+    image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER must be set}/influeconnect-api:${IMAGE_TAG:?IMAGE_TAG must be set}
+    container_name: influeconnect-${DEPLOY_ENV}-api
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:?ASPNETCORE_ENVIRONMENT must be set}
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      Sentry__Dsn: ${SENTRY_DSN:-}
+      Storage__AccountId: ${R2_ACCOUNT_ID:-}
+      Storage__Endpoint: ${R2_ENDPOINT:-}
+      Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
+      Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
+      Storage__FilesBucket: ${R2_BUCKET_FILES:-}
+      Email__ResendApiKey: ${RESEND_API_KEY:-}
+      Email__FromEmail: ${RESEND_FROM_EMAIL:-}
+      Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+    networks:
+      internal: {}
+      edge:
+        aliases:
+          - ${DEPLOY_ENV}-api
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging: *default-logging
+
+  worker:
+    image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER must be set}/influeconnect-worker:${IMAGE_TAG:?IMAGE_TAG must be set}
+    container_name: influeconnect-${DEPLOY_ENV}-worker
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:?ASPNETCORE_ENVIRONMENT must be set}
+      ASPNETCORE_URLS: http://+:8081
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      Sentry__Dsn: ${SENTRY_DSN:-}
+      Storage__AccountId: ${R2_ACCOUNT_ID:-}
+      Storage__Endpoint: ${R2_ENDPOINT:-}
+      Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
+      Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
+      Storage__FilesBucket: ${R2_BUCKET_FILES:-}
+      Email__ResendApiKey: ${RESEND_API_KEY:-}
+      Email__FromEmail: ${RESEND_FROM_EMAIL:-}
+      Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8081/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging: *default-logging
+
+  web:
+    image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER must be set}/influeconnect-web:${IMAGE_TAG:?IMAGE_TAG must be set}
+    container_name: influeconnect-${DEPLOY_ENV}-web
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      API_BASE_URL: ${API_BASE_URL:-http://api:8080}
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-}
+      NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    networks:
+      internal: {}
+      edge:
+        aliases:
+          - ${DEPLOY_ENV}-web
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health/live || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging: *default-logging
+
+volumes:
+  postgres_data:
+
+networks:
+  internal:
+    driver: bridge
+  edge:
+    name: influeconnect-${DEPLOY_ENV}-edge
+    external: true

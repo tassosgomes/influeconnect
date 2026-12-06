@@ -1,0 +1,84 @@
+# InflueConnect — Reverse proxy (Caddy 2)
+# TLS terminated with Cloudflare Origin Certificate (Full Strict mode on Cloudflare).
+# Certificate files are mounted read-only from the VPS host and NEVER committed.
+{
+	auto_https disable_certs
+	admin off
+}
+
+(cloudflare_origin_tls) {
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin.key {
+		protocols tls1.2 tls1.3
+	}
+}
+
+(security_headers) {
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+}
+
+(structured_log) {
+	log {
+		output stdout
+		format json
+	}
+}
+
+# Internal-only container health check listener (not exposed on host)
+http://127.0.0.1:2020 {
+	handle /healthz {
+		respond "ok" 200
+	}
+	handle {
+		respond 404
+	}
+}
+
+# Production — Web (apex and www)
+https://{$APP_DOMAIN}, https://www.{$APP_DOMAIN} {
+	import cloudflare_origin_tls
+	import security_headers
+	import structured_log
+
+	reverse_proxy prod-web:3000 {
+		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+	}
+}
+
+# Production — API (REST + SignalR WebSockets)
+https://api.{$APP_DOMAIN} {
+	import cloudflare_origin_tls
+	import security_headers
+	import structured_log
+
+	reverse_proxy prod-api:8080 {
+		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+	}
+}
+
+# Homologation — Web
+https://homolog.{$APP_DOMAIN} {
+	import cloudflare_origin_tls
+	import security_headers
+	import structured_log
+
+	reverse_proxy homolog-web:3000 {
+		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+	}
+}
+
+# Homologation — API (REST + SignalR WebSockets)
+https://api.homolog.{$APP_DOMAIN} {
+	import cloudflare_origin_tls
+	import security_headers
+	import structured_log
+
+	reverse_proxy homolog-api:8080 {
+		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+	}
+}
