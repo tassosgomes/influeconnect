@@ -530,8 +530,7 @@ bash scripts/backup/test-backup-restore.sh
    Atualmente `AllowedHosts` está como `"*"` e não há política de CORS configurada. Quando SignalR ou chamadas diretas do browser para `api.${APP_DOMAIN}` entrarem, configurar `AllowedHosts` e `Cors:AllowedOrigins` por variável de ambiente.
 4. **Readiness probe real na Web (`web/src/app/api/health/ready/route.ts`):**
    Atualmente retorna `{ "status": "Healthy" }` estático. Quando a web consumir a API, evoluir `/api/health/ready` para verificar conectividade leve com `API_BASE_URL/health/live` (ou manter separado conforme necessidade de degradação).
-5. **Variáveis externas ainda não consumidas na Fase 0:**
-   `Storage__*`, `Email__*`, `Stripe__*` e `Authentication__Google__*` já estão mapeadas em [deploy/docker-compose.deploy.yml](../../deploy/docker-compose.deploy.yml), prontas para serem lidas quando CAP-001+ implementarem os respectivos módulos.
+5. **Variáveis da CAP-001 alinhadas (2026-12-06):** `deploy/docker-compose.deploy.yml` passa `App__WebBaseUrl`, `Auth__Jwt__*` e `Google__ClientIds` à `api`; `App__WebBaseUrl`, `Email__Mode` (padrão `resend`), `Email__From` e `RESEND_API_KEY` ao `worker`; `SESSION_SECRET` e `NEXT_PUBLIC_GOOGLE_CLIENT_ID` à `web`. As obrigatórias usam `${VAR:?}` e o compose falha explicitamente se faltarem. O Caddy preserva o `Referrer-Policy: no-referrer` da aplicação (`?Referrer-Policy`) e remove `token`, `email`, `Referer`, `Cookie` e `Authorization` dos logs. `Storage__*` e `Stripe__*` seguem mapeadas para capacidades futuras.
 6. **Subdomínio da API de homologação:** decidido `api-homolog.${APP_DOMAIN}` (2026-12-06), já refletido no `Caddyfile`.
 7. **Validação jurídica (OD8 / AB4) e estado da fundação:**
    Política de retenção LGPD (AB4) e validação jurídica (OD8) bloqueiam o lançamento em produção. `docs/product/flow-state.json` permanece com `foundation.platform_ready = false` até a VPS e os backups reais no R2 estarem ativos e verificados.

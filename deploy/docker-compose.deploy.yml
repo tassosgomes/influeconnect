@@ -70,12 +70,14 @@ services:
       Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
       Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
       Storage__FilesBucket: ${R2_BUCKET_FILES:-}
-      Email__ResendApiKey: ${RESEND_API_KEY:-}
-      Email__FromEmail: ${RESEND_FROM_EMAIL:-}
       Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
       Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
-      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
-      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+      # CAP-001 (Accounts): sessão, links públicos e login com Google
+      App__WebBaseUrl: ${App__WebBaseUrl:?App__WebBaseUrl must be set}
+      Auth__Jwt__SigningKey: ${Auth__Jwt__SigningKey:?Auth__Jwt__SigningKey must be set}
+      Auth__Jwt__Issuer: ${Auth__Jwt__Issuer:-InflueConnect}
+      Auth__Jwt__Audience: ${Auth__Jwt__Audience:-InflueConnect.Clients}
+      Google__ClientIds: ${Google__ClientIds:-}
     networks:
       internal: {}
       edge:
@@ -109,10 +111,13 @@ services:
       Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
       Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
       Storage__FilesBucket: ${R2_BUCKET_FILES:-}
-      Email__ResendApiKey: ${RESEND_API_KEY:-}
-      Email__FromEmail: ${RESEND_FROM_EMAIL:-}
       Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
       Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+      # CAP-001 (Accounts): envio de e-mail transacional e links públicos
+      App__WebBaseUrl: ${App__WebBaseUrl:?App__WebBaseUrl must be set}
+      Email__Mode: ${Email__Mode:-resend}
+      Email__From: ${Email__From:?Email__From must be set}
+      Email__ResendApiKey: ${RESEND_API_KEY:-}
     networks:
       - internal
     healthcheck:
@@ -139,6 +144,9 @@ services:
       NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
       NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      # CAP-001: cookie de sessão cifrado (AES-GCM) e botão do Google
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET must be set}
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
     networks:
       internal: {}
       edge:
