@@ -3,7 +3,7 @@ tsg_artifact: contract
 product: influeconnect
 capability: CAP-002
 version: 1.0
-status: in_review
+status: approved
 updated: 2026-12-06
 sources: work/cap-002-vitrine-criador/prd.md@1.0
 ---
@@ -12,7 +12,7 @@ sources: work/cap-002-vitrine-criador/prd.md@1.0
 
 > PRD: `work/cap-002-vitrine-criador/prd.md` (v1.0)
 > Data: 2026-12-06
-> Estado do conjunto: **Em Revisão**
+> Estado do conjunto: **Aprovado para implementação** (2026-12-06)
 
 Este conjunto registra o acordo para esta implementação. PRDs posteriores podem evoluí-lo. Ele não
 afirma qual contrato está em produção.
@@ -29,8 +29,8 @@ afirma qual contrato está em produção.
 
 | Documento | Modalidade/versão do padrão | Versão do contrato | Escopo | Status |
 |---|---|---|---|---|
-| [api-contract.yaml](api-contract.yaml) | OpenAPI 3.1.0 | 1.0.0 | Recorte da CAP-002, módulo `Creators` | Em revisão · lint sem erros |
-| [api-contract.md](api-contract.md) | Derivado do YAML | 1.0.0 | Igual ao YAML | Em revisão |
+| [api-contract.yaml](api-contract.yaml) | OpenAPI 3.1.0 | 1.0.0 | Recorte da CAP-002, módulo `Creators` | Aprovado · lint sem erros |
+| [api-contract.md](api-contract.md) | Derivado do YAML | 1.0.0 | Igual ao YAML | Aprovado |
 
 ## Participantes e interfaces
 
@@ -86,5 +86,5 @@ pacotes (10) e trabalhos (6) vêm dentro da vitrine, com os limites do PRD.
 
 ## Pendências e handoff
 
-Falta a aprovação das quatro decisões novas. Depois dela, o próximo passo é o `tsg-flow-techspec-creator`
-com este arquivo e o `api-contract.yaml`.
+Nenhuma pendência. Conjunto aprovado em 2026-12-06. O próximo passo é o `tsg-flow-techspec-creator` com
+este arquivo e o `api-contract.yaml`.

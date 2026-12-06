@@ -33,10 +33,11 @@
     },
     {
       "id": "CAP-002",
-      "stage": "prd",
+      "stage": "contract",
       "mvp_order": 2,
       "artifacts": {
-        "prd": "work/cap-002-vitrine-criador/prd.md"
+        "prd": "work/cap-002-vitrine-criador/prd.md",
+        "contract": "work/cap-002-vitrine-criador/contracts.md"
       }
     },
     {
@@ -112,8 +113,8 @@
   "next_actions": [
     {
       "id": "NA22",
-      "what": "CAP-002: aprovar o contrato HTTP (work/cap-002-vitrine-criador/contracts.md, em revisão) e seguir para a TechSpec",
-      "skill": "tsg-flow-contract-creator",
+      "what": "CAP-002: criar a TechSpec a partir do PRD, do contrato e das telas no Figma",
+      "skill": "tsg-flow-techspec-creator",
       "blocked_by": []
     },
     {
@@ -355,6 +356,12 @@
       "id": "D27",
       "what": "PRD CAP-002 aprovado",
       "decision": "prd.md v1.0; DP-01..DP-12 aprovadas (porte pela maior rede, mínimo com 1 pacote com preço, até 3 nichos, uma cidade-base, sem dados de contato nos textos, faixa fora de 1 mil a 100 mil pausa a vitrine)",
+      "decided_at": "2026-12-06"
+    },
+    {
+      "id": "D28",
+      "what": "Contrato HTTP CAP-002 aprovado",
+      "decision": "contracts.md v1.0 / api-contract.yaml 1.0.0 (foto por URL assinada com validação num segundo passo; PUT do bloco inteiro com última gravação valendo; 409 até confirmar a pausa por sair da faixa; missing calculado pela API). Descartado: multipart na API, que a norma de contrato não aceita",
       "decided_at": "2026-12-06"
     }
   ],

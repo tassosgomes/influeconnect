@@ -2,7 +2,7 @@
 
 > **Gerado a partir de:** `work/cap-002-vitrine-criador/prd.md` (v1.0) e `api-contract.yaml`
 > **Data:** 2026-12-06
-> **Status:** Em revisão
+> **Status:** Aprovado
 > **Versão do contrato:** 1.0.0
 
 Este documento deriva do YAML, que é a fonte de verdade dos schemas e dos exemplos.
