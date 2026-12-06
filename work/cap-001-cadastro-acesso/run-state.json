@@ -2,14 +2,14 @@
   "schema_version": 1,
   "branch": "feat/cap-001-cadastro-acesso",
   "original_base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
-  "base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
-  "target_ref": null,
+  "base_ref": "278e3c09d4f935df5d00756a5d9fc7f3810e3fb2",
+  "target_ref": "278e3c09d4f935df5d00756a5d9fc7f3810e3fb2",
   "last_checkpoint": "2c959d9",
-  "phase": "prepare_integration",
+  "phase": "full_fix",
   "active_task": null,
   "attempt": 1,
   "max_attempts": 3,
-  "full_attempt": 0,
+  "full_attempt": 1,
   "transport_retries": 3,
   "specs": [
     "techspec.md"
@@ -22,8 +22,8 @@
   "last_result": {
     "role": "integrator",
     "mode": "checkpoint-task",
-    "task": "8.0",
-    "run_id": "run.457w8OYh",
+    "task": "3.0",
+    "run_id": "run.41AJ4Zjd",
     "outcome": "checkpoint_ok"
   },
   "history": [
@@ -295,13 +295,41 @@
       "task": "8.0",
       "commit": "2c959d9",
       "attempts": 1
+    },
+    {
+      "event": "integration_ready",
+      "run_id": "run.lpHHXdB0",
+      "commit": "519212d",
+      "target_ref": "278e3c0",
+      "note": "merge de origin/main; base do diff da full = merge-base 278e3c0"
+    },
+    {
+      "event": "full_rejected",
+      "full_attempt": 1,
+      "run_id": "run.ls47lMYP",
+      "validated_commit": "519212d",
+      "B1": "task 3.0 (reabrir)",
+      "B2": "lacuna sem task: deploy/ desalinhado das variáveis da CAP-001 e Caddy; corrigido fora do PRD na PR #9 (chore/plataforma-ajustes)"
+    },
+    {
+      "event": "intervention",
+      "task": "3.0",
+      "note": "reaberta pela full; transporte do reopen result_invalid, efeitos reconciliados (7c0e99f)"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "3.0",
+      "run_id": "run.flCSz2fK",
+      "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "3.0",
+      "attempts": 2
     }
   ],
   "notes_for_full": [
     "2.0: recomendações não bloqueantes em 2.0_task_review.md (métrica accounts.logins com outcome; testes de partida JWT/reenvio no Worker; limpeza de cookie em 401)"
   ],
-  "pending_delegation": {
-    "role": "integrator",
-    "mode": "prepare-integration"
-  }
+  "pending_delegation": null
 }

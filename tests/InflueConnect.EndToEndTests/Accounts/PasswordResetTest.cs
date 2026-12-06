@@ -216,6 +216,31 @@ public sealed class PasswordResetTest(RegistrationTestFixture fixture) : IAsyncL
         reset.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
+    [Fact(DisplayName = nameof(ClearsTemporaryLoginBlockAfterSuccessfulPasswordReset))]
+    public async Task ClearsTemporaryLoginBlockAfterSuccessfulPasswordReset()
+    {
+        var email = await RegisterAsync();
+        for (var failure = 0; failure < 5; failure++)
+        {
+            using var denied = await LoginAsync(email, "Wrong-password");
+            await ExpectProblemAsync(denied, HttpStatusCode.Unauthorized, "ACCOUNTS_INVALID_CREDENTIALS");
+        }
+
+        using var blocked = await LoginAsync(email.ToUpperInvariant(), OriginalPassword);
+        await ExpectProblemAsync(blocked, HttpStatusCode.TooManyRequests, "ACCOUNTS_TOO_MANY_ATTEMPTS");
+        blocked.Headers.RetryAfter?.Delta.Should().Be(TimeSpan.FromMinutes(15));
+
+        var token = await RequestAndDeliverAsync(email);
+        using var invalidReset = await ResetAsync(token, "short");
+        await ExpectProblemAsync(invalidReset, HttpStatusCode.UnprocessableEntity, "ACCOUNTS_PASSWORD_POLICY");
+        using var stillBlocked = await LoginAsync(email, OriginalPassword);
+        await ExpectProblemAsync(stillBlocked, HttpStatusCode.TooManyRequests, "ACCOUNTS_TOO_MANY_ATTEMPTS");
+
+        using var reset = await ResetAsync(token);
+        reset.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        await SignInAsync(email, NewPassword);
+    }
+
     private async Task<string> RegisterAsync()
     {
         var email = $"reset-{Guid.CreateVersion7():N}@example.test";

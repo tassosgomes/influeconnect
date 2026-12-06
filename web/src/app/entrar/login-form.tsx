@@ -20,7 +20,16 @@ export function LoginForm() {
       <div className="surface registration-fields">
         {state.kind !== "idle" && (
           <div className="error-summary" role="alert" tabIndex={-1} ref={status}>
-            {state.kind === "suspended" ? <SuspensionNotice /> : state.message}
+            {state.kind === "suspended" ? (
+              <SuspensionNotice />
+            ) : state.kind === "blocked" ? (
+              <>
+                Muitas tentativas. Tente novamente em {state.wait} ou{" "}
+                <Link className="text-action" href="/esqueci-senha">recupere sua senha</Link>.
+              </>
+            ) : (
+              state.message
+            )}
           </div>
         )}
         <label className="field">

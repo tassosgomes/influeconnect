@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import { accountsApi, type AccountProblem } from "../accounts-api";
 import { completeLogin } from "../complete-login";
 
-export type LoginState = {
-  kind: "idle" | "error" | "suspended";
-  message?: string;
-};
+export type LoginState =
+  | { kind: "idle" }
+  | { kind: "error"; message: string }
+  | { kind: "blocked"; wait: string }
+  | { kind: "suspended" };
 
 const unavailable: LoginState = { kind: "error", message: "Não foi possível entrar agora. Tente novamente." };
 
@@ -38,9 +39,9 @@ async function loginProblem(response: Response): Promise<LoginState> {
       return { kind: "error", message: "E-mail ou senha incorretos." };
     case "ACCOUNTS_TOO_MANY_ATTEMPTS": {
       const seconds = Number(response.headers.get("Retry-After"));
-      const minutes = Math.max(1, Math.ceil(seconds / 60));
+      const minutes = Number.isFinite(seconds) ? Math.max(1, Math.ceil(seconds / 60)) : 1;
       const wait = minutes === 1 ? "1 minuto" : `${minutes} minutos`;
-      return { kind: "error", message: `Muitas tentativas. Tente novamente em ${wait}.` };
+      return { kind: "blocked", wait };
     }
     case "ACCOUNTS_ACCOUNT_SUSPENDED":
       return { kind: "suspended" };
