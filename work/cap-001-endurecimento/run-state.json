@@ -5,7 +5,7 @@
   "base_ref": "481dcf5b8612a4b3ca776dc05871b8501c89396c",
   "target_ref": "481dcf5b8612a4b3ca776dc05871b8501c89396c",
   "last_checkpoint": "ae0a9e4",
-  "phase": "complete_prd",
+  "phase": "complete",
   "active_task": "2.0",
   "attempt": 1,
   "max_attempts": 3,
@@ -26,11 +26,7 @@
     "outcome": "approved",
     "full_attempt": 3
   },
-  "pending_delegation": {
-    "role": "integrator",
-    "mode": "complete-prd",
-    "delivery": "pr"
-  },
+  "pending_delegation": null,
   "history": [
     {
       "event": "init",
@@ -300,6 +296,13 @@
       "run_id": "run.npSabfUF",
       "full_attempt": 3,
       "recommendations": 11
+    },
+    {
+      "event": "prd_complete",
+      "delivery": "pr",
+      "pr": 14,
+      "run_id": "run.E8icQgAi",
+      "commit": "d8a1d72"
     }
   ]
 }
