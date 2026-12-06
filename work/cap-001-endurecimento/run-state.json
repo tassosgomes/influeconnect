@@ -4,12 +4,12 @@
   "original_base_ref": "bf05d641239ed036deb48db7d4b35b33fe9b3d6a",
   "base_ref": "481dcf5b8612a4b3ca776dc05871b8501c89396c",
   "target_ref": "481dcf5b8612a4b3ca776dc05871b8501c89396c",
-  "last_checkpoint": "ae0a9e4",
-  "phase": "full_fix",
+  "last_checkpoint": "5605c1a",
+  "phase": "complete",
   "active_task": "3.0",
   "attempt": 1,
   "max_attempts": 3,
-  "full_attempt": 3,
+  "full_attempt": 4,
   "transport_retries": 1,
   "specs": [
     "techspec.md"
@@ -17,14 +17,14 @@
   "delivery": "pr",
   "transport": "herdr",
   "worktree": "/home/tsgomes/.herdr/worktrees/influeconnect/cap-001",
-  "validated_commit": "ae0a9e40440b0656b08de1e5515cefad03e50740",
-  "validated_tree": "ad36c94bd96db676bb717f0f06274a21a4820282",
+  "validated_commit": "5605c1a53e99c4ed8bca79408d7fadd38e39ac11",
+  "validated_tree": "c959560c1a97f3b001f34cc9d10573ba11d98af7",
   "last_result": {
     "role": "validator",
     "mode": "full",
-    "run_id": "run.npSabfUF",
+    "run_id": "run.sYPKp3Ou",
     "outcome": "approved",
-    "full_attempt": 3
+    "full_attempt": 4
   },
   "pending_delegation": null,
   "history": [
@@ -327,6 +327,22 @@
       "task": "3.0",
       "run_id": "run.syhZML87",
       "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "3.0",
+      "commit": "5605c1a",
+      "after": "full"
+    },
+    {
+      "event": "full_approved",
+      "run_id": "run.sYPKp3Ou",
+      "full_attempt": 4
+    },
+    {
+      "event": "prd_complete",
+      "delivery": "pr",
+      "pr": 14
     }
   ]
 }
