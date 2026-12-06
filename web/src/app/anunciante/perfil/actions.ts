@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { accountsApi, type AccountProblem } from "../../accounts-api";
-import { readSession } from "../../current-session";
+import { accountsApi, termsAcceptanceRequired, type AccountProblem } from "../../accounts-api";
+import { readSession, termsAcceptancePath } from "../../current-session";
 import type { AdvertiserProfile, RegionOption } from "./advertiser-profile";
 import { loadCatalog } from "./profile-catalog";
 
@@ -48,6 +48,8 @@ export async function saveAdvertiserProfile(_previous: ProfileFormState, form: F
 
   const problem = await response.json().catch(() => ({})) as AccountProblem;
   switch (problem.code) {
+    case termsAcceptanceRequired:
+      redirect(termsAcceptancePath);
     case "ACCOUNTS_SEGMENT_NOT_AVAILABLE":
       return { kind: "error", message: "Esse segmento está indisponível. Escolha outro da lista." };
     case "ACCOUNTS_REGION_INVALID":

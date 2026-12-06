@@ -1,8 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { accountsApi } from "./accounts-api";
-import { clearSession, readSession } from "./current-session";
+import { accountsApi, termsAcceptanceRequired, type AccountProblem } from "./accounts-api";
+import { clearSession, readSession, termsAcceptancePath } from "./current-session";
 import { refreshSession } from "./refresh-session";
 
 export async function signOut(): Promise<string | undefined> {
@@ -47,6 +47,8 @@ export async function resendEmailConfirmation(): Promise<string> {
     redirect("/entrar");
   }
   if (response.status === 403) {
+    const problem = await response.json().catch(() => null) as AccountProblem | null;
+    if (problem?.code === termsAcceptanceRequired) redirect(termsAcceptancePath);
     return "Sua conta está suspensa. Fale com contato@influeconnect.com.br.";
   }
   if (response.status === 429) {

@@ -9,6 +9,8 @@ export type AccountProblem = {
   errors?: Record<string, string[]>;
 };
 
+export const termsAcceptanceRequired = "ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED";
+
 export async function accountsApi(
   path: string,
   body?: Record<string, unknown>,

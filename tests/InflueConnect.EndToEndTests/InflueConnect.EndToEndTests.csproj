@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\InflueConnect.Api\InflueConnect.Api.csproj" />
+    <EmbeddedResource Include="Accounts\Migrations\PublishTestTerms.sql" />
   </ItemGroup>
 
   <ItemGroup>

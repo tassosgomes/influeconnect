@@ -23,11 +23,13 @@ internal sealed class AccountGate(RequestDelegate next)
             ? await accounts.GetAccessStateAsync(id, context.RequestAborted)
             : null;
 
-        var error = access?.Status switch
+        var error = access switch
         {
             null => Error.Unauthorized(ErrorCodeMetadata.For(context, "UNAUTHENTICATED"), "Authentication is required."),
-            "suspended" => Error.Forbidden("ACCOUNTS_ACCOUNT_SUSPENDED",
+            { Status: "suspended" } => Error.Forbidden("ACCOUNTS_ACCOUNT_SUSPENDED",
                 "Sua conta está suspensa. Fale com contato@influeconnect.com.br."),
+            { TermsUpToDate: false } when endpoint.Metadata.GetMetadata<AllowOutdatedTermsAttribute>() is null =>
+                Error.Forbidden("ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED", "Accept the current terms to continue."),
             _ => null
         };
         if (error is not null)

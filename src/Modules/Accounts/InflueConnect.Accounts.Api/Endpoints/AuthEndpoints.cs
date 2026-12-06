@@ -36,6 +36,7 @@ internal static class AuthEndpoints
         auth.MapPost("/password-resets", ResetPasswordAsync).WithName("resetPassword").AllowAnonymous()
             .Produces(204).ProducesValidationProblem().ProducesProblem(422).ProducesProblem(500);
         auth.MapPost("/logout", LogoutAsync).WithName("logout").RequireAuthorization()
+            .WithMetadata(new AllowOutdatedTermsAttribute())
             .Produces(204).ProducesValidationProblem().ProducesProblem(401).ProducesProblem(403).ProducesProblem(500);
     }
 

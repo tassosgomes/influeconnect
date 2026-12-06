@@ -4,7 +4,7 @@
   "original_base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
   "base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
   "target_ref": null,
-  "last_checkpoint": "0ef2055",
+  "last_checkpoint": "b90fc40",
   "phase": "implement",
   "active_task": null,
   "attempt": 1,
@@ -22,8 +22,8 @@
   "last_result": {
     "role": "integrator",
     "mode": "checkpoint-task",
-    "task": "5.0",
-    "run_id": "run.06X1PowS",
+    "task": "6.0",
+    "run_id": "run.fyOqXYkA",
     "outcome": "checkpoint_ok"
   },
   "history": [
@@ -204,6 +204,30 @@
       "event": "task_done",
       "task": "5.0",
       "run_id": "run.06X1PowS",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "5.0",
+      "commit": "b90fc40",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "6.0",
+      "run_id": "run.o8XUrpaz",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "6.0",
+      "run_id": "run.EVxjxvCA",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "6.0",
+      "run_id": "run.fyOqXYkA",
       "attempts": 1
     }
   ],

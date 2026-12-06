@@ -1,5 +1,4 @@
 using InflueConnect.Accounts.Contracts;
-using InflueConnect.Accounts.Domain.Entities;
 using InflueConnect.Accounts.Domain.Repositories;
 
 namespace InflueConnect.Accounts.Application.Common;
@@ -15,11 +14,7 @@ public sealed class AccountAccess(IAccountRepository accounts, ITermsVersions te
         }
 
         var current = await terms.GetCurrentAsync(cancellationToken);
-        var latest = LatestAcceptance(account);
+        var latest = account.LatestTermsAcceptance();
         return new AccountAccessState(account.Role, account.Status, account.EmailConfirmed, latest?.Version == current.Version);
     }
-
-    internal static TermsAcceptance? LatestAcceptance(Account account)
-        => account.TermsAcceptances.OrderByDescending(acceptance => acceptance.AcceptedAt)
-            .ThenByDescending(acceptance => acceptance.Id).FirstOrDefault();
 }

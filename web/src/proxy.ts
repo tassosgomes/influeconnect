@@ -38,5 +38,5 @@ function toLogin(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/anunciante/:path*", "/criador/:path*", "/admin/:path*"],
+  matcher: ["/anunciante/:path*", "/criador/:path*", "/admin/:path*", "/termos/aceitar"],
 };

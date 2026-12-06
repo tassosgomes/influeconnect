@@ -55,5 +55,6 @@ public static class AccountsEmailExtensions
         registry.Register<EmailConfirmationRequested>(EmailConfirmationRequested.Type);
         registry.Register<ExistingEmailRegistration>(ExistingEmailRegistration.Type);
         registry.Register<PasswordResetRequested>(PasswordResetRequested.Type);
+        registry.Register<TermsAccepted>(TermsAccepted.Type);
     }
 }

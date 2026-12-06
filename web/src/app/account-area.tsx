@@ -29,7 +29,7 @@ export async function AccountArea({ role, renderAccount }: {
   }
 
   const account = await response.json() as CurrentAccount;
-  if (account.role !== role) {
+  if (!account.terms.upToDate || account.role !== role) {
     redirect(accountDestination(account));
   }
 

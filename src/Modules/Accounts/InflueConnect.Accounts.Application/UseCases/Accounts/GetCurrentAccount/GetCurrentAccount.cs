@@ -18,7 +18,7 @@ public sealed class GetCurrentAccount(
         }
 
         var current = await terms.GetCurrentAsync(cancellationToken);
-        var accepted = AccountAccess.LatestAcceptance(account)!;
+        var accepted = account.LatestTermsAcceptance()!;
         var methods = await credentials.GetLoginMethodsAsync(accountId, cancellationToken);
         var profile = account.AdvertiserProfile is { } savedProfile
             ? await profiles.ReadAsync(savedProfile, cancellationToken)

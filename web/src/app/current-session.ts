@@ -8,8 +8,11 @@ export type CurrentAccount = {
   role: "advertiser" | "creator" | "admin";
   name: string;
   emailConfirmed: boolean;
+  terms: { upToDate: boolean };
   advertiserProfile?: AdvertiserProfile | null;
 };
+
+export const termsAcceptancePath = "/termos/aceitar";
 
 export const readSession = cache(async () => openSession((await cookies()).get(sessionCookieName)?.value));
 
@@ -29,6 +32,8 @@ export async function getCurrentAccount(accessToken: string) {
 }
 
 export function accountDestination(account: CurrentAccount) {
+  if (!account.terms.upToDate) return termsAcceptancePath;
+
   switch (account.role) {
     case "advertiser": return "/anunciante/perfil";
     case "creator": return "/criador/boas-vindas";

@@ -53,6 +53,21 @@ public sealed class Account : AggregateRoot
     public void RecordExistingEmailRegistration()
         => RaiseEvent(new ExistingEmailRegistration(Id));
 
+    public TermsAcceptance? LatestTermsAcceptance()
+        => _termsAcceptances.OrderByDescending(acceptance => acceptance.AcceptedAt)
+            .ThenByDescending(acceptance => acceptance.Id).FirstOrDefault();
+
+    public void AcceptTerms(string version, DateTimeOffset acceptedAt)
+    {
+        if (LatestTermsAcceptance()?.Version == version)
+        {
+            return;
+        }
+
+        _termsAcceptances.Add(TermsAcceptance.Create(version, acceptedAt));
+        RaiseEvent(new TermsAccepted(Id, version));
+    }
+
     public AdvertiserProfile SaveAdvertiserProfile(string segmentId, TargetRegion region)
     {
         if (Role != "advertiser")

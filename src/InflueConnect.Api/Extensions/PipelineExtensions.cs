@@ -11,9 +11,9 @@ public static class PipelineExtensions
         app.UseExceptionHandler();
         app.UseRouting();
         app.UseAuthentication();
+        app.UseMiddleware<AccountGate>();
         app.UseAuthorization();
         app.UseRateLimiter();
-        app.UseMiddleware<AccountGate>();
         app.MapHealthChecksEndpoints();
         app.MapOpenApiConfiguration();
         app.MapApiEndpoints();
