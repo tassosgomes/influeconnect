@@ -54,6 +54,11 @@ public sealed class Login(
             return Reject(SessionErrors.Suspended, "blocked");
         }
 
+        if (issuer.GetMfaBlock(account) is { } mfaBlock)
+        {
+            return Reject(mfaBlock, "blocked");
+        }
+
         var output = await issuer.IssueAsync(account, cancellationToken);
         await unitOfWork.CommitAsync(cancellationToken);
         await transaction!.CommitAsync(CancellationToken.None);

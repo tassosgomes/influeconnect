@@ -11,6 +11,7 @@ public sealed class VerifyMfa(
     IValidator<VerifyMfaInput> validator,
     IAccountRepository accounts,
     IMfaChallenges challenges,
+    IMfaAttempts attempts,
     IAccountTransactions transactions,
     IPasswordCredentials credentials,
     IAuthenticatorCredentials authenticator,
@@ -37,11 +38,17 @@ public sealed class VerifyMfa(
             return Reject(MfaErrors.InvalidChallenge, "blocked");
         }
 
+        if (attempts.GetBlock(id) is { } block)
+        {
+            return Reject(SessionErrors.Blocked(block), "blocked");
+        }
+
         var enabled = await credentials.HasTwoFactorAsync(id, cancellationToken);
         var codeMatches = (enabled || challenge.EnrollmentStarted)
             && await authenticator.VerifyCodeAsync(id, input.Code!, cancellationToken);
         if (!codeMatches)
         {
+            attempts.RecordFailure(id);
             challenge.RecordFailure();
             await CommitAsync(transaction, cancellationToken);
             return challenge.IsUsable(now)
@@ -57,6 +64,7 @@ public sealed class VerifyMfa(
         challenge.Consume(now);
         var session = issuer.IssueSession(account);
         await CommitAsync(transaction, cancellationToken);
+        attempts.Clear(id);
         AccountsTelemetry.RecordLogin("success");
         return Result<SessionOutput>.Success(session);
     }

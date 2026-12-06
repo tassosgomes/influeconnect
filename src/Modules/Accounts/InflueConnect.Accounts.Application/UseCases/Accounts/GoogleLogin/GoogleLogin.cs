@@ -60,6 +60,16 @@ public sealed class GoogleLogin(
     {
         await transactions.LockAccountRowAsync(id, cancellationToken);
         var account = await accounts.GetAsync(id, cancellationToken);
+        if (account.Status == "suspended")
+        {
+            return Result<LoginOutput>.Failure(SessionErrors.Suspended);
+        }
+
+        if (issuer.GetMfaBlock(account) is { } mfaBlock)
+        {
+            return Result<LoginOutput>.Failure(mfaBlock);
+        }
+
         if (!await credentials.TryLinkAsync(id, subject, cancellationToken))
         {
             return Result<LoginOutput>.Failure(InvalidToken);
@@ -67,16 +77,14 @@ public sealed class GoogleLogin(
 
         var confirmed = !account.EmailConfirmed;
         account.ConfirmEmail();
-        var result = account.Status == "suspended"
-            ? Result<LoginOutput>.Failure(SessionErrors.Suspended)
-            : Result<LoginOutput>.Success(await issuer.IssueAsync(account, cancellationToken));
+        var output = await issuer.IssueAsync(account, cancellationToken);
         await CommitAsync(transaction, cancellationToken);
         if (confirmed)
         {
             AccountsTelemetry.EmailConfirmations.Add(1);
         }
 
-        return result;
+        return Result<LoginOutput>.Success(output);
     }
 
     private async Task<Result<LoginOutput>> SignUpAsync(
@@ -135,7 +143,8 @@ public sealed class GoogleLogin(
             return result;
         }
 
-        var outcome = result.IsSuccess ? "success" : result.Error == SessionErrors.Suspended ? "blocked" : "failure";
+        var outcome = result.IsSuccess ? "success"
+            : result.Error.Type is ErrorType.Forbidden or ErrorType.TooManyRequests ? "blocked" : "failure";
         AccountsTelemetry.RecordLogin(outcome);
         return result;
     }
