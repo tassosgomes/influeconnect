@@ -9,6 +9,7 @@ builder.Services
     .AddOpenApiConfiguration()
     .AddAuthenticationConfiguration(builder.Configuration)
     .AddAuthorizationConfiguration()
+    .AddForwardedHeadersConfiguration(builder.Configuration)
     .AddRateLimitingConfiguration(builder.Configuration)
     .AddModulesConfiguration(builder.Configuration, builder.Environment)
     .AddHealthChecksConfiguration(builder.Configuration);

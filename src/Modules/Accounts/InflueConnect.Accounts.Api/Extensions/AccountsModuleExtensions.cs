@@ -61,6 +61,8 @@ public static class AccountsModuleExtensions
         services.AddSingleton<IAccessTokenIssuer, AccessTokenIssuer>();
         services.AddMemoryCache();
         services.AddSingleton<ILoginAttempts, LoginAttempts>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<IRequestOrigin, HttpRequestOrigin>();
         services.AddIdentityCore<AccountCredential>(options =>
             {
                 options.User.RequireUniqueEmail = true;

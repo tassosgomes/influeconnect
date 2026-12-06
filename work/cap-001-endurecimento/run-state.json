@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "branch": "feat/cap-001-endurecimento",
+  "original_base_ref": "bf05d641239ed036deb48db7d4b35b33fe9b3d6a",
+  "base_ref": "bf05d641239ed036deb48db7d4b35b33fe9b3d6a",
+  "target_ref": null,
+  "last_checkpoint": "b30006e930fffb5e15838f6dd5df05735c16ede8",
+  "phase": "checkpoint",
+  "active_task": null,
+  "attempt": 1,
+  "max_attempts": 3,
+  "full_attempt": 0,
+  "transport_retries": 0,
+  "specs": [
+    "techspec.md"
+  ],
+  "delivery": "pr",
+  "transport": "herdr",
+  "worktree": "/home/tsgomes/.herdr/worktrees/influeconnect/cap-001",
+  "validated_commit": null,
+  "validated_tree": null,
+  "last_result": "checkpoint_ok",
+  "pending_delegation": null,
+  "history": [
+    {
+      "event": "init",
+      "note": "branch já criada com o planejamento (b30006e), base na PR #11 aberta"
+    },
+    {
+      "event": "implementation_complete",
+      "task": "1.0",
+      "run_id": "run.UTbvesTO",
+      "attempt": 1
+    },
+    {
+      "event": "rejected",
+      "task": "1.0",
+      "run_id": "run.AF7FTDFu",
+      "attempt": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "1.0",
+      "run_id": "run.YWBFj7ow",
+      "attempt": 2
+    },
+    {
+      "event": "rejected",
+      "task": "1.0",
+      "run_id": "run.kdmUbhXK",
+      "attempt": 2
+    },
+    {
+      "event": "implementation_complete",
+      "task": "1.0",
+      "run_id": "run.fvt6slEO",
+      "attempt": 3
+    },
+    {
+      "event": "approved",
+      "task": "1.0",
+      "run_id": "run.tL6RbsMC",
+      "attempt": 3
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "1.0",
+      "run_id": "run.qhCTKszF",
+      "attempt": 3
+    }
+  ]
+}

@@ -14,6 +14,7 @@ public sealed class Login(
     IPasswordCredentials credentials,
     IAccountTransactions transactions,
     ILoginAttempts attempts,
+    IRequestOrigin origin,
     IAccountsUnitOfWork unitOfWork,
     LoginIssuer issuer) : ILogin
 {
@@ -21,7 +22,7 @@ public sealed class Login(
     {
         await validator.ValidateAndThrowAsync(input, cancellationToken);
         var email = Account.NormalizeEmail(input.Email!);
-        if (attempts.GetBlock(email) is { } block)
+        if (attempts.GetBlock(email, origin.Address) is { } block)
         {
             return Reject(SessionErrors.Blocked(block), "blocked");
         }
@@ -32,7 +33,7 @@ public sealed class Login(
             ? await transactions.LockAccountAsync(id, cancellationToken)
             : null;
         var passwordMatches = await credentials.VerifyPasswordAsync(accountId, input.Password!, cancellationToken);
-        if (attempts.Complete(email, passwordMatches) is { } concurrentBlock)
+        if (attempts.Complete(email, origin.Address, passwordMatches) is { } concurrentBlock)
         {
             return Reject(SessionErrors.Blocked(concurrentBlock), "blocked");
         }

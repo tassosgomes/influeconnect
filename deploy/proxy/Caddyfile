@@ -4,6 +4,11 @@
 {
 	auto_https disable_certs
 	admin off
+	servers {
+		# https://www.cloudflare.com/ips/
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
+	}
 }
 
 (cloudflare_origin_tls) {
@@ -35,8 +40,20 @@
 			request>headers>Referer delete
 			request>headers>Cookie delete
 			request>headers>Authorization delete
+			request>headers>Cf-Connecting-Ip delete
+			request>headers>X-Forwarded-For delete
+			request>headers>X-Real-Ip delete
+			request>client_ip delete
+			request>remote_ip delete
 		}
 	}
+}
+
+# Keep X-Real-IP next to X-Forwarded-For: web/src/app/accounts-api.ts forwards the origin only when both
+# headers are equal, which is how it tells the proxy's value from the one Next.js adds on direct connections.
+(upstream_client_ip) {
+	header_up X-Forwarded-For {client_ip}
+	header_up X-Real-IP {client_ip}
 }
 
 # Internal-only container health check listener (not exposed on host)
@@ -56,7 +73,7 @@ https://{$APP_DOMAIN}, https://www.{$APP_DOMAIN} {
 	import structured_log
 
 	reverse_proxy prod-web:3000 {
-		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+		import upstream_client_ip
 	}
 }
 
@@ -67,7 +84,7 @@ https://api.{$APP_DOMAIN} {
 	import structured_log
 
 	reverse_proxy prod-api:8080 {
-		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+		import upstream_client_ip
 	}
 }
 
@@ -78,7 +95,7 @@ https://homolog.{$APP_DOMAIN} {
 	import structured_log
 
 	reverse_proxy homolog-web:3000 {
-		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+		import upstream_client_ip
 	}
 }
 
@@ -89,6 +106,6 @@ https://api-homolog.{$APP_DOMAIN} {
 	import structured_log
 
 	reverse_proxy homolog-api:8080 {
-		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+		import upstream_client_ip
 	}
 }
