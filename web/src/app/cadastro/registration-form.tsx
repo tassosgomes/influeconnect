@@ -2,20 +2,13 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { CurrentTerms } from "../accounts-api";
+import { SignupConsents, SignupRole } from "../signup-fields";
 import { registerAccount } from "./actions";
-
-const roles = [
-  { value: "advertiser", label: "Anunciante", description: "Quero divulgar meu negócio" },
-  { value: "creator", label: "Criador", description: "Quero trabalhar com marcas" },
-];
 
 export function RegistrationForm({ terms }: { terms: CurrentTerms }) {
   const [state, submit, pending] = useActionState(registerAccount, { kind: "idle" });
-  const [role, setRole] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [adult, setAdult] = useState(false);
-  const [acceptTerms, setAcceptTerms] = useState(false);
   const status = useRef<HTMLDivElement>(null);
   const errors = state.errors;
 
@@ -36,20 +29,7 @@ export function RegistrationForm({ terms }: { terms: CurrentTerms }) {
 
   return (
     <form action={submit}>
-      <fieldset className="role-group" aria-describedby={errors?.role ? "role-error" : undefined}>
-        <legend>Como você quer usar a InflueConnect?</legend>
-        <div className="roles">
-          {roles.map((option) => (
-            <label className="role-choice" key={option.value}>
-              <input type="radio" name="role" value={option.value} required checked={role === option.value}
-                onChange={() => setRole(option.value)} />
-              <strong>{option.label}</strong>
-              <span>{option.description}</span>
-            </label>
-          ))}
-        </div>
-        {errors?.role && <p className="error-text" id="role-error">{errors.role}</p>}
-      </fieldset>
+      <SignupRole error={errors?.role} />
       <div className="surface registration-fields">
         {state.kind === "error" && (
           <div className="error-summary" role="alert" tabIndex={-1} ref={status}>
@@ -78,25 +58,7 @@ export function RegistrationForm({ terms }: { terms: CurrentTerms }) {
             {errors?.password || "Pelo menos 8 caracteres e diferente do seu e-mail."}
           </span>
         </label>
-        <div className="consents">
-          <label className="consent">
-            <input type="checkbox" name="isAdult" required checked={adult}
-              onChange={(event) => setAdult(event.target.checked)} aria-invalid={Boolean(errors?.isAdult)}
-              aria-describedby={errors?.isAdult ? "adult-error" : undefined} />
-            <span>Declaro que tenho 18 anos ou mais.</span>
-          </label>
-          {errors?.isAdult && <p className="error-text" id="adult-error">{errors.isAdult}</p>}
-          <label className="consent">
-            <input type="checkbox" name="acceptTerms" required checked={acceptTerms}
-              onChange={(event) => setAcceptTerms(event.target.checked)}
-              aria-invalid={Boolean(errors?.acceptedTermsVersion)}
-              aria-describedby={errors?.acceptedTermsVersion ? "terms-error" : undefined} />
-            <span>Li e aceito os termos de uso.</span>
-          </label>
-          <a className="text-action terms-link" href={terms.url} target="_blank" rel="noreferrer">Ler os termos de uso (nova aba)</a>
-          {errors?.acceptedTermsVersion && <p className="error-text" id="terms-error">{errors.acceptedTermsVersion}</p>}
-          <input type="hidden" name="acceptedTermsVersion" value={terms.version} />
-        </div>
+        <SignupConsents terms={terms} adultError={errors?.isAdult} termsError={errors?.acceptedTermsVersion} />
       </div>
       <div className="submit-bar">
         <button className="button" type="submit" disabled={pending}>

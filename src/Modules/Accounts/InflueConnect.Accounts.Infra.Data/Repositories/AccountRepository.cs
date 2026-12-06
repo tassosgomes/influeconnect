@@ -10,6 +10,10 @@ public sealed class AccountRepository(AccountsDbContext dbContext) : IAccountRep
     public Task<Account?> FindByEmailAsync(string email, CancellationToken cancellationToken)
         => dbContext.Set<Account>().SingleOrDefaultAsync(account => account.Email == email, cancellationToken);
 
+    public Task<Guid?> FindIdByEmailAsync(string email, CancellationToken cancellationToken)
+        => dbContext.Set<Account>().Where(account => account.Email == email)
+            .Select(account => (Guid?)account.Id).SingleOrDefaultAsync(cancellationToken);
+
     public Task<Account?> FindByIdWithTermsAsync(Guid id, CancellationToken cancellationToken)
         => dbContext.Set<Account>().AsNoTracking().Include(account => account.TermsAcceptances)
             .SingleOrDefaultAsync(account => account.Id == id, cancellationToken);

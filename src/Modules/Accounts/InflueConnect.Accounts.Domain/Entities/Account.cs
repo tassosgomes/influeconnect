@@ -25,16 +25,28 @@ public sealed class Account : AggregateRoot
     public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 
     public static Account Register(PasswordRegistration registration, DateTimeOffset acceptedAt)
-    {
-        var account = new Account
+        => Register(new()
         {
             Role = registration.Role,
             Name = registration.Name.Trim(),
             Email = NormalizeEmail(registration.Email),
             CreatedAt = acceptedAt
-        };
-        account._termsAcceptances.Add(TermsAcceptance.Create(registration.TermsVersion, acceptedAt));
-        account.RaiseEvent(new AccountCreated(account.Id, account.Role, "password"));
+        }, registration.TermsVersion, "password");
+
+    public static Account RegisterWithGoogle(GoogleRegistration registration, DateTimeOffset acceptedAt)
+        => Register(new()
+        {
+            Role = registration.Role,
+            Name = registration.Name,
+            Email = NormalizeEmail(registration.Email),
+            CreatedAt = acceptedAt,
+            EmailConfirmed = true
+        }, registration.TermsVersion, "google");
+
+    private static Account Register(Account account, string termsVersion, string method)
+    {
+        account._termsAcceptances.Add(TermsAcceptance.Create(termsVersion, account.CreatedAt));
+        account.RaiseEvent(new AccountCreated(account.Id, account.Role, method));
         return account;
     }
 

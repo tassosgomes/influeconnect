@@ -11,19 +11,36 @@ public sealed class AccountTransactions(AccountsDbContext dbContext) : IAccountT
     public Task<IAccountTransaction> LockEmailAsync(string email, CancellationToken cancellationToken)
     {
         // Serialize registrations before looking up the address without sending it as a lock parameter.
-        var lockKey = BinaryPrimitives.ReadInt64BigEndian(SHA256.HashData(Encoding.UTF8.GetBytes(email)));
-        return LockAsync($"SELECT pg_advisory_xact_lock({lockKey})", cancellationToken);
+        return LockAsync(cancellationToken, AdvisoryLock(email));
     }
 
-    public Task<IAccountTransaction> LockAccountAsync(Guid accountId, CancellationToken cancellationToken)
-        => LockAsync($"SELECT id FROM accounts.accounts WHERE id = {accountId} FOR UPDATE", cancellationToken);
+    public Task<IAccountTransaction> LockGoogleLoginAsync(string subject, string email, CancellationToken cancellationToken)
+        => LockAsync(cancellationToken, AdvisoryLock("google:" + subject), AdvisoryLock(email));
 
-    private async Task<IAccountTransaction> LockAsync(FormattableString sql, CancellationToken cancellationToken)
+    public Task LockAccountRowAsync(Guid accountId, CancellationToken cancellationToken)
+        => dbContext.Database.ExecuteSqlInterpolatedAsync(AccountRowLock(accountId), cancellationToken);
+
+    public Task<IAccountTransaction> LockAccountAsync(Guid accountId, CancellationToken cancellationToken)
+        => LockAsync(cancellationToken, AccountRowLock(accountId));
+
+    private static FormattableString AdvisoryLock(string value)
+    {
+        var key = BinaryPrimitives.ReadInt64BigEndian(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
+        return $"SELECT pg_advisory_xact_lock({key})";
+    }
+
+    private static FormattableString AccountRowLock(Guid accountId)
+        => $"SELECT id FROM accounts.accounts WHERE id = {accountId} FOR UPDATE";
+
+    private async Task<IAccountTransaction> LockAsync(CancellationToken cancellationToken, params FormattableString[] locks)
     {
         var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            await dbContext.Database.ExecuteSqlInterpolatedAsync(sql, cancellationToken);
+            foreach (var sql in locks)
+            {
+                await dbContext.Database.ExecuteSqlInterpolatedAsync(sql, cancellationToken);
+            }
             return new AccountTransaction(transaction);
         }
         catch

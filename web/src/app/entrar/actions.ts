@@ -2,8 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { accountsApi, type AccountProblem } from "../accounts-api";
-import { accountDestination, getCurrentAccount, saveSession, type CurrentAccount } from "../current-session";
-import type { Session } from "../session-cookie";
+import { completeLogin, mfaRequired } from "../complete-login";
 
 export type LoginState = {
   kind: "idle" | "error" | "suspended";
@@ -20,19 +19,14 @@ export async function login(_previous: LoginState, form: FormData): Promise<Logi
       return loginProblem(response);
     }
 
-    const result = await response.json() as { type: "mfaChallenge" } | { type: "session"; session: Session };
-    if (result.type === "mfaChallenge") {
-      return { kind: "error", message: "O acesso de administrador exige a verificação em duas etapas." };
+    const result = await completeLogin(response);
+    if (result.kind === "mfa") {
+      return { kind: "error", message: mfaRequired };
     }
-
-    const accountResponse = await getCurrentAccount(result.session.accessToken);
-    if (!accountResponse.ok) {
-      return loginProblem(accountResponse);
+    if (result.kind === "accountProblem") {
+      return loginProblem(result.response);
     }
-
-    const account = await accountResponse.json() as CurrentAccount;
-    destination = accountDestination(account);
-    await saveSession(result.session);
+    destination = result.destination;
   } catch {
     return unavailable;
   }

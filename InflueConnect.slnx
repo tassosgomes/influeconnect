@@ -12,6 +12,7 @@
     <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Application/InflueConnect.Accounts.Application.csproj" />
     <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Infra.Data/InflueConnect.Accounts.Infra.Data.csproj" />
     <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Infra.Email/InflueConnect.Accounts.Infra.Email.csproj" />
+    <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Infra.Google/InflueConnect.Accounts.Infra.Google.csproj" />
     <Project Path="src/Modules/Accounts/InflueConnect.Accounts.Api/InflueConnect.Accounts.Api.csproj" />
   </Folder>
   <Folder Name="/src/Modules/Creators/">

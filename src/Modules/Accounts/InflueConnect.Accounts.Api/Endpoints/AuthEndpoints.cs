@@ -1,6 +1,7 @@
 using InflueConnect.Accounts.Api.ApiModels.Responses;
 using InflueConnect.Accounts.Api.Authorization;
 using InflueConnect.Accounts.Application.Common;
+using InflueConnect.Accounts.Application.UseCases.Accounts.GoogleLogin;
 using InflueConnect.Accounts.Application.UseCases.Accounts.Login;
 using InflueConnect.Accounts.Application.UseCases.Accounts.Logout;
 using InflueConnect.Accounts.Application.UseCases.Accounts.RefreshSession;
@@ -21,6 +22,10 @@ internal static class AuthEndpoints
             .RequireRateLimiting(AccountsTraffic.PublicIpPolicy)
             .Produces<LoginOutput>().ProducesValidationProblem()
             .ProducesProblem(401).ProducesProblem(403).ProducesProblem(429).ProducesProblem(500);
+        auth.MapPost("/google-login", GoogleLoginAsync).WithName("googleLogin").AllowAnonymous()
+            .RequireRateLimiting(AccountsTraffic.PublicIpPolicy)
+            .Produces<LoginOutput>().ProducesValidationProblem()
+            .ProducesProblem(401).ProducesProblem(403).ProducesProblem(422).ProducesProblem(429).ProducesProblem(500);
         auth.MapPost("/refresh", RefreshAsync).WithName("refreshSession").AllowAnonymous()
             .RequireRateLimiting(AccountsTraffic.PublicIpPolicy)
             .Produces<SessionOutput>().ProducesValidationProblem()
@@ -35,6 +40,13 @@ internal static class AuthEndpoints
     }
 
     private static async Task<IResult> LoginAsync(LoginInput input, ILogin useCase, HttpContext context)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        var result = await useCase.ExecuteAsync(input, context.RequestAborted);
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemResult(context);
+    }
+
+    private static async Task<IResult> GoogleLoginAsync(GoogleLoginInput input, IGoogleLogin useCase, HttpContext context)
     {
         context.Response.Headers.CacheControl = "no-store";
         var result = await useCase.ExecuteAsync(input, context.RequestAborted);

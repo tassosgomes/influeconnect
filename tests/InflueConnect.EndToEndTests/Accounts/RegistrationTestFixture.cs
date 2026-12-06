@@ -23,6 +23,7 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
     public HttpClient Client { get; private set; } = null!;
     internal RegistrationMailbox Mailbox { get; } = new();
     internal RegistrationClock Clock { get; } = new();
+    internal GoogleTestTokenVerifier Google { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -51,6 +52,7 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
                     services.AddAccountsEmailDelivery(new ConfigurationBuilder().Build());
                     services.Replace(ServiceDescriptor.Singleton<IAccountEmailSender>(Mailbox));
                     services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
+                    services.Replace(ServiceDescriptor.Singleton<IGoogleIdTokenVerifier>(Google));
                 });
             });
 
@@ -76,6 +78,7 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
             cancellationToken);
         Clock.Reset();
         Mailbox.Messages.Clear();
+        Google.Tokens.Clear();
     }
 
     internal async Task DispatchAsync(CancellationToken cancellationToken)

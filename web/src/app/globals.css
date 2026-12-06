@@ -149,6 +149,23 @@ button, input, select { font: inherit; }
 
 .registration-fields { display: grid; gap: .75rem; }
 
+.google-access { display: grid; gap: .5rem; margin-bottom: 1rem; }
+
+.google-button { min-height: 44px; align-content: center; }
+
+.google-signup-heading { margin-bottom: 1rem; }
+
+.google-signup-heading ~ .error-summary { margin-bottom: 1rem; }
+
+.google-cancel {
+  justify-self: start;
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
 .field {
   display: grid;
   gap: .25rem;

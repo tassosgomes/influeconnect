@@ -14,11 +14,8 @@ public sealed class Login(
     IPasswordCredentials credentials,
     IAccountTransactions transactions,
     ILoginAttempts attempts,
-    IRefreshTokens refreshTokens,
-    IMfaChallenges challenges,
     IAccountsUnitOfWork unitOfWork,
-    SessionIssuer sessions,
-    TimeProvider clock) : ILogin
+    LoginIssuer issuer) : ILogin
 {
     public async Task<Result<LoginOutput>> ExecuteAsync(LoginInput input, CancellationToken cancellationToken)
     {
@@ -50,29 +47,10 @@ public sealed class Login(
             return Result<LoginOutput>.Failure(SessionErrors.Suspended);
         }
 
-        var output = account.Role == "admin"
-            ? await IssueChallengeAsync(account.Id, cancellationToken)
-            : IssueSession(account);
+        var output = await issuer.IssueAsync(account, cancellationToken);
         await unitOfWork.CommitAsync(cancellationToken);
         await transaction!.CommitAsync(CancellationToken.None);
         AccountsTelemetry.Logins.Add(1);
         return Result<LoginOutput>.Success(output);
-    }
-
-    private async Task<LoginOutput> IssueChallengeAsync(Guid accountId, CancellationToken cancellationToken)
-    {
-        var secret = "mfa_" + OpaqueTokenSecret.Create();
-        var challenge = MfaChallenge.Issue(accountId, OpaqueTokenSecret.Hash(secret), clock.GetUtcNow());
-        var enrollmentRequired = !await credentials.HasTwoFactorAsync(accountId, cancellationToken);
-        challenges.Add(challenge);
-        return new LoginOutput("mfaChallenge", null, new(secret, enrollmentRequired, challenge.ExpiresAt));
-    }
-
-    private LoginOutput IssueSession(Account account)
-    {
-        var secret = "rt_" + OpaqueTokenSecret.Create();
-        var refreshToken = RefreshToken.Issue(account.Id, OpaqueTokenSecret.Hash(secret), clock.GetUtcNow());
-        refreshTokens.Add(refreshToken);
-        return new LoginOutput("session", sessions.Issue(account, refreshToken, secret), null);
     }
 }

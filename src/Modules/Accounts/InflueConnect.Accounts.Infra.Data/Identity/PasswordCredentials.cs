@@ -53,7 +53,7 @@ public sealed class PasswordCredentials(
         }
 
         var logins = await userManager.GetLoginsAsync(user);
-        if (logins.Any(login => string.Equals(login.LoginProvider, "Google", StringComparison.OrdinalIgnoreCase)))
+        if (logins.Any(login => string.Equals(login.LoginProvider, GoogleCredentials.Provider, StringComparison.OrdinalIgnoreCase)))
         {
             methods.Add("google");
         }

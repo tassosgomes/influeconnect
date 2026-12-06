@@ -54,6 +54,7 @@ public static class AccountsModuleExtensions
         services.AddScoped<AdvertiserProfileReader>();
         services.AddScoped<IAccountsModuleContract, AccountAccess>();
         services.AddScoped<SessionIssuer>();
+        services.AddScoped<LoginIssuer>();
         services.AddSingleton<IAccessTokenIssuer, AccessTokenIssuer>();
         services.AddMemoryCache();
         services.AddSingleton<ILoginAttempts, LoginAttempts>();
@@ -70,6 +71,8 @@ public static class AccountsModuleExtensions
             .AddUserValidator<AccountEmailValidator>();
 
         services.AddScoped<IPasswordCredentials, PasswordCredentials>();
+        services.AddScoped<IGoogleCredentials, GoogleCredentials>();
+        services.AddAccountsGoogle(configuration);
         services.AddScoped<IGetCurrentTerms, GetCurrentTerms>();
 
         services.Scan(scan => scan

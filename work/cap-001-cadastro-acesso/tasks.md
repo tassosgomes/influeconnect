@@ -76,7 +76,7 @@ levantado pelo implementer no preflight da 1.0, run `run.RxJRrJhK`). O contrato 
 - [x] 2.0 Entrar, sair e manter a sessão na web
 - [x] 3.0 Recuperação de senha
 - [x] 4.0 Perfil do anunciante com segmento e região alvo
-- [ ] 5.0 Cadastro e entrada com Google
+- [x] 5.0 Cadastro e entrada com Google
 - [ ] 6.0 Aceite de nova versão dos termos
 - [ ] 7.0 Acesso do administrador com segundo fator
 - [ ] 8.0 Gestão de contas pelo administrador

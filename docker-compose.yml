@@ -46,8 +46,7 @@ services:
       Auth__Jwt__SigningKey: ${Auth__Jwt__SigningKey:-}
       Auth__Jwt__Issuer: ${Auth__Jwt__Issuer:-InflueConnect}
       Auth__Jwt__Audience: ${Auth__Jwt__Audience:-InflueConnect.Clients}
-      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
-      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+      Google__ClientIds: ${Google__ClientIds:-}
     ports:
       - "8080:8080"
     healthcheck:
@@ -109,6 +108,7 @@ services:
       SESSION_SECRET: ${SESSION_SECRET:-}
       API_BASE_URL: ${API_BASE_URL:-http://api:8080}
       NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8080}
+      NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
       NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
       NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}

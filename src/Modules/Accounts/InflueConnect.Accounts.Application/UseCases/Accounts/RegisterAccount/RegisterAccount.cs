@@ -25,13 +25,13 @@ public sealed class RegisterAccount(
 
         if (input.IsAdult != true)
         {
-            return Result.Failure(Error.BusinessRule("ACCOUNTS_ADULT_DECLARATION_REQUIRED", "Declare that you are at least 18."));
+            return Result.Failure(SignupErrors.AdultDeclarationRequired);
         }
 
         var terms = await termsVersions.GetCurrentAsync(cancellationToken);
         if (input.AcceptedTermsVersion != terms.Version)
         {
-            return Result.Failure(Error.BusinessRule("ACCOUNTS_TERMS_VERSION_OUTDATED", "Accept the current terms."));
+            return Result.Failure(SignupErrors.TermsVersionOutdated);
         }
 
         var email = Account.NormalizeEmail(input.Email!);
