@@ -53,6 +53,15 @@ internal sealed class LoginAttempts(IMemoryCache cache, TimeProvider clock) : IL
         }
     }
 
+    public void Clear(string normalizedEmail)
+    {
+        var key = Key(normalizedEmail);
+        lock (_sync)
+        {
+            cache.Remove(key);
+        }
+    }
+
     private static string Key(string email)
         => "accounts-login:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(email)));
 
