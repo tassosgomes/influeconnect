@@ -1,0 +1,1880 @@
+openapi: 3.1.0
+info:
+  title: InflueConnect — Creators API (CAP-002)
+  version: 1.0.0
+  description: |
+    Montagem, prévia e publicação da vitrine pelo próprio criador.
+
+    **PRD:** `work/cap-002-vitrine-criador/prd.md` (v1.0)
+    **Escopo:** recorte da CAP-002, módulo `Creators`. As listas de regiões continuam no contrato da CAP-001.
+
+    ## Premissas adotadas
+    - Toda operação de `/showcases/me` age sobre a vitrine da conta autenticada. Nenhuma recebe o ID da vitrine.
+    - Só contas de criador acessam. Conta suspensa e termos desatualizados são barrados antes, como na CAP-001.
+    - Cada etapa é um `PUT` que substitui o bloco inteiro. Em edição simultânea, vale a última gravação.
+    - A foto vai direto para o armazenamento por URL assinada; a API só aceita e devolve JSON.
+    - Seguidores são sempre declarados. Não existe campo de verificação neste contrato (RN-37).
+    - `400`: campo ausente ou fora do formato. `422`: regra de negócio.
+    - Dinheiro em centavos de BRL. Datas em ISO 8601 UTC. Campos em camelCase.
+  contact:
+    name: InflueConnect — time de produto
+servers:
+- url: http://localhost:8080/api/v1
+  description: Desenvolvimento local
+security:
+- BearerAuth: []
+tags:
+- name: Showcase
+  description: Vitrine do criador
+- name: Photo
+  description: Foto de perfil
+- name: Packages
+  description: Pacotes da vitrine
+- name: Reference
+  description: Listas de referência públicas
+paths:
+  /showcases/me:
+    post:
+      summary: Começar a vitrine
+      description: Cria a vitrine da conta como rascunho (RF-01). Cada conta tem no máximo uma (RN-30).
+      operationId: startShowcase
+      tags:
+      - Showcase
+      security:
+      - BearerAuth: []
+      responses:
+        '201':
+          description: Vitrine criada como rascunho.
+          headers:
+            Location:
+              description: Endereço do recurso criado.
+              schema:
+                type: string
+                format: uri-reference
+                examples:
+                - /api/v1/showcases/me
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Showcase'
+              examples:
+                rascunho:
+                  $ref: '#/components/examples/DraftShowcase'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: '`CREATORS_SHOWCASE_ALREADY_EXISTS`: a conta já tem vitrine. Use `GET /showcases/me`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                existe:
+                  value:
+                    type: about:blank
+                    title: A vitrine já existe
+                    status: 409
+                    code: CREATORS_SHOWCASE_ALREADY_EXISTS
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      summary: Obter a própria vitrine
+      description: 'Retorna tudo o que o painel, as etapas e a prévia precisam: dados, situação, porte, pacotes
+        ativos e pausados e o que falta para publicar em `missing` (RF-01, RF-07). Só o dono acessa.'
+      operationId: getMyShowcase
+      tags:
+      - Showcase
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Vitrine da conta atual.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Showcase'
+              examples:
+                vitrine:
+                  $ref: '#/components/examples/Showcase'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ShowcaseNotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /showcases/me/profile:
+    put:
+      summary: Salvar nome público e bio
+      description: Substitui nome público e bio (RF-02). Os textos não aceitam telefone, e-mail nem site (RN-45).
+      operationId: saveShowcaseProfile
+      tags:
+      - Showcase
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShowcaseProfileRequest'
+            examples:
+              perfil:
+                value:
+                  publicName: Ana Beatriz Souza
+                  bio: Como e conto onde a cidade come bem. Padarias, botecos e feiras do Rio, sempre com o preço
+                    na tela.
+      responses:
+        '200':
+          description: Perfil salvo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Showcase'
+              examples:
+                vitrine:
+                  $ref: '#/components/examples/Showcase'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ShowcaseNotFound'
+        '422':
+          description: Regra de negócio violada. Trate pelo `code`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                contato:
+                  value:
+                    type: about:blank
+                    title: Dados de contato não são permitidos
+                    status: 422
+                    code: CREATORS_CONTACT_INFO_NOT_ALLOWED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                    errors:
+                      bio:
+                      - Remova "21 90000-0000".
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /showcases/me/photo-uploads:
+    post:
+      summary: Autorizar o envio da foto
+      description: Devolve uma URL assinada de curta duração. O cliente envia o arquivo direto para o armazenamento
+        com `PUT` e os cabeçalhos de `headers`, e depois chama `PUT /showcases/me/photo`. Um envio não aplicado
+        expira e é descartado.
+      operationId: createPhotoUpload
+      tags:
+      - Photo
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhotoUploadRequest'
+            examples:
+              jpg:
+                value:
+                  contentType: image/jpeg
+                  sizeInBytes: 1843200
+      responses:
+        '201':
+          description: Envio autorizado.
+          headers:
+            Location:
+              description: Endereço do recurso criado.
+              schema:
+                type: string
+                format: uri-reference
+                examples:
+                - /api/v1/showcases/me/photo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoUpload'
+              examples:
+                envio:
+                  value:
+                    uploadId: 0193b7c0-52aa-7b11-9c3d-7e8f90a1b2c3
+                    uploadUrl: https://arquivos.exemplo.com.br/uploads/0193b7c0?assinatura=exemplo
+                    headers:
+                      Content-Type: image/jpeg
+                    expiresAt: '2026-12-07T14:10:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ShowcaseNotFound'
+        '422':
+          description: Regra de negócio violada. Trate pelo `code`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                tamanho:
+                  value:
+                    type: about:blank
+                    title: Foto maior que 5 MB
+                    status: 422
+                    code: CREATORS_PHOTO_TOO_LARGE
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                formato:
+                  value:
+                    type: about:blank
+                    title: Formato de foto não aceito
+                    status: 422
+                    code: CREATORS_PHOTO_FORMAT_NOT_SUPPORTED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /showcases/me/photo:
+    put:
+      summary: Aplicar a foto enviada
+      description: Confere o conteúdo real do arquivo (formato, tamanho e mínimo de 400 × 400), recorta o quadrado
+        escolhido, remove os metadados e troca a foto. A anterior é apagada. Se algo falha, a anterior continua
+        (RF-02).
+      operationId: applyShowcasePhoto
+      tags:
+      - Photo
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplyPhotoRequest'
+            examples:
+              recorte:
+                value:
+                  uploadId: 0193b7c0-52aa-7b11-9c3d-7e8f90a1b2c3
+                  crop:
+                    x: 120
+                    y: 0
+                    size: 1080
+      responses:
+        '200':
+          description: Foto aplicada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Showcase'
+              examples:
+                vitrine:
+                  $ref: '#/components/examples/Showcase'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ShowcaseNotFound'
+        '422':
+          description: Regra de negócio violada. Trate pelo `code`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                pequena:
+                  value:
+                    type: about:blank
+                    title: Foto menor que 400 × 400
+                    status: 422
+                    code: CREATORS_PHOTO_TOO_SMALL
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                grande:
+                  value:
+                    type: about:blank
+                    title: Foto maior que 5 MB
+                    status: 422
+                    code: CREATORS_PHOTO_TOO_LARGE
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                formato:
+                  value:
+                    type: about:blank
+                    title: Formato de foto não aceito
+                    status: 422
+                    code: CREATORS_PHOTO_FORMAT_NOT_SUPPORTED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                envio:
+                  value:
+                    type: about:blank
+                    title: Envio expirado ou não concluído
+                    status: 422
+                    code: CREATORS_PHOTO_UPLOAD_NOT_AVAILABLE
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                recorte:
+                  value:
+                    type: about:blank
+                    title: Recorte fora da foto ou menor que 400 × 400
+                    status: 422
+                    code: CREATORS_PHOTO_CROP_INVALID
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /showcases/me/networks:
+    put:
+      summary: Salvar as redes
+      description: |-
+        Substitui as redes vinculadas (RF-03). Uma rede omitida é removida. O porte é recalculado pela maior rede (RN-34). `handle` aceita com ou sem "@" e o endereço do perfil, e é devolvido sem "@".
+
+        Em vitrine publicada, levar a maior rede para fora de 1.000 a 100.000 pausa a vitrine (RN-43). Sem `confirmPause: true`, a resposta é `409` e nada é salvo.
+      operationId: saveShowcaseNetworks
+      tags:
+      - Showcase
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShowcaseNetworksRequest'
+            examples:
+              duasRedes:
+                value:
+                  networks:
+                  - network: instagram
+                    handle: '@anabia.come'
+                    declaredFollowers: 8720
+                  - network: tiktok
+                    handle: anabia.come
+                    declaredFollowers: 12430
+      responses:
+        '200':
+          description: 'Redes salvas. Confira `status`: pode ter passado a `paused`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Showcase'
+              examples:
+                vitrine:
+                  $ref: '#/components/examples/Showcase'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ShowcaseNotFound'
+        '409':
+          description: '`CREATORS_PAUSE_CONFIRMATION_REQUIRED`: salvar vai pausar a vitrine. Repita com `confirmPause:
+            true`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                confirmar:
+                  value:
+                    type: about:blank
+                    title: Salvar vai pausar a vitrine
+                    status: 409
+                    code: CREATORS_PAUSE_CONFIRMATION_REQUIRED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        '422':
+          description: Regra de negócio violada. Trate pelo `code`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                formato:
+                  value:
+                    type: about:blank
+                    title: '@ inválido para a rede'
+                    status: 422
+                    code: CREATORS_HANDLE_INVALID
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                    errors:
+                      networks[0].handle:
+                      - Use letras, números, ponto e sublinhado.
+                repetida:
+                  value:
+                    type: about:blank
+                    title: Rede repetida
+                    status: 422
+                    code: CREATORS_NETWORK_DUPLICATED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                emUso:
+                  value:
+                    type: about:blank
+                    title: Há pacotes ligados a esta rede
+                    status: 422
+                    code: CREATORS_NETWORK_IN_USE
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                minimo:
+                  value:
+                    type: about:blank
+                    title: A vitrine publicada ficaria incompleta
+                    status: 422
+                    code: CREATORS_PUBLISHED_MINIMUM_REQUIRED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                    missing:
+                    - network
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /showcases/me/positioning:
+    put:
+      summary: Salvar cidade-base e nichos
+      description: Substitui a cidade-base (RN-38) e os nichos (RN-39). As cidades vêm de `GET /regions/states/{stateCode}/municipalities`
+        (contrato da CAP-001). Com um único nicho, `mainNicheId` pode ser omitido.
+      operationId: saveShowcasePositioning
+      tags:
+      - Showcase
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShowcasePositioningRequest'
+            examples:
+              tresNichos:
+                value:
+                  municipalityCode: '3304557'
+                  nicheIds:
+                  - food
+                  - travel
+                  - local-life
+                  mainNicheId: food
+      responses:
+        '200':
+          description: Cidade e nichos salvos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Showcase'
+              examples:
+                vitrine:
+                  $ref: '#/components/examples/Showcase'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ShowcaseNotFound'
+        '422':
+          description: Regra de negócio violada. Trate pelo `code`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                cidade:
+                  value:
+                    type: about:blank
+                    title: Município não encontrado
+                    status: 422
+                    code: CREATORS_MUNICIPALITY_NOT_FOUND
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                nicho:
+                  value:
+                    type: about:blank
+                    title: Nicho indisponível
+                    status: 422
+                    code: CREATORS_NICHE_NOT_AVAILABLE
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                principal:
+                  value:
+                    type: about:blank
+                    title: Escolha o nicho principal
+                    status: 422
+                    code: CREATORS_MAIN_NICHE_REQUIRED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /showcases/me/packages:
+    post:
+      summary: Criar pacote
+      description: Cria um pacote ativo (RF-05). O limite é de 10, contando os pausados.
+      operationId: createPackage
+      tags:
+      - Packages
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+            examples:
+              reels:
+                value:
+                  title: 1 Reels no seu espaço
+                  network: instagram
+                  description: Gravo no local, edito e publico no feed. Até 60 segundos.
+                  priceInCents: 35000
+      responses:
+        '201':
+          description: Pacote criado.
+          headers:
+            Location:
+              description: Endereço do recurso criado.
+              schema:
+                type: string
+                format: uri-reference
+                examples:
+                - /api/v1/showcases/me/packages/0193b7aa-11c2-7f0e-8d55-6a1b2c3d4e5f
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+              examples:
+                pacote:
+                  value:
+                    id: 0193b7aa-11c2-7f0e-8d55-6a1b2c3d4e5f
+                    title: 1 Reels no seu espaço
+                    network: instagram
+                    description: Gravo no local, edito e publico no feed. Até 60 segundos.
+                    priceInCents: 35000
+                    status: active
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ShowcaseNotFound'
+        '422':
+          description: Regra de negócio violada. Trate pelo `code`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                limite:
+                  value:
+                    type: about:blank
+                    title: Limite de 10 pacotes atingido
+                    status: 422
+                    code: CREATORS_PACKAGE_LIMIT_REACHED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                rede:
+                  value:
+                    type: about:blank
+                    title: A rede não está vinculada à vitrine
+                    status: 422
+                    code: CREATORS_PACKAGE_NETWORK_NOT_LINKED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                contato:
+                  value:
+                    type: about:blank
+                    title: Dados de contato não são permitidos
+                    status: 422
+                    code: CREATORS_CONTACT_INFO_NOT_ALLOWED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                    errors:
+                      description:
+                      - Remova "meusite.com.br".
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /showcases/me/packages/{packageId}:
+    parameters:
+    - $ref: '#/components/parameters/PackageId'
+    put:
+      summary: Editar pacote
+      description: Substitui os dados do pacote. A situação (ativo ou pausado) não muda.
+      operationId: updatePackage
+      tags:
+      - Packages
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackageRequest'
+            examples:
+              reels:
+                value:
+                  title: 1 Reels no seu espaço
+                  network: instagram
+                  description: Gravo no local, edito e publico no feed. Até 60 segundos.
+                  priceInCents: 35000
+      responses:
+        '200':
+          description: Pacote salvo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+              examples:
+                pacote:
+                  value:
+                    id: 0193b7aa-11c2-7f0e-8d55-6a1b2c3d4e5f
+                    title: 1 Reels no seu espaço
+                    network: instagram
+                    description: Gravo no local, edito e publico no feed. Até 60 segundos.
+                    priceInCents: 35000
+                    status: active
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/PackageNotFound'
+        '422':
+          description: Regra de negócio violada. Trate pelo `code`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rede:
+                  value:
+                    type: about:blank
+                    title: A rede não está vinculada à vitrine
+                    status: 422
+                    code: CREATORS_PACKAGE_NETWORK_NOT_LINKED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                contato:
+                  value:
+                    type: about:blank
+                    title: Dados de contato não são permitidos
+                    status: 422
+                    code: CREATORS_CONTACT_INFO_NOT_ALLOWED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      summary: Excluir pacote
+      description: Exclui de forma definitiva. Recusado quando é o único ativo de uma vitrine publicada (RN-42).
+      operationId: deletePackage
+      tags:
+      - Packages
+      security:
+      - BearerAuth: []
+      responses:
+        '204':
+          description: Pacote excluído.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/PackageNotFound'
+        '422':
+          description: Regra de negócio violada. Trate pelo `code`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                ultimo:
+                  value:
+                    type: about:blank
+                    title: A vitrine publicada ficaria incompleta
+                    status: 422
+                    code: CREATORS_PUBLISHED_MINIMUM_REQUIRED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                    missing:
+                    - activePackage
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /showcases/me/packages/{packageId}/pause:
+    parameters:
+    - $ref: '#/components/parameters/PackageId'
+    post:
+      summary: Pausar pacote
+      description: Tira o pacote da vitrine sem apagar. Repetir não muda nada. Recusado quando é o único ativo de
+        uma vitrine publicada (RN-42).
+      operationId: pausePackage
+      tags:
+      - Packages
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Pacote pausado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+              examples:
+                pacote:
+                  value:
+                    id: 0193b7aa-11c2-7f0e-8d55-6a1b2c3d4e5f
+                    title: 1 Reels no seu espaço
+                    network: instagram
+                    description: Gravo no local, edito e publico no feed. Até 60 segundos.
+                    priceInCents: 35000
+                    status: paused
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/PackageNotFound'
+        '422':
+          description: Regra de negócio violada. Trate pelo `code`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                ultimo:
+                  value:
+                    type: about:blank
+                    title: A vitrine publicada ficaria incompleta
+                    status: 422
+                    code: CREATORS_PUBLISHED_MINIMUM_REQUIRED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                    missing:
+                    - activePackage
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /showcases/me/packages/{packageId}/reactivate:
+    parameters:
+    - $ref: '#/components/parameters/PackageId'
+    post:
+      summary: Reativar pacote
+      description: Devolve o pacote à vitrine. Repetir não muda nada.
+      operationId: reactivatePackage
+      tags:
+      - Packages
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Pacote ativo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+              examples:
+                pacote:
+                  value:
+                    id: 0193b7aa-11c2-7f0e-8d55-6a1b2c3d4e5f
+                    title: 1 Reels no seu espaço
+                    network: instagram
+                    description: Gravo no local, edito e publico no feed. Até 60 segundos.
+                    priceInCents: 35000
+                    status: active
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/PackageNotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /showcases/me/media-kit:
+    put:
+      summary: Salvar o mídia kit
+      description: Substitui trabalhos e informações de público (RF-06). A ordem de `works` é a ordem de exibição.
+        Só são aceitos links de publicações do Instagram ou do TikTok (RN-46); a rede é deduzida do link. Enviar
+        listas vazias e `null` limpa o mídia kit.
+      operationId: saveShowcaseMediaKit
+      tags:
+      - Showcase
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MediaKitRequest'
+            examples:
+              completo:
+                value:
+                  works:
+                  - title: Café da manhã na padaria do bairro
+                    url: https://www.instagram.com/reel/Cexemplo123/
+                  audience:
+                    ageRanges:
+                    - 18-24
+                    - 25-34
+                    predominantGender: women
+                    municipalityCodes:
+                    - '3304557'
+                    - '3303302'
+      responses:
+        '200':
+          description: Mídia kit salvo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Showcase'
+              examples:
+                vitrine:
+                  $ref: '#/components/examples/Showcase'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ShowcaseNotFound'
+        '422':
+          description: Regra de negócio violada. Trate pelo `code`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                link:
+                  value:
+                    type: about:blank
+                    title: O link não é de uma publicação aceita
+                    status: 422
+                    code: CREATORS_WORK_URL_NOT_SUPPORTED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                    errors:
+                      works[0].url:
+                      - Use o link de uma publicação do Instagram ou do TikTok.
+                cidade:
+                  value:
+                    type: about:blank
+                    title: Município não encontrado
+                    status: 422
+                    code: CREATORS_MUNICIPALITY_NOT_FOUND
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                contato:
+                  value:
+                    type: about:blank
+                    title: Dados de contato não são permitidos
+                    status: 422
+                    code: CREATORS_CONTACT_INFO_NOT_ALLOWED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /showcases/me/publish:
+    post:
+      summary: Publicar ou republicar
+      description: Publica um rascunho ou uma vitrine pausada que cumpre o mínimo (RF-08, RN-32, RN-35). Exige e-mail
+        confirmado (RN-33). Repetir em vitrine publicada não muda nada.
+      operationId: publishShowcase
+      tags:
+      - Showcase
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Vitrine publicada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Showcase'
+              examples:
+                vitrine:
+                  $ref: '#/components/examples/Showcase'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/PublishForbidden'
+        '404':
+          $ref: '#/components/responses/ShowcaseNotFound'
+        '422':
+          description: Regra de negócio violada. Trate pelo `code`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                incompleta:
+                  value:
+                    type: about:blank
+                    title: Faltam itens para publicar
+                    status: 422
+                    code: CREATORS_SHOWCASE_INCOMPLETE
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                    missing:
+                    - photo
+                    - activePackage
+                faixa:
+                  value:
+                    type: about:blank
+                    title: Seguidores fora da faixa aceita
+                    status: 422
+                    code: CREATORS_FOLLOWERS_OUT_OF_RANGE
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /showcases/me/pause:
+    post:
+      summary: Pausar a vitrine
+      description: Tira a vitrine publicada do ar sem apagar nada (RF-08). Repetir em vitrine pausada não muda nada.
+      operationId: pauseShowcase
+      tags:
+      - Showcase
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Vitrine pausada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Showcase'
+              examples:
+                vitrine:
+                  $ref: '#/components/examples/Showcase'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ShowcaseNotFound'
+        '422':
+          description: Regra de negócio violada. Trate pelo `code`.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rascunho:
+                  value:
+                    type: about:blank
+                    title: A vitrine ainda não foi publicada
+                    status: 422
+                    code: CREATORS_SHOWCASE_NOT_PUBLISHED
+                    traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /creator-niches:
+    get:
+      summary: Listar nichos
+      description: Nichos ativos, em ordem de exibição (RF-04). Um nicho desativado some daqui, mas continua na
+        vitrine de quem já o usa.
+      operationId: listCreatorNiches
+      tags:
+      - Reference
+      security: []
+      responses:
+        '200':
+          description: Nichos disponíveis.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NicheList'
+              examples:
+                nichos:
+                  value:
+                    data:
+                    - id: food
+                      name: Gastronomia
+                    - id: fashion
+                      name: Moda
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token de acesso emitido pelas operações `/auth` da CAP-001.
+  parameters:
+    PackageId:
+      name: packageId
+      in: path
+      required: true
+      description: Identificador do pacote.
+      schema:
+        type: string
+        format: uuid
+        examples:
+        - 0193b7aa-11c2-7f0e-8d55-6a1b2c3d4e5f
+  examples:
+    Showcase:
+      summary: Vitrine publicada
+      value:
+        id: 0193a5b2-7c1e-7d40-9a3f-2b6c8e4d1a90
+        status: published
+        publicName: Ana Beatriz Souza
+        bio: Como e conto onde a cidade come bem. Padarias, botecos e feiras do Rio, sempre com o preço na tela.
+        photo:
+          url: https://arquivos.exemplo.com.br/fotos/0193b7c0.webp?assinatura=exemplo
+          updatedAt: '2026-12-07T14:02:11Z'
+        networks:
+        - network: instagram
+          handle: anabia.come
+          declaredFollowers: 8720
+          updatedAt: '2026-12-07T14:05:40Z'
+        - network: tiktok
+          handle: anabia.come
+          declaredFollowers: 12430
+          updatedAt: '2026-12-07T14:05:40Z'
+        size: micro
+        followersInRange: true
+        baseCity:
+          code: '3304557'
+          name: Rio de Janeiro
+          stateCode: RJ
+        niches:
+        - id: food
+          name: Gastronomia
+        - id: travel
+          name: Viagem e turismo
+        mainNicheId: food
+        packages:
+        - id: 0193b7aa-11c2-7f0e-8d55-6a1b2c3d4e5f
+          title: 1 Reels no seu espaço
+          network: instagram
+          description: Gravo no local, edito e publico no feed. Até 60 segundos.
+          priceInCents: 35000
+          status: active
+        mediaKit:
+          works:
+          - title: Café da manhã na padaria do bairro
+            url: https://www.instagram.com/reel/Cexemplo123/
+            network: instagram
+          audience:
+            ageRanges:
+            - 18-24
+            - 25-34
+            predominantGender: women
+            municipalities:
+            - code: '3304557'
+              name: Rio de Janeiro
+              stateCode: RJ
+            - code: '3303302'
+              name: Niterói
+              stateCode: RJ
+        missing: []
+        createdAt: '2026-12-07T13:50:00Z'
+        updatedAt: '2026-12-07T14:20:31Z'
+        publishedAt: '2026-12-07T14:20:31Z'
+    DraftShowcase:
+      summary: Rascunho vazio
+      value:
+        id: 0193a5b2-7c1e-7d40-9a3f-2b6c8e4d1a90
+        status: draft
+        publicName: null
+        bio: null
+        photo: null
+        networks: []
+        size: null
+        followersInRange: false
+        baseCity: null
+        niches: []
+        mainNicheId: null
+        packages: []
+        mediaKit:
+          works: []
+          audience: null
+        missing:
+        - publicName
+        - photo
+        - bio
+        - network
+        - baseCity
+        - mainNiche
+        - activePackage
+        createdAt: '2026-12-07T13:50:00Z'
+        updatedAt: '2026-12-07T13:50:00Z'
+        publishedAt: null
+  responses:
+    BadRequest:
+      description: '`CREATORS_VALIDATION_ERROR`: corpo malformado ou campo fora do formato.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            campo:
+              value:
+                type: about:blank
+                title: Requisição inválida
+                status: 400
+                code: CREATORS_VALIDATION_ERROR
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+                errors:
+                  bio:
+                  - Use de 20 a 300 caracteres.
+    Unauthorized:
+      description: '`CREATORS_UNAUTHENTICATED`: token ausente, inválido ou expirado.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            semToken:
+              value:
+                type: about:blank
+                title: Autenticação necessária
+                status: 401
+                code: CREATORS_UNAUTHENTICATED
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+    Forbidden:
+      description: '`CREATORS_FORBIDDEN` (a conta não é de criador), `ACCOUNTS_ACCOUNT_SUSPENDED` ou `ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED`.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            papel:
+              value:
+                type: about:blank
+                title: Acesso negado
+                status: 403
+                code: CREATORS_FORBIDDEN
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+            suspensa:
+              value:
+                type: about:blank
+                title: Conta suspensa
+                status: 403
+                code: ACCOUNTS_ACCOUNT_SUSPENDED
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+            termos:
+              value:
+                type: about:blank
+                title: Aceite os termos atuais
+                status: 403
+                code: ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+    PublishForbidden:
+      description: Os casos de `Forbidden` e `ACCOUNTS_EMAIL_NOT_CONFIRMED` (RN-33).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            email:
+              value:
+                type: about:blank
+                title: Confirme seu e-mail para publicar
+                status: 403
+                code: ACCOUNTS_EMAIL_NOT_CONFIRMED
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+            papel:
+              value:
+                type: about:blank
+                title: Acesso negado
+                status: 403
+                code: CREATORS_FORBIDDEN
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+            suspensa:
+              value:
+                type: about:blank
+                title: Conta suspensa
+                status: 403
+                code: ACCOUNTS_ACCOUNT_SUSPENDED
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+            termos:
+              value:
+                type: about:blank
+                title: Aceite os termos atuais
+                status: 403
+                code: ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+    ShowcaseNotFound:
+      description: '`CREATORS_SHOWCASE_NOT_FOUND`: a conta ainda não começou a vitrine.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            semVitrine:
+              value:
+                type: about:blank
+                title: Vitrine não encontrada
+                status: 404
+                code: CREATORS_SHOWCASE_NOT_FOUND
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+    PackageNotFound:
+      description: '`CREATORS_PACKAGE_NOT_FOUND`: o pacote não existe na vitrine desta conta. A resposta é a mesma
+        para o pacote de outra pessoa.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            semPacote:
+              value:
+                type: about:blank
+                title: Pacote não encontrado
+                status: 404
+                code: CREATORS_PACKAGE_NOT_FOUND
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+    TooManyRequests:
+      description: '`CREATORS_TOO_MANY_REQUESTS`: muitos envios de foto em pouco tempo.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            limite:
+              value:
+                type: about:blank
+                title: Muitos envios
+                status: 429
+                code: CREATORS_TOO_MANY_REQUESTS
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+      headers:
+        Retry-After:
+          description: Segundos até poder tentar de novo.
+          schema:
+            type: integer
+            minimum: 1
+            examples:
+            - 60
+    InternalServerError:
+      description: '`CREATORS_INTERNAL_ERROR`: erro inesperado.'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            erro:
+              value:
+                type: about:blank
+                title: Erro inesperado
+                status: 500
+                code: CREATORS_INTERNAL_ERROR
+                traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+  schemas:
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - code
+      properties:
+        type:
+          type: string
+          examples:
+          - about:blank
+        title:
+          type: string
+          examples:
+          - Faltam itens para publicar
+        status:
+          type: integer
+          examples:
+          - 422
+        detail:
+          type: string
+          examples:
+          - Complete a foto e crie um pacote.
+        instance:
+          type: string
+          examples:
+          - /api/v1/showcases/me/publish
+        code:
+          type: string
+          pattern: ^(ACCOUNTS|CREATORS)_[A-Z_]+$
+          description: Código estável que o cliente deve tratar.
+          examples:
+          - CREATORS_SHOWCASE_INCOMPLETE
+        traceId:
+          type: string
+          examples:
+          - 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        errors:
+          type: object
+          description: Erros por campo.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+        missing:
+          type: array
+          description: O que falta para o mínimo de publicação. Presente em `CREATORS_SHOWCASE_INCOMPLETE` e `CREATORS_PUBLISHED_MINIMUM_REQUIRED`.
+          items:
+            $ref: '#/components/schemas/MissingItem'
+      description: Erro no formato RFC 9457 com as extensões do repositório.
+    Network:
+      type: string
+      enum:
+      - instagram
+      - tiktok
+      examples:
+      - instagram
+    ShowcaseStatus:
+      type: string
+      enum:
+      - draft
+      - published
+      - paused
+      description: Rascunho, Publicada ou Pausada (RN-31).
+      examples:
+      - published
+    CreatorSize:
+      type: string
+      enum:
+      - nano
+      - micro
+      description: 'Nano: 1.000 a 9.999. Micro: 10.000 a 100.000 (RN-34).'
+      examples:
+      - micro
+    PackageStatus:
+      type: string
+      enum:
+      - active
+      - paused
+      examples:
+      - active
+    MissingItem:
+      type: string
+      enum:
+      - publicName
+      - photo
+      - bio
+      - network
+      - baseCity
+      - mainNiche
+      - activePackage
+      description: Item do mínimo de publicação (RN-32).
+      examples:
+      - photo
+    AgeRange:
+      type: string
+      enum:
+      - 13-17
+      - 18-24
+      - 25-34
+      - 35-44
+      - 45-54
+      - 55+
+      examples:
+      - 18-24
+    PredominantGender:
+      type: string
+      enum:
+      - women
+      - men
+      - balanced
+      examples:
+      - women
+    Municipality:
+      type: object
+      required:
+      - code
+      - name
+      - stateCode
+      properties:
+        code:
+          type: string
+          pattern: ^[0-9]{7}$
+          examples:
+          - '3304557'
+        name:
+          type: string
+          examples:
+          - Rio de Janeiro
+        stateCode:
+          type: string
+          pattern: ^[A-Z]{2}$
+          examples:
+          - RJ
+    Niche:
+      type: object
+      required:
+      - id
+      - name
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9-]+$
+          maxLength: 64
+          examples:
+          - food
+        name:
+          type: string
+          examples:
+          - Gastronomia
+    NicheList:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Niche'
+          maxItems: 100
+    ShowcaseProfileRequest:
+      type: object
+      required:
+      - publicName
+      - bio
+      properties:
+        publicName:
+          type: string
+          minLength: 2
+          maxLength: 60
+          examples:
+          - Ana Beatriz Souza
+        bio:
+          type: string
+          minLength: 20
+          maxLength: 300
+          examples:
+          - Como e conto onde a cidade come bem.
+    PhotoUploadRequest:
+      type: object
+      required:
+      - contentType
+      - sizeInBytes
+      properties:
+        contentType:
+          type: string
+          description: 'Aceitos: `image/jpeg`, `image/png` e `image/webp`. Outro valor responde `422`.'
+          examples:
+          - image/jpeg
+        sizeInBytes:
+          type: integer
+          minimum: 1
+          description: Máximo de 5 MB (5.242.880 bytes). Acima disso responde `422`.
+          examples:
+          - 1843200
+    PhotoUpload:
+      type: object
+      required:
+      - uploadId
+      - uploadUrl
+      - headers
+      - expiresAt
+      properties:
+        uploadId:
+          type: string
+          format: uuid
+          examples:
+          - 0193b7c0-52aa-7b11-9c3d-7e8f90a1b2c3
+        uploadUrl:
+          type: string
+          format: uri
+          description: URL assinada para `PUT`. Não registrar em logs.
+          examples:
+          - https://arquivos.exemplo.com.br/uploads/0193b7c0?assinatura=exemplo
+        headers:
+          type: object
+          description: Cabeçalhos obrigatórios no `PUT`.
+          additionalProperties:
+            type: string
+        expiresAt:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-07T14:10:00Z'
+    ApplyPhotoRequest:
+      type: object
+      required:
+      - uploadId
+      - crop
+      properties:
+        uploadId:
+          type: string
+          format: uuid
+          examples:
+          - 0193b7c0-52aa-7b11-9c3d-7e8f90a1b2c3
+        crop:
+          type: object
+          required:
+          - x
+          - y
+          - size
+          properties:
+            x:
+              type: integer
+              minimum: 0
+              examples:
+              - 120
+            y:
+              type: integer
+              minimum: 0
+              examples:
+              - 0
+            size:
+              type: integer
+              minimum: 1
+              description: Lado do quadrado. Mínimo de 400; abaixo disso responde `422`.
+              examples:
+              - 1080
+          description: Recorte quadrado em pixels, sobre a imagem já na orientação em que é exibida.
+    Photo:
+      type: object
+      required:
+      - url
+      - updatedAt
+      properties:
+        url:
+          type: string
+          format: uri
+          description: Endereço temporário da foto quadrada, sem metadados. Não guardar.
+          examples:
+          - https://arquivos.exemplo.com.br/fotos/0193b7c0.webp?assinatura=exemplo
+        updatedAt:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-07T14:02:11Z'
+    NetworkRequest:
+      type: object
+      required:
+      - network
+      - handle
+      - declaredFollowers
+      properties:
+        network:
+          $ref: '#/components/schemas/Network'
+        handle:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: '@ com ou sem "@", ou o endereço do perfil.'
+          examples:
+          - '@anabia.come'
+        declaredFollowers:
+          type: integer
+          minimum: 0
+          maximum: 1000000000
+          examples:
+          - 8720
+    ShowcaseNetworksRequest:
+      type: object
+      required:
+      - networks
+      properties:
+        networks:
+          type: array
+          items:
+            $ref: '#/components/schemas/NetworkRequest'
+          maxItems: 2
+        confirmPause:
+          type: boolean
+          examples:
+          - false
+          default: false
+          description: Confirma que a vitrine publicada será pausada (RN-43).
+    LinkedNetwork:
+      type: object
+      required:
+      - network
+      - handle
+      - declaredFollowers
+      - updatedAt
+      properties:
+        network:
+          $ref: '#/components/schemas/Network'
+        handle:
+          type: string
+          description: Sem "@".
+          examples:
+          - anabia.come
+        declaredFollowers:
+          type: integer
+          minimum: 0
+          description: Declarado pelo criador, nunca verificado (RN-37).
+          examples:
+          - 8720
+        updatedAt:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-07T14:05:40Z'
+    ShowcasePositioningRequest:
+      type: object
+      required:
+      - municipalityCode
+      - nicheIds
+      properties:
+        municipalityCode:
+          type: string
+          pattern: ^[0-9]{7}$
+          examples:
+          - '3304557'
+        nicheIds:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z0-9-]+$
+            maxLength: 64
+            examples:
+            - food
+          maxItems: 3
+          minItems: 1
+          uniqueItems: true
+        mainNicheId:
+          type: string
+          description: Precisa estar em `nicheIds`. Obrigatório com dois ou mais nichos.
+          examples:
+          - food
+    PackageRequest:
+      type: object
+      required:
+      - title
+      - network
+      - description
+      - priceInCents
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 60
+          examples:
+          - 1 Reels no seu espaço
+        network:
+          $ref: '#/components/schemas/Network'
+        description:
+          type: string
+          minLength: 10
+          maxLength: 500
+          examples:
+          - Gravo no local, edito e publico no feed. Até 60 segundos.
+        priceInCents:
+          type: integer
+          minimum: 1
+          maximum: 100000000
+          description: Preço de referência em centavos de BRL (RN-40).
+          examples:
+          - 35000
+    Package:
+      allOf:
+      - $ref: '#/components/schemas/PackageRequest'
+      - type: object
+        required:
+        - id
+        - status
+        properties:
+          id:
+            type: string
+            format: uuid
+            examples:
+            - 0193b7aa-11c2-7f0e-8d55-6a1b2c3d4e5f
+          status:
+            $ref: '#/components/schemas/PackageStatus'
+    WorkRequest:
+      type: object
+      required:
+      - title
+      - url
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 80
+          examples:
+          - Café da manhã na padaria do bairro
+        url:
+          type: string
+          format: uri
+          maxLength: 500
+          examples:
+          - https://www.instagram.com/reel/Cexemplo123/
+    Work:
+      allOf:
+      - $ref: '#/components/schemas/WorkRequest'
+      - type: object
+        required:
+        - network
+        properties:
+          network:
+            $ref: '#/components/schemas/Network'
+    AudienceRequest:
+      type: object
+      description: Informações declaradas pelo criador. Todas opcionais.
+      properties:
+        ageRanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgeRange'
+          maxItems: 2
+          uniqueItems: true
+        predominantGender:
+          oneOf:
+          - $ref: '#/components/schemas/PredominantGender'
+          - type: 'null'
+        municipalityCodes:
+          type: array
+          items:
+            type: string
+            pattern: ^[0-9]{7}$
+            examples:
+            - '3304557'
+          maxItems: 3
+          uniqueItems: true
+    Audience:
+      type: object
+      required:
+      - ageRanges
+      - predominantGender
+      - municipalities
+      properties:
+        ageRanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgeRange'
+          maxItems: 2
+        predominantGender:
+          oneOf:
+          - $ref: '#/components/schemas/PredominantGender'
+          - type: 'null'
+        municipalities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Municipality'
+          maxItems: 3
+    MediaKitRequest:
+      type: object
+      required:
+      - works
+      - audience
+      properties:
+        works:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkRequest'
+          maxItems: 6
+        audience:
+          description: '`null` limpa as informações de público.'
+          oneOf:
+          - $ref: '#/components/schemas/AudienceRequest'
+          - type: 'null'
+    MediaKit:
+      type: object
+      required:
+      - works
+      - audience
+      properties:
+        works:
+          type: array
+          items:
+            $ref: '#/components/schemas/Work'
+          maxItems: 6
+        audience:
+          description: '`null` quando não informado.'
+          oneOf:
+          - $ref: '#/components/schemas/Audience'
+          - type: 'null'
+    Showcase:
+      type: object
+      required:
+      - id
+      - status
+      - publicName
+      - bio
+      - photo
+      - networks
+      - size
+      - followersInRange
+      - baseCity
+      - niches
+      - mainNicheId
+      - packages
+      - mediaKit
+      - missing
+      - createdAt
+      - updatedAt
+      - publishedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples:
+          - 0193a5b2-7c1e-7d40-9a3f-2b6c8e4d1a90
+        status:
+          $ref: '#/components/schemas/ShowcaseStatus'
+        publicName:
+          type:
+          - string
+          - 'null'
+          examples:
+          - Ana Beatriz Souza
+        bio:
+          type:
+          - string
+          - 'null'
+          examples:
+          - Como e conto onde a cidade come bem.
+        photo:
+          description: '`null` sem foto.'
+          oneOf:
+          - $ref: '#/components/schemas/Photo'
+          - type: 'null'
+        networks:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinkedNetwork'
+          maxItems: 2
+        size:
+          description: '`null` sem rede ou fora da faixa.'
+          oneOf:
+          - $ref: '#/components/schemas/CreatorSize'
+          - type: 'null'
+        followersInRange:
+          type: boolean
+          description: A maior rede tem de 1.000 a 100.000 seguidores declarados (RN-35).
+          examples:
+          - true
+        baseCity:
+          description: '`null` quando não informada.'
+          oneOf:
+          - $ref: '#/components/schemas/Municipality'
+          - type: 'null'
+        niches:
+          type: array
+          items:
+            $ref: '#/components/schemas/Niche'
+          maxItems: 3
+        mainNicheId:
+          type:
+          - string
+          - 'null'
+          examples:
+          - food
+        packages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Package'
+          maxItems: 10
+          description: Ativos e pausados. A prévia mostra só os ativos (RN-41).
+        mediaKit:
+          $ref: '#/components/schemas/MediaKit'
+        missing:
+          type: array
+          items:
+            $ref: '#/components/schemas/MissingItem'
+          maxItems: 7
+          description: O que falta do mínimo (RN-32). Vazio quando completo.
+        createdAt:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-07T13:50:00Z'
+        updatedAt:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-07T14:20:31Z'
+        publishedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Última publicação; `null` se nunca publicada.
+          examples:
+          - '2026-12-07T14:20:31Z'

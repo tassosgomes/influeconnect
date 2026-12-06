@@ -112,7 +112,7 @@
   "next_actions": [
     {
       "id": "NA22",
-      "what": "CAP-002: desenhar as telas no Figma e criar o contrato HTTP a partir do PRD",
+      "what": "CAP-002: aprovar o contrato HTTP (work/cap-002-vitrine-criador/contracts.md, em revisão) e seguir para a TechSpec",
       "skill": "tsg-flow-contract-creator",
       "blocked_by": []
     },
