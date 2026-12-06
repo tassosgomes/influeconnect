@@ -186,7 +186,7 @@ components:
     backgroundColor: "{colors.branco}"
     textColor: "{colors.tinta-900}"
     typography: "{typography.corpo-m-forte}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.xl}"
     padding: "16px"
   aviso-info:
     backgroundColor: "{colors.azul-50}"
@@ -213,22 +213,40 @@ components:
     textColor: "{colors.conferido-700}"
     typography: "{typography.legenda-forte}"
     rounded: "{rounded.full}"
-    padding: "4px 8px"
+    height: "28px"
+    padding: "0 12px 0 8px"
   selo-neutro:
     backgroundColor: "{colors.damasco-200}"
     textColor: "{colors.tinta-900}"
     typography: "{typography.legenda-forte}"
     rounded: "{rounded.full}"
-    padding: "4px 8px"
+    height: "28px"
+    padding: "0 12px 0 8px"
   selo-suspensa:
     backgroundColor: "{colors.vermelho-50}"
     textColor: "{colors.vermelho-600}"
     typography: "{typography.legenda-forte}"
     rounded: "{rounded.full}"
-    padding: "4px 8px"
+    height: "28px"
+    padding: "0 12px 0 8px"
   metrica-conferida:
     textColor: "{colors.tinta-900}"
     typography: "{typography.numero-g}"
+  opcao:
+    textColor: "{colors.tinta-900}"
+    typography: "{typography.corpo-m}"
+    rounded: "{rounded.sm}"
+    height: "44px"
+    padding: "0 12px"
+  opcao-destaque:
+    backgroundColor: "{colors.damasco-200}"
+  opcao-selecionada:
+    backgroundColor: "{colors.urucum-50}"
+    typography: "{typography.corpo-m-forte}"
+  lista-opcoes:
+    backgroundColor: "{colors.branco}"
+    rounded: "{rounded.md}"
+    padding: "4px"
   item-navegacao-ativo:
     backgroundColor: "{colors.urucum-50}"
     textColor: "{colors.tinta-900}"
@@ -342,7 +360,7 @@ Profundidade por camadas tonais (damasco → branco) reforçada por sombras maci
 
 ## Shapes
 
-Cantos macios em quatro degraus com papel fixo: 8px para selos de ícone e plaquinhas, 12px para campos, 16px para botões, avisos e cards de papel, 24px para cards; selos de estado e pílulas usam raio total. Bordas de 1px em areia (`border/default`) nos cards e em tinta clara (`border/strong`) nos campos; seleção e foco engrossam e trocam a cor, nunca a forma. Ícones Lucide (ISC) com traço de 2px de ponta arredondada, a 20px; marcas Instagram e TikTok (Simple Icons) em tinta, e o G do Google nas cores oficiais, fora do sistema de cor por desenho. Nenhum raster é entregue pelo sistema.
+Cantos macios em quatro degraus com papel fixo: 8px para opções de lista, 12px para campos, lista de opções e plaquinhas de ícone, 16px para botões e avisos, 24px para cards, inclusive o card de papel; selos de estado e pílulas usam raio total. Bordas em areia (`border/default`) nos cards e de 1,5px em tinta clara (`border/strong`) nos campos; seleção e foco engrossam e trocam a cor, nunca a forma. Ícones Lucide (ISC) com traço de 2px de ponta arredondada, a 20px; marcas Instagram e TikTok (Simple Icons) em tinta, e o G do Google nas cores oficiais, fora do sistema de cor por desenho. Nenhum raster é entregue pelo sistema.
 
 ## Components
 
@@ -367,19 +385,21 @@ Firmes e macios: altura generosa, cantos de 16px, texto Bold sem caixa-alta.
 - **Shadow Strategy:** Sombra/card (ver Elevation & Depth).
 - **Border:** areia de borda (`border/default`) quando precisa de contorno; nunca borda forte.
 - **Internal Padding:** 16px no celular, 32px no desktop.
-- **Card de papel:** card selecionável (16px de canto) com plaquinha de ícone, frase em Corpo M forte e papel em Legenda; escolhido ganha borda urucum de 2px, plaquinha urucum névoa e marca circular preenchida.
+- **Card de papel:** card selecionável (24px de canto, borda areia de 1,5px) com plaquinha de ícone, frase em Corpo M forte e papel em Legenda; escolhido ganha borda urucum de 2px, plaquinha urucum névoa e marca circular preenchida.
 
 ### Inputs / Fields
-- **Style:** branco, borda 1px tinta clara, cantos de 12px, 52px de altura, rótulo em Rótulo acima e ajuda em Legenda abaixo. Seleção usa chevron Lucide; código TOTP usa seis células com dígitos em Número G.
-- **Focus:** a borda passa a urucum.
+- **Style:** branco, borda 1,5px tinta clara, cantos de 12px, 52px de altura, rótulo em Rótulo acima e ajuda em Legenda abaixo. Seleção usa chevron Lucide; código TOTP usa seis células com dígitos em Número G.
+- **Focus:** a borda passa a urucum (`border/selected`), com 2px.
 - **Error / Disabled:** erro troca a borda para vermelho e põe ícone de alerta com a mensagem em vermelho sob o campo, dizendo o problema e a saída; desabilitado vira areia desabilitada com texto e ícone em tinta clara.
+- **Lista de opções (desktop):** abre 4px abaixo do campo, com a largura dele; branca, cantos de 12px, borda areia e Sombra/card. O campo aberto fica com a borda de foco e o chevron aponta para cima. No celular, usar a lista nativa do sistema.
+- **Opção:** 44px, cantos de 8px. Destaque (mouse ou setas do teclado) em areia funda; selecionada em urucum névoa, com Corpo M forte e check urucum. Setas movem o destaque, Enter seleciona, Esc fecha.
 - **Caixa de seleção:** 24px, cantos macios; marcada é urucum com check branco.
 
 ### Navigation
 - **Barra superior:** variante Marca (logotipo à esquerda, link fantasma à direita) e variante Voltar (seta Lucide e título em Título P).
 - **Item de navegação (desktop):** 44px, ícone e texto em tinta; ativo ganha fundo urucum névoa e ícone urucum.
 - **Barra de ação:** branca, fixa no rodapé, com Sombra/barra fixa e legenda centralizada acima do botão primário.
-- **Linha de tabela:** 64px, divisória areia, cabeçalho em areia funda com Legenda forte, chevron à direita.
+- **Linha de tabela:** 64px, divisória areia, cabeçalho em areia funda com Legenda forte, chevron à direita. Hover em damasco; foco de teclado com anel urucum vivo (`border/focus`) de 3px por dentro da linha e cantos de 8px, sem mudar a altura.
 
 ### Métrica conferida
 O componente-assinatura. Ícone da rede e "Seguidores no Instagram" em Corpo M secundário; abaixo, o número em Número G tabular. Conferido: selo verde de check colado ao número e a linha de origem "Conferido pela InflueConnect em [data]" em Legenda verde. Declarado: mesmo número sem selo, com "Declarado pelo criador, ainda não conferido" em Legenda neutra. Variante compacta em linha: ícone da rede, número em Número M e o selo verde ou a palavra "declarado" em Legenda neutra.
@@ -394,7 +414,7 @@ Provisório: a palavra "InflueConnect" em Nunito ExtraBold, tinta. Não é ident
 - **Do** colar o selo verde ao número verificado e mostrar "declarado" em neutro quando não houve verificação.
 - **Do** usar `font-variant-numeric: tabular-nums` em todo número, preço, data e código.
 - **Do** manter a ação primária em barra fixa no rodapé, com 52px, e alvos de toque de 44px ou mais.
-- **Do** usar o anel de foco duplo (2px branco dentro de 5px urucum vivo) em todo controle focável.
+- **Do** usar o anel de foco duplo (2px branco dentro de 5px urucum vivo) em botões, cards de papel e caixas de seleção. Campos usam a borda urucum de 2px e a linha de tabela usa o anel interno de 3px.
 - **Do** usar linhas com divisória para listas densas e comparar valores sempre na mesma escala.
 
 ### Don't:
