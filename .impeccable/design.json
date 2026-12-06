@@ -1,0 +1,612 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T01:05:41+00:00",
+  "title": "Design System: InflueConnect",
+  "extensions": {
+    "colorMeta": {
+      "damasco-100": {
+        "role": "neutral",
+        "displayName": "Damasco",
+        "tonalRamp": [
+          "#EADCCD",
+          "#F5E4D2",
+          "#FBF1E6",
+          "#FFFAF4"
+        ],
+        "semantic": [
+          "--color-bg-ground"
+        ]
+      },
+      "damasco-200": {
+        "role": "neutral",
+        "displayName": "Areia funda",
+        "tonalRamp": [
+          "#EADCCD",
+          "#F5E4D2",
+          "#FBF1E6",
+          "#FFFAF4"
+        ],
+        "semantic": [
+          "--color-bg-sunken",
+          "--color-bg-secondary"
+        ]
+      },
+      "damasco-300": {
+        "role": "neutral",
+        "displayName": "Areia escura",
+        "tonalRamp": [
+          "#EADCCD",
+          "#F5E4D2",
+          "#FBF1E6",
+          "#FFFAF4"
+        ],
+        "semantic": [
+          "--color-bg-secondary-pressed"
+        ]
+      },
+      "branco": {
+        "role": "neutral",
+        "displayName": "Branco",
+        "tonalRamp": [
+          "#FFFFFF"
+        ],
+        "semantic": [
+          "--color-bg-card",
+          "--color-bg-field",
+          "--color-text-on-action",
+          "--color-icon-on-action",
+          "--color-text-inverse"
+        ]
+      },
+      "urucum-50": {
+        "role": "primary",
+        "displayName": "Urucum névoa",
+        "tonalRamp": [
+          "#9A2E08",
+          "#B5360A",
+          "#D2410C",
+          "#F2551D",
+          "#FFDCCB",
+          "#FFF0E8"
+        ],
+        "semantic": [
+          "--color-bg-action-subtle"
+        ]
+      },
+      "urucum-500": {
+        "role": "primary",
+        "displayName": "Urucum vivo",
+        "tonalRamp": [
+          "#9A2E08",
+          "#B5360A",
+          "#D2410C",
+          "#F2551D",
+          "#FFDCCB",
+          "#FFF0E8"
+        ],
+        "semantic": [
+          "--color-border-focus"
+        ]
+      },
+      "urucum-600": {
+        "role": "primary",
+        "displayName": "Urucum",
+        "tonalRamp": [
+          "#9A2E08",
+          "#B5360A",
+          "#D2410C",
+          "#F2551D",
+          "#FFDCCB",
+          "#FFF0E8"
+        ],
+        "semantic": [
+          "--color-bg-action",
+          "--color-border-selected",
+          "--color-icon-action"
+        ]
+      },
+      "urucum-700": {
+        "role": "primary",
+        "displayName": "Urucum tostado",
+        "tonalRamp": [
+          "#9A2E08",
+          "#B5360A",
+          "#D2410C",
+          "#F2551D",
+          "#FFDCCB",
+          "#FFF0E8"
+        ],
+        "semantic": [
+          "--color-bg-action-hover",
+          "--color-text-link"
+        ]
+      },
+      "urucum-800": {
+        "role": "primary",
+        "displayName": "Urucum queimado",
+        "tonalRamp": [
+          "#9A2E08",
+          "#B5360A",
+          "#D2410C",
+          "#F2551D",
+          "#FFDCCB",
+          "#FFF0E8"
+        ],
+        "semantic": [
+          "--color-bg-action-pressed"
+        ]
+      },
+      "conferido-50": {
+        "role": "secondary",
+        "displayName": "Verde névoa",
+        "tonalRamp": [
+          "#0B6650",
+          "#0F7A5F",
+          "#C6E8DA",
+          "#E7F5EF"
+        ],
+        "semantic": [
+          "--color-bg-verified-subtle"
+        ]
+      },
+      "conferido-600": {
+        "role": "secondary",
+        "displayName": "Verde-conferido",
+        "tonalRamp": [
+          "#0B6650",
+          "#0F7A5F",
+          "#C6E8DA",
+          "#E7F5EF"
+        ],
+        "semantic": [
+          "--color-bg-verified",
+          "--color-icon-verified",
+          "--color-border-verified"
+        ]
+      },
+      "conferido-700": {
+        "role": "secondary",
+        "displayName": "Verde-conferido fundo",
+        "tonalRamp": [
+          "#0B6650",
+          "#0F7A5F",
+          "#C6E8DA",
+          "#E7F5EF"
+        ],
+        "semantic": [
+          "--color-text-verified"
+        ]
+      },
+      "tinta-900": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "tonalRamp": [
+          "#2A211C",
+          "#5C4F47",
+          "#7A6C63",
+          "#9C8D82",
+          "#C9BBAF",
+          "#E9DED3",
+          "#F1E8DF"
+        ],
+        "semantic": [
+          "--color-text-primary",
+          "--color-icon-strong",
+          "--color-bg-inverse"
+        ]
+      },
+      "tinta-700": {
+        "role": "neutral",
+        "displayName": "Tinta média",
+        "tonalRamp": [
+          "#2A211C",
+          "#5C4F47",
+          "#7A6C63",
+          "#9C8D82",
+          "#C9BBAF",
+          "#E9DED3",
+          "#F1E8DF"
+        ],
+        "semantic": [
+          "--color-text-secondary",
+          "--color-icon-default"
+        ]
+      },
+      "tinta-500": {
+        "role": "neutral",
+        "displayName": "Tinta suave",
+        "tonalRamp": [
+          "#2A211C",
+          "#5C4F47",
+          "#7A6C63",
+          "#9C8D82",
+          "#C9BBAF",
+          "#E9DED3",
+          "#F1E8DF"
+        ],
+        "semantic": [
+          "--color-text-placeholder"
+        ]
+      },
+      "tinta-400": {
+        "role": "neutral",
+        "displayName": "Tinta clara",
+        "tonalRamp": [
+          "#2A211C",
+          "#5C4F47",
+          "#7A6C63",
+          "#9C8D82",
+          "#C9BBAF",
+          "#E9DED3",
+          "#F1E8DF"
+        ],
+        "semantic": [
+          "--color-border-strong",
+          "--color-text-disabled",
+          "--color-icon-disabled"
+        ]
+      },
+      "tinta-200": {
+        "role": "neutral",
+        "displayName": "Areia de borda",
+        "tonalRamp": [
+          "#2A211C",
+          "#5C4F47",
+          "#7A6C63",
+          "#9C8D82",
+          "#C9BBAF",
+          "#E9DED3",
+          "#F1E8DF"
+        ],
+        "semantic": [
+          "--color-border-default"
+        ]
+      },
+      "tinta-100": {
+        "role": "neutral",
+        "displayName": "Areia desabilitada",
+        "tonalRamp": [
+          "#2A211C",
+          "#5C4F47",
+          "#7A6C63",
+          "#9C8D82",
+          "#C9BBAF",
+          "#E9DED3",
+          "#F1E8DF"
+        ],
+        "semantic": [
+          "--color-bg-disabled"
+        ]
+      },
+      "vermelho-50": {
+        "role": "tertiary",
+        "displayName": "Vermelho névoa",
+        "tonalRamp": [
+          "#A22A21",
+          "#C0352B",
+          "#FDECEA"
+        ],
+        "semantic": [
+          "--color-bg-danger-subtle"
+        ]
+      },
+      "vermelho-600": {
+        "role": "tertiary",
+        "displayName": "Vermelho",
+        "tonalRamp": [
+          "#A22A21",
+          "#C0352B",
+          "#FDECEA"
+        ],
+        "semantic": [
+          "--color-bg-danger",
+          "--color-text-danger",
+          "--color-border-danger",
+          "--color-icon-danger"
+        ]
+      },
+      "vermelho-700": {
+        "role": "tertiary",
+        "displayName": "Vermelho escuro",
+        "tonalRamp": [
+          "#A22A21",
+          "#C0352B",
+          "#FDECEA"
+        ],
+        "semantic": [
+          "--color-bg-danger-pressed"
+        ]
+      },
+      "ambar-50": {
+        "role": "tertiary",
+        "displayName": "Âmbar névoa",
+        "tonalRamp": [
+          "#8A5A00",
+          "#FFF4D6"
+        ],
+        "semantic": [
+          "--color-bg-warning-subtle"
+        ]
+      },
+      "ambar-700": {
+        "role": "tertiary",
+        "displayName": "Âmbar",
+        "tonalRamp": [
+          "#8A5A00",
+          "#FFF4D6"
+        ],
+        "semantic": [
+          "--color-text-warning",
+          "--color-icon-warning"
+        ]
+      },
+      "azul-50": {
+        "role": "tertiary",
+        "displayName": "Azul névoa",
+        "tonalRamp": [
+          "#2F5BA8",
+          "#EAF0FB"
+        ],
+        "semantic": [
+          "--color-bg-info-subtle"
+        ]
+      },
+      "azul-600": {
+        "role": "tertiary",
+        "displayName": "Azul",
+        "tonalRamp": [
+          "#2F5BA8",
+          "#EAF0FB"
+        ],
+        "semantic": [
+          "--color-text-info",
+          "--color-icon-info"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Capa e telas amplas de desktop."
+      },
+      "titulo-g": {
+        "displayName": "Título G",
+        "purpose": "Título da tela no celular."
+      },
+      "titulo-m": {
+        "displayName": "Título M",
+        "purpose": "Título de card ou diálogo."
+      },
+      "titulo-p": {
+        "displayName": "Título P",
+        "purpose": "Card secundário e barra superior com Voltar."
+      },
+      "corpo-g": {
+        "displayName": "Corpo G",
+        "purpose": "Abertura sob o título e valor digitado."
+      },
+      "corpo-m": {
+        "displayName": "Corpo M",
+        "purpose": "Aviso, célula de tabela."
+      },
+      "corpo-m-forte": {
+        "displayName": "Corpo M forte",
+        "purpose": "Frase do card de papel, nome na tabela."
+      },
+      "rotulo": {
+        "displayName": "Rótulo",
+        "purpose": "Rótulo de campo."
+      },
+      "legenda": {
+        "displayName": "Legenda",
+        "purpose": "Ajuda e erro de campo."
+      },
+      "legenda-forte": {
+        "displayName": "Legenda forte",
+        "purpose": "Selos e cabeçalho de tabela."
+      },
+      "botao": {
+        "displayName": "Botão",
+        "purpose": "Todo texto de botão."
+      },
+      "numero-g": {
+        "displayName": "Número G",
+        "purpose": "Métrica conferida, dígitos do código; tabular-nums."
+      },
+      "numero-m": {
+        "displayName": "Número M",
+        "purpose": "Métrica compacta, preço; tabular-nums."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sombra-card",
+        "value": "0 1px 3px 0 rgba(42,33,28,.05), 0 8px 24px -4px rgba(42,33,28,.06)",
+        "purpose": "Cards sobre o fundo damasco."
+      },
+      {
+        "name": "sombra-barra-fixa",
+        "value": "0 -6px 20px 0 rgba(42,33,28,.08)",
+        "purpose": "Barra de ação fixa no rodapé."
+      },
+      {
+        "name": "sombra-dialogo",
+        "value": "0 16px 48px -8px rgba(42,33,28,.18)",
+        "purpose": "Diálogos modais."
+      },
+      {
+        "name": "anel-foco",
+        "value": "0 0 0 2px #FFFFFF, 0 0 0 5px #F2551D",
+        "purpose": "Foco visível de todo controle: 2px de folga branca dentro de anel urucum vivo."
+      }
+    ],
+    "sizes": [
+      {
+        "name": "control-lg",
+        "value": "52px"
+      },
+      {
+        "name": "control-md",
+        "value": "44px"
+      },
+      {
+        "name": "touch-min",
+        "value": "44px"
+      },
+      {
+        "name": "icon",
+        "value": "20px"
+      }
+    ],
+    "source": {
+      "figmaFile": "https://www.figma.com/design/KMYhJZAQzJQ3gqL4eq5IdM",
+      "modes": [
+        "Claro"
+      ],
+      "cssSyntax": "var(--color-<grupo>-<nome>), var(--space-N), var(--radius-x)"
+    }
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal da tela; urucum, 52px, na barra fixa do rodapé no celular.",
+      "html": "<button class=\"ds-btn-primary\">Criar conta</button>",
+      "css": ".ds-btn-primary{font-family:Nunito,ui-rounded,system-ui,sans-serif;height:52px;padding:0 24px;border:none;border-radius:16px;font-size:16px;line-height:20px;font-weight:700;cursor:pointer;transition:background-color .15s ease;background:#D2410C;color:#FFFFFF;} .ds-btn-primary:hover{background:#B5360A;} .ds-btn-primary:active{background:#9A2E08;} .ds-btn-primary:focus-visible{box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px #F2551D;outline:none;} .ds-btn-primary:disabled{background:#F1E8DF;color:#9C8D82;cursor:not-allowed;}"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ação alternativa; areia funda com texto em tinta.",
+      "html": "<button class=\"ds-btn-secondary\">Continuar</button>",
+      "css": ".ds-btn-secondary{font-family:Nunito,ui-rounded,system-ui,sans-serif;height:52px;padding:0 24px;border:none;border-radius:16px;font-size:16px;line-height:20px;font-weight:700;cursor:pointer;transition:background-color .15s ease;background:#F5E4D2;color:#2A211C;} .ds-btn-secondary:active{background:#EADCCD;} .ds-btn-secondary:focus-visible{box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px #F2551D;outline:none;} .ds-btn-secondary:disabled{background:#F1E8DF;color:#9C8D82;}"
+    },
+    {
+      "name": "Botão fantasma",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Ação de texto em urucum tostado; ganha fundo areia ao pressionar.",
+      "html": "<button class=\"ds-btn-ghost\">Já tenho conta</button>",
+      "css": ".ds-btn-ghost{font-family:Nunito,ui-rounded,system-ui,sans-serif;height:52px;padding:0 24px;border:none;border-radius:16px;font-size:16px;line-height:20px;font-weight:700;cursor:pointer;transition:background-color .15s ease;background:transparent;color:#B5360A;} .ds-btn-ghost:hover,.ds-btn-ghost:active{background:#F5E4D2;} .ds-btn-ghost:focus-visible{background:#FFFFFF;box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px #F2551D;outline:none;}"
+    },
+    {
+      "name": "Botão perigo",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Só para ações destrutivas, como suspender conta.",
+      "html": "<button class=\"ds-btn-danger\">Suspender conta</button>",
+      "css": ".ds-btn-danger{font-family:Nunito,ui-rounded,system-ui,sans-serif;height:52px;padding:0 24px;border:none;border-radius:16px;font-size:16px;line-height:20px;font-weight:700;cursor:pointer;transition:background-color .15s ease;background:#C0352B;color:#FFFFFF;} .ds-btn-danger:active{background:#A22A21;} .ds-btn-danger:focus-visible{box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px #F2551D;outline:none;}"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Rótulo acima, ajuda abaixo; borda tinta clara que vira urucum no foco e vermelha no erro.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">E-mail</span><input class=\"ds-input\" type=\"email\" placeholder=\"nome@exemplo.com\"><span class=\"ds-field-help\">Enviamos um link de confirmação para esse e-mail.</span></label>",
+      "css": ".ds-field{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;max-width:340px;} .ds-field-label{font-size:14px;line-height:20px;font-weight:600;color:#2A211C;} .ds-input{font-family:Nunito,ui-rounded,system-ui,sans-serif;height:52px;padding:0 16px;border:1px solid #9C8D82;border-radius:12px;background:#FFFFFF;color:#2A211C;font-size:17px;} .ds-input::placeholder{color:#7A6C63;} .ds-input:focus-visible{outline:none;border:2px solid #F2551D;padding:0 15px;} .ds-input[aria-invalid=true]{border:2px solid #C0352B;} .ds-field-help{font-size:13px;line-height:18px;color:#5C4F47;}"
+    },
+    {
+      "name": "Card de papel",
+      "kind": "card",
+      "refersTo": "card-papel",
+      "description": "Escolha de papel no cadastro; escolhido ganha borda urucum e plaquinha urucum névoa.",
+      "html": "<button class=\"ds-papel\" aria-pressed=\"true\"><span class=\"ds-papel-ico\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/><path d=\"M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4\"/><path d=\"M2 7h20\"/><path d=\"M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7\"/></svg></span><span class=\"ds-papel-frase\">Quero divulgar meu negócio</span><span class=\"ds-papel-papel\">Sou anunciante</span></button>",
+      "css": ".ds-papel{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:170px;padding:16px;text-align:left;background:#FFFFFF;border:1px solid #E9DED3;border-radius:16px;cursor:pointer;box-shadow:0 1px 3px 0 rgba(42,33,28,.05),0 8px 24px -4px rgba(42,33,28,.06);} .ds-papel-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:#F5E4D2;color:#2A211C;} .ds-papel[aria-pressed=true]{border:2px solid #D2410C;padding:15px;} .ds-papel[aria-pressed=true] .ds-papel-ico{background:#FFF0E8;color:#D2410C;} .ds-papel-frase{font-size:15px;line-height:22px;font-weight:700;color:#2A211C;} .ds-papel-papel{font-size:13px;line-height:18px;color:#5C4F47;} .ds-papel:focus-visible{box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px #F2551D;outline:none;}"
+    },
+    {
+      "name": "Selos de estado",
+      "kind": "chip",
+      "refersTo": "selo-verificado",
+      "description": "Vocabulário nomeado de estados; só Verificado é verde.",
+      "html": "<div class=\"ds-selos\"><span class=\"ds-selo ds-selo-ok\">Verificado</span><span class=\"ds-selo ds-selo-info\">Em verificação</span><span class=\"ds-selo ds-selo-warn\">E-mail pendente</span><span class=\"ds-selo ds-selo-bad\">Suspensa</span><span class=\"ds-selo\">Ativa</span><span class=\"ds-selo\">Declarado</span></div>",
+      "css": ".ds-selos{display:flex;flex-wrap:wrap;gap:8px;} .ds-selo{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:13px;line-height:18px;font-weight:700;background:#F5E4D2;color:#2A211C;} .ds-selo-ok{background:#E7F5EF;color:#0B6650;} .ds-selo-info{background:#EAF0FB;color:#2F5BA8;} .ds-selo-warn{background:#FFF4D6;color:#8A5A00;} .ds-selo-bad{background:#FDECEA;color:#C0352B;}"
+    },
+    {
+      "name": "Aviso de atenção",
+      "kind": "custom",
+      "refersTo": "aviso-atencao",
+      "description": "Aviso em fundo de estado, título forte, corpo e link de ação em urucum tostado.",
+      "html": "<div class=\"ds-aviso\" role=\"status\"><span class=\"ds-aviso-ico\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg></span><div><p class=\"ds-aviso-t\">Confirme seu e-mail</p><p class=\"ds-aviso-b\">Enviamos o link para marina@exemplo.com.br.</p><a class=\"ds-aviso-a\" href=\"#\">Reenviar e-mail</a></div></div>",
+      "css": ".ds-aviso{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:flex;gap:12px;max-width:350px;padding:16px;border-radius:16px;background:#FFF4D6;} .ds-aviso-ico{color:#8A5A00;flex:none;} .ds-aviso p{margin:0;} .ds-aviso-t{font-size:15px;line-height:22px;font-weight:700;color:#2A211C;} .ds-aviso-b{font-size:15px;line-height:22px;color:#5C4F47;} .ds-aviso-a{display:inline-block;margin-top:4px;font-size:13px;line-height:18px;font-weight:700;color:#B5360A;text-decoration:none;} .ds-aviso-a:hover{text-decoration:underline;} .ds-aviso-a:focus-visible{border-radius:4px;box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px #F2551D;outline:none;}"
+    },
+    {
+      "name": "Métrica conferida",
+      "kind": "custom",
+      "refersTo": "metrica-conferida",
+      "description": "Assinatura: número tabular com o selo verde colado ao número verificado; sem verificação, 'declarado' em neutro.",
+      "html": "<div class=\"ds-metricas\"><div class=\"ds-metrica\"><span class=\"ds-metrica-rede\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/></svg> Seguidores no Instagram</span><span class=\"ds-metrica-num\">12.430 <span class=\"ds-metrica-selo\" aria-label=\"conferido\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\"/><path d=\"m9 12 2 2 4-4\"/></svg></span></span><span class=\"ds-metrica-origem\">Conferido pela InflueConnect em 28/11/2026</span></div><div class=\"ds-metrica\"><span class=\"ds-metrica-rede\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/></svg> Seguidores no Instagram</span><span class=\"ds-metrica-num\">12.430</span><span class=\"ds-metrica-decl\">Declarado pelo criador, ainda não conferido</span></div></div>",
+      "css": ".ds-metricas{display:flex;gap:48px;flex-wrap:wrap;} .ds-metrica{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;gap:4px;} .ds-metrica-rede{display:inline-flex;align-items:center;gap:4px;font-size:15px;line-height:22px;color:#5C4F47;} .ds-metrica-num{display:inline-flex;align-items:center;gap:8px;font-size:28px;line-height:32px;font-weight:800;letter-spacing:-0.01em;color:#2A211C;font-variant-numeric:tabular-nums;} .ds-metrica-selo{color:#0F7A5F;display:inline-flex;} .ds-metrica-origem{font-size:13px;line-height:18px;color:#0B6650;} .ds-metrica-decl{font-size:13px;line-height:18px;color:#5C4F47;}"
+    },
+    {
+      "name": "Item de navegação",
+      "kind": "nav",
+      "refersTo": "item-navegacao-ativo",
+      "description": "Barra lateral do admin; ativo com fundo urucum névoa e ícone urucum.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" aria-current=\"page\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg> Contas</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg> Verificação</a></nav>",
+      "css": ".ds-nav{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;gap:4px;width:232px;padding:16px;background:#FFFFFF;} .ds-nav-item{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;font-size:15px;line-height:22px;color:#2A211C;text-decoration:none;} .ds-nav-item svg{color:#5C4F47;} .ds-nav-item:hover{background:#FBF1E6;} .ds-nav-item[aria-current=page]{background:#FFF0E8;font-weight:700;} .ds-nav-item[aria-current=page] svg{color:#D2410C;} .ds-nav-item:focus-visible{box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px #F2551D;outline:none;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "O balcão conferido",
+    "overview": "Um app de consumo acolhedor para gente que toca o próprio negócio pelo celular. Fundo damasco claro, cards brancos de canto macio, bordas cor de areia e Nunito em todo lugar: a tela soa como um balcão de bairro bem cuidado, não como um painel de agência. A calma é deliberada; quase tudo na tela é neutro e quente, e por isso as duas cores com trabalho fixo se leem na hora.\n\nDuas cores carregam significado e não aparecem em nenhum outro papel. Urucum é sempre algo que dá para tocar. Verde-conferido é sempre algo que a plataforma verificou. O movimento-assinatura, a **Métrica conferida**, junta as duas disciplinas: o número de seguidores em algarismos tabulares com o selo verde grudado ao número, nunca ao nome; sem verificação, o mesmo número vem acompanhado de \"declarado\" em neutro.\n\nA densidade é de app: uma tarefa por tela no celular (frame de referência 390×844), ação primária fixa no alcance do polegar; no desktop administrativo (1440×900), a mesma linguagem ganha barra lateral e listas densas em linhas. O sistema é claro (modo único \"Claro\"); o tema escuro não foi desenhado e não deve ser improvisado. Recusa-se o gradiente roxo-rosa e o card central com abas típicos da categoria.",
+    "keyCharacteristics": [
+      "Fundo damasco quente, cards brancos de raio grande (24px), bordas areia.",
+      "Urucum só em ação; verde-conferido só em verificação.",
+      "Nunito do título à legenda; números sempre tabulares.",
+      "Sombras macias e difusas, só em cards, barras fixas e diálogos.",
+      "Ícones Lucide de traço arredondado de 2px.",
+      "Rótulos que soam como gente (\"Quero divulgar meu negócio\", não \"Tipo de conta: PJ\")."
+    ],
+    "rules": [
+      {
+        "name": "The Urucum Toca Rule",
+        "body": "Urucum só aparece em algo que dá para tocar: botão primário, link, aba ou item ativo, caixa marcada, foco. Nunca em títulos, ilustrações, fundos decorativos ou no logotipo. Ação desabilitada perde a cor.",
+        "section": "colors"
+      },
+      {
+        "name": "The Verde É Prova Rule",
+        "body": "Verde-conferido só onde a plataforma verificou algo (seguidores, perfil). Sucesso genérico, conta ativa ou e-mail confirmado não usam verde.",
+        "section": "colors"
+      },
+      {
+        "name": "The Algarismo Tabular Rule",
+        "body": "Toda métrica, preço, data e código usa `font-variant-numeric: tabular-nums` em código. O arquivo Figma não consegue aplicar isso pela API; a obrigação é da implementação.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rótulo Humano Rule",
+        "body": "Rótulos e botões falam como gente e tratam por \"você\"; nada de caixa-alta, sobrelinhas ou rótulos técnicos acima de títulos.",
+        "section": "typography"
+      },
+      {
+        "name": "The Polegar Primeiro Rule",
+        "body": "A ação primária fica em barra fixa no rodapé, com 52px de altura; todo alvo de toque tem 44px ou mais.",
+        "section": "layout"
+      },
+      {
+        "name": "The Sombra Só Onde Flutua Rule",
+        "body": "Sombra só em card, barra fixa e diálogo. Botões, campos, selos e avisos são planos.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** reservar urucum (`bg/action`, `text/link`, `border/focus`) para o que dá para tocar, e tirar a cor da ação desabilitada.",
+      "**Do** colar o selo verde ao número verificado e mostrar \"declarado\" em neutro quando não houve verificação.",
+      "**Do** usar `font-variant-numeric: tabular-nums` em todo número, preço, data e código.",
+      "**Do** manter a ação primária em barra fixa no rodapé, com 52px, e alvos de toque de 44px ou mais.",
+      "**Do** usar o anel de foco duplo (2px branco dentro de 5px urucum vivo) em todo controle focável.",
+      "**Do** usar linhas com divisória para listas densas e comparar valores sempre na mesma escala."
+    ],
+    "donts": [
+      "**Don't** usar urucum em títulos, ilustrações, fundos decorativos ou no logotipo.",
+      "**Don't** usar verde-conferido para sucesso genérico, conta ativa ou e-mail confirmado.",
+      "**Don't** pôr o selo de verificado junto ao nome da pessoa.",
+      "**Don't** colocar card dentro de card.",
+      "**Don't** usar o gradiente roxo-rosa ou o card central com abas típicos da categoria.",
+      "**Don't** usar sombra em botões, campos, selos ou avisos, nem sombras duras deslocadas.",
+      "**Don't** improvisar tema escuro; o sistema só tem o modo Claro."
+    ]
+  }
+}
