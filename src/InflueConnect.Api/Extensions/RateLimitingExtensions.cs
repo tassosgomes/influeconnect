@@ -18,7 +18,7 @@ internal static class RateLimitingExtensions
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(AccountsTraffic.PublicIpPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    AccountsTraffic.OriginOf(context.Connection),
                     _ => new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = Window }));
             options.OnRejected = async (rejected, _) =>
             {

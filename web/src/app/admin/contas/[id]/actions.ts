@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountsApi, termsAcceptanceRequired, type AccountProblem } from "../../../accounts-api";
-import { readSession, termsAcceptancePath } from "../../../current-session";
+import { clearSession, readSession, termsAcceptancePath } from "../../../current-session";
 import { accountsApiPath, accountsPath } from "../admin-accounts";
 
 export type AccountActionState = { reasonError?: string; error?: string; confirmation?: string };
@@ -36,7 +36,10 @@ export async function updateAccountStatus(
 
   const response = await accountsApi(`${accountsApiPath}/${encodeURIComponent(accountId)}/${action}`,
     { reason }, { accessToken: session.accessToken }).catch(() => null);
-  if (response?.status === 401) redirect("/entrar");
+  if (response?.status === 401) {
+    await clearSession();
+    redirect("/entrar");
+  }
   if (!response?.ok) {
     const problem = await response?.json().catch(() => null) as AccountProblem | undefined;
     if (problem?.code === termsAcceptanceRequired) redirect(termsAcceptancePath);

@@ -3,6 +3,7 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import { readSession } from "./current-session";
 import { SignOutForm } from "./sign-out-form";
+import { privacyContactEmail, provisionalTermsVersion } from "./termos/terms-documents";
 import "./globals.css";
 
 const nunito = localFont({ src: "./fonts/nunito-latin.woff2", weight: "400 800", display: "swap" });
@@ -24,6 +25,15 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </div>
         </header>
         {children}
+        <footer className="site-footer">
+          <div className="footer-content">
+            <p>
+              Privacidade e dados pessoais:{" "}
+              <a href={`mailto:${privacyContactEmail}`} className="text-action auth-link">{privacyContactEmail}</a>
+            </p>
+            <Link href={`/termos/${provisionalTermsVersion}`} className="text-action auth-link">Termos de uso</Link>
+          </div>
+        </footer>
       </body>
     </html>
   );

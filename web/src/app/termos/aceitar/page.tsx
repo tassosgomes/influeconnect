@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { accountDestination, getCurrentAccount, readSession, type CurrentAccount } from "../../current-session";
+import { accountDestination, getCurrentAccount, readSession, redirectExpiredSession, type CurrentAccount } from "../../current-session";
 import { getCurrentTerms } from "../../current-terms";
 import { SuspensionNotice } from "../../suspension-notice";
 import { termsDocuments } from "../terms-documents";
@@ -14,7 +14,7 @@ export default async function AcceptTermsPage({ searchParams }: { searchParams: 
   if (!session) redirect("/entrar");
 
   const accountResponse = await getCurrentAccount(session.accessToken).catch(() => null);
-  if (accountResponse?.status === 401) redirect("/entrar");
+  if (accountResponse?.status === 401) redirectExpiredSession(session);
   if (accountResponse?.status === 403) {
     return <main className="shell"><h1>Conta suspensa</h1><p><SuspensionNotice /></p></main>;
   }

@@ -107,6 +107,9 @@ public sealed class Account : AggregateRoot
     public void RequestPasswordReset()
         => RaiseEvent(new PasswordResetRequested(Id));
 
+    public void RotateSessionVersion(DateTimeOffset now)
+        => SessionVersion = Guid.CreateVersion7(now);
+
     public void Suspend(Guid actorId, string reason, DateTimeOffset now)
     {
         if (actorId == Id)

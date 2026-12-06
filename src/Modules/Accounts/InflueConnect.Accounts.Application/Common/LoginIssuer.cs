@@ -2,6 +2,7 @@ using InflueConnect.Accounts.Application.Interfaces;
 using InflueConnect.Accounts.Application.UseCases.Accounts.Login;
 using InflueConnect.Accounts.Domain.Entities;
 using InflueConnect.Accounts.Domain.Repositories;
+using InflueConnect.SharedKernel.Results;
 
 namespace InflueConnect.Accounts.Application.Common;
 
@@ -9,9 +10,15 @@ public sealed class LoginIssuer(
     IPasswordCredentials credentials,
     IRefreshTokens refreshTokens,
     IMfaChallenges challenges,
+    IMfaAttempts mfaAttempts,
     SessionIssuer sessions,
     TimeProvider clock)
 {
+    public Error? GetMfaBlock(Account account)
+        => account.Role == "admin" && mfaAttempts.GetBlock(account.Id) is { } remaining
+            ? SessionErrors.Blocked(remaining)
+            : null;
+
     public Task<LoginOutput> IssueAsync(Account account, CancellationToken cancellationToken)
         => account.Role == "admin"
             ? IssueChallengeAsync(account.Id, cancellationToken)

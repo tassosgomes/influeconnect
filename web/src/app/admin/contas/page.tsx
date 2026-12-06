@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { accountsApi } from "../../accounts-api";
-import { readSession } from "../../current-session";
+import { readSession, redirectExpiredSession } from "../../current-session";
 import { AccountStatus } from "./account-status";
 import {
   accountsApiPath, accountsPath, formatAccountDate, roleLabels, statusLabels, type AdminAccountsPageData,
@@ -25,7 +25,7 @@ export default async function AdminAccountsPage({ searchParams }: { searchParams
   }
   const response = await accountsApi(`${accountsApiPath}?${query}`, undefined, { accessToken: session.accessToken })
     .catch(() => null);
-  if (response?.status === 401) redirect("/entrar");
+  if (response?.status === 401) redirectExpiredSession(session);
   const result = response?.ok ? await response.json() as AdminAccountsPageData : null;
   const size = result?.pagination.size ?? 10;
   const sizeOptions = [...new Set([10, 25, 50, 100, size])].sort((a, b) => a - b);

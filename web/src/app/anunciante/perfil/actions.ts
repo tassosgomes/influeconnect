@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountsApi, termsAcceptanceRequired, type AccountProblem } from "../../accounts-api";
-import { readSession, termsAcceptancePath } from "../../current-session";
+import { clearSession, readSession, termsAcceptancePath } from "../../current-session";
 import type { AdvertiserProfile, RegionOption } from "./advertiser-profile";
 import { loadCatalog } from "./profile-catalog";
 
@@ -37,7 +37,10 @@ export async function saveAdvertiserProfile(_previous: ProfileFormState, form: F
   }, { method: "PUT", accessToken: session.accessToken }).catch(() => null);
 
   if (!response) return { kind: "error", message: unavailable };
-  if (response.status === 401) redirect("/entrar");
+  if (response.status === 401) {
+    await clearSession();
+    redirect("/entrar");
+  }
 
   if (response.ok) {
     const profile = await response.json().catch(() => null) as AdvertiserProfile | null;
