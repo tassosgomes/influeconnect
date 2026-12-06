@@ -4,8 +4,8 @@
   "original_base_ref": "015f172b9e40fc2c82bb612c0410c77b640d8e12",
   "base_ref": "278e3c09d4f935df5d00756a5d9fc7f3810e3fb2",
   "target_ref": "278e3c09d4f935df5d00756a5d9fc7f3810e3fb2",
-  "last_checkpoint": "2c959d9",
-  "phase": "full_fix",
+  "last_checkpoint": "414d777",
+  "phase": "waiting_base",
   "active_task": null,
   "attempt": 1,
   "max_attempts": 3,
@@ -326,10 +326,20 @@
       "event": "task_done",
       "task": "3.0",
       "attempts": 2
+    },
+    {
+      "event": "task_done",
+      "task": "3.0",
+      "commit": "414d777",
+      "after": "full"
     }
   ],
   "notes_for_full": [
     "2.0: recomendações não bloqueantes em 2.0_task_review.md (métrica accounts.logins com outcome; testes de partida JWT/reenvio no Worker; limpeza de cookie em 401)"
   ],
-  "pending_delegation": null
+  "pending_delegation": {
+    "role": "integrator",
+    "mode": "prepare-integration",
+    "after": "merge da PR #9 (B2)"
+  }
 }
