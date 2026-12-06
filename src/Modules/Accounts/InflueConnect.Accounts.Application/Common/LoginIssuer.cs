@@ -15,22 +15,24 @@ public sealed class LoginIssuer(
     public Task<LoginOutput> IssueAsync(Account account, CancellationToken cancellationToken)
         => account.Role == "admin"
             ? IssueChallengeAsync(account.Id, cancellationToken)
-            : Task.FromResult(IssueSession(account));
+            : Task.FromResult(new LoginOutput("session", IssueSession(account), null));
 
     private async Task<LoginOutput> IssueChallengeAsync(Guid accountId, CancellationToken cancellationToken)
     {
         var secret = "mfa_" + OpaqueTokenSecret.Create();
-        var challenge = MfaChallenge.Issue(accountId, OpaqueTokenSecret.Hash(secret), clock.GetUtcNow());
+        var now = clock.GetUtcNow();
+        var challenge = MfaChallenge.Issue(accountId, OpaqueTokenSecret.Hash(secret), now);
         var enrollmentRequired = !await credentials.HasTwoFactorAsync(accountId, cancellationToken);
+        await challenges.InvalidateAccountAsync(accountId, now, cancellationToken);
         challenges.Add(challenge);
         return new LoginOutput("mfaChallenge", null, new(secret, enrollmentRequired, challenge.ExpiresAt));
     }
 
-    private LoginOutput IssueSession(Account account)
+    public SessionOutput IssueSession(Account account)
     {
         var secret = "rt_" + OpaqueTokenSecret.Create();
         var refreshToken = RefreshToken.Issue(account.Id, OpaqueTokenSecret.Hash(secret), clock.GetUtcNow());
         refreshTokens.Add(refreshToken);
-        return new LoginOutput("session", sessions.Issue(account, refreshToken, secret), null);
+        return sessions.Issue(account, refreshToken, secret);
     }
 }

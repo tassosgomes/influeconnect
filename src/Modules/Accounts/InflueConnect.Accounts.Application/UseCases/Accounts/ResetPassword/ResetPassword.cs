@@ -16,6 +16,7 @@ public sealed class ResetPassword(
     IAccountTransactions transactions,
     IPasswordCredentials credentials,
     IRefreshTokens refreshTokens,
+    IMfaChallenges mfaChallenges,
     IAccountsUnitOfWork unitOfWork,
     TimeProvider clock) : IResetPassword
 {
@@ -56,6 +57,10 @@ public sealed class ResetPassword(
         }
 
         await refreshTokens.RevokeAccountAsync(account.Id, now, cancellationToken);
+        if (account.Role == "admin")
+        {
+            await mfaChallenges.InvalidateAccountAsync(account.Id, now, cancellationToken);
+        }
         await unitOfWork.CommitAsync(cancellationToken);
         await transaction.CommitAsync(CancellationToken.None);
         AccountsTelemetry.PasswordResets.Add(1, new KeyValuePair<string, object?>("outcome", "success"));

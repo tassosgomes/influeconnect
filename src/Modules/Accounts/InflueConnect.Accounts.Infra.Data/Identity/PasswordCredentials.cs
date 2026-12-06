@@ -84,18 +84,27 @@ public sealed class PasswordCredentials(
     public string HashPassword(string password)
         => userManager.PasswordHasher.HashPassword(new AccountCredential(), password);
 
-    public async Task<bool> TryCreateAsync(Guid accountId, string email, string passwordHash, CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var user = new AccountCredential
+    public Task<bool> TryCreateAsync(Guid accountId, string email, string passwordHash, CancellationToken cancellationToken)
+        => TrySaveAsync(new AccountCredential
         {
             Id = accountId,
             UserName = accountId.ToString("N"),
             Email = email,
             PasswordHash = passwordHash
-        };
+        }, cancellationToken);
 
+    public Task<bool> TryCreateConfirmedWithoutPasswordAsync(Guid accountId, string email, CancellationToken cancellationToken)
+        => TrySaveAsync(new AccountCredential
+        {
+            Id = accountId,
+            UserName = accountId.ToString("N"),
+            Email = email,
+            EmailConfirmed = true
+        }, cancellationToken);
+
+    private async Task<bool> TrySaveAsync(AccountCredential user, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
         var result = await userManager.CreateAsync(user);
         if (!result.Succeeded)
         {

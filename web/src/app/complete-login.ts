@@ -1,25 +1,29 @@
 import { accountDestination, getCurrentAccount, saveSession, type CurrentAccount } from "./current-session";
+import { mfaPath, savePendingMfa, type MfaChallenge } from "./pending-mfa";
 import type { Session } from "./session-cookie";
 
-export const mfaRequired = "O acesso de administrador exige a verificação em duas etapas.";
-
 type CompletedLogin =
-  | { kind: "mfa" }
   | { kind: "accountProblem"; response: Response }
-  | { kind: "session"; destination: string };
+  | { kind: "destination"; destination: string };
 
 export async function completeLogin(response: Response): Promise<CompletedLogin> {
-  const result = await response.json() as { type: "mfaChallenge" } | { type: "session"; session: Session };
+  const result = await response.json() as
+    { type: "mfaChallenge"; mfaChallenge: MfaChallenge } | { type: "session"; session: Session };
   if (result.type === "mfaChallenge") {
-    return { kind: "mfa" };
+    await savePendingMfa(result.mfaChallenge);
+    return { kind: "destination", destination: mfaPath };
   }
 
-  const accountResponse = await getCurrentAccount(result.session.accessToken);
+  return completeSession(result.session);
+}
+
+export async function completeSession(session: Session): Promise<CompletedLogin> {
+  const accountResponse = await getCurrentAccount(session.accessToken);
   if (!accountResponse.ok) {
     return { kind: "accountProblem", response: accountResponse };
   }
 
   const account = await accountResponse.json() as CurrentAccount;
-  await saveSession(result.session);
-  return { kind: "session", destination: accountDestination(account) };
+  await saveSession(session);
+  return { kind: "destination", destination: accountDestination(account) };
 }

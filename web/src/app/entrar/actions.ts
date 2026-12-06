@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { accountsApi, type AccountProblem } from "../accounts-api";
-import { completeLogin, mfaRequired } from "../complete-login";
+import { completeLogin } from "../complete-login";
 
 export type LoginState = {
   kind: "idle" | "error" | "suspended";
@@ -20,9 +20,6 @@ export async function login(_previous: LoginState, form: FormData): Promise<Logi
     }
 
     const result = await completeLogin(response);
-    if (result.kind === "mfa") {
-      return { kind: "error", message: mfaRequired };
-    }
     if (result.kind === "accountProblem") {
       return loginProblem(result.response);
     }

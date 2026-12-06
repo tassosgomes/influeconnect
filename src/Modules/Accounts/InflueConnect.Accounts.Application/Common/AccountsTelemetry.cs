@@ -10,4 +10,7 @@ internal static class AccountsTelemetry
     public static readonly Counter<long> PasswordResets = Meter.CreateCounter<long>("accounts.password_resets");
     public static readonly Counter<long> Logins = Meter.CreateCounter<long>("accounts.logins");
     public static readonly Counter<long> EmailConfirmations = Meter.CreateCounter<long>("accounts.email_confirmations");
+
+    public static void RecordLogin(string result)
+        => Logins.Add(1, new KeyValuePair<string, object?>("result", result));
 }

@@ -15,6 +15,7 @@ internal sealed class MfaChallengeConfiguration : IEntityTypeConfiguration<MfaCh
         builder.Property(challenge => challenge.Hash).HasColumnName("hash").HasMaxLength(64).IsRequired();
         builder.Property(challenge => challenge.ExpiresAt).HasColumnName("expires_at");
         builder.Property(challenge => challenge.Attempts).HasColumnName("attempts");
+        builder.Property(challenge => challenge.EnrollmentStarted).HasColumnName("enrollment_started");
         builder.Property(challenge => challenge.UsedAt).HasColumnName("used_at");
         builder.HasIndex(challenge => challenge.Hash).IsUnique();
         builder.HasOne<Account>().WithMany().HasForeignKey(challenge => challenge.AccountId);

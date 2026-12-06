@@ -13,6 +13,7 @@ internal sealed class TermsAcceptanceConfiguration : IEntityTypeConfiguration<Te
         builder.Property(acceptance => acceptance.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(acceptance => acceptance.Version).HasColumnName("version").HasMaxLength(32).IsRequired();
         builder.Property(acceptance => acceptance.AcceptedAt).HasColumnName("accepted_at");
+        builder.Property(acceptance => acceptance.IsOperational).HasColumnName("is_operational");
         builder.HasOne<TermsVersion>().WithMany().HasForeignKey(acceptance => acceptance.Version).OnDelete(DeleteBehavior.Restrict);
     }
 }

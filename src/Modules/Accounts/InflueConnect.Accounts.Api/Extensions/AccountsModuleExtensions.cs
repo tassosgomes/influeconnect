@@ -16,6 +16,8 @@ using InflueConnect.Accounts.Infra.Data.Queries;
 using InflueConnect.Accounts.Infra.Data.Repositories;
 using InflueConnect.Infra.Persistence.Extensions;
 using InflueConnect.SharedKernel.Application;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
@@ -68,9 +70,11 @@ public static class AccountsModuleExtensions
                 options.Password.RequireNonAlphanumeric = false;
             })
             .AddEntityFrameworkStores<AccountsDbContext>()
+            .AddTokenProvider<AuthenticatorTokenProvider<AccountCredential>>(TokenOptions.DefaultAuthenticatorProvider)
             .AddUserValidator<AccountEmailValidator>();
 
         services.AddScoped<IPasswordCredentials, PasswordCredentials>();
+        services.AddScoped<IAuthenticatorCredentials, AuthenticatorCredentials>();
         services.AddScoped<IGoogleCredentials, GoogleCredentials>();
         services.AddAccountsGoogle(configuration);
         services.AddScoped<IGetCurrentTerms, GetCurrentTerms>();
@@ -86,12 +90,14 @@ public static class AccountsModuleExtensions
         return services;
     }
 
-    public static IEndpointRouteBuilder MapAccountsModule(this IEndpointRouteBuilder endpoints)
+    public static IEndpointRouteBuilder MapAccountsModule(this IEndpointRouteBuilder endpoints, string adminPolicy)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
         endpoints.MapAccountEndpoints();
         endpoints.MapAdvertiserProfileEndpoints();
         endpoints.MapAuthEndpoints();
+        var admin = endpoints.MapGroup("/admin").RequireAuthorization(adminPolicy);
+        admin.MapFallback("/{**path}", () => TypedResults.NotFound()).ExcludeFromDescription();
         return endpoints;
     }
 

@@ -130,8 +130,13 @@ public sealed class GoogleLogin(
 
     private static Result<LoginOutput> Record(Result<LoginOutput> result)
     {
+        if (result.IsSuccess && result.Value.MfaChallenge is not null)
+        {
+            return result;
+        }
+
         var outcome = result.IsSuccess ? "success" : result.Error == SessionErrors.Suspended ? "blocked" : "failure";
-        AccountsTelemetry.Logins.Add(1, new KeyValuePair<string, object?>("result", outcome));
+        AccountsTelemetry.RecordLogin(outcome);
         return result;
     }
 }

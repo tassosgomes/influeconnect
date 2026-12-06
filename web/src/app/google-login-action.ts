@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { accountsApi, type AccountProblem, type CurrentTerms } from "./accounts-api";
-import { completeLogin, mfaRequired } from "./complete-login";
+import { completeLogin } from "./complete-login";
 import { getCurrentTerms } from "./current-terms";
 
 type GoogleLoginState =
@@ -35,9 +35,6 @@ export async function googleLogin(form: FormData): Promise<GoogleLoginState> {
     }
 
     const login = await completeLogin(response);
-    if (login.kind === "mfa") {
-      return { kind: "restart", message: mfaRequired };
-    }
     if (login.kind === "accountProblem") {
       return googleProblem(login.response);
     }

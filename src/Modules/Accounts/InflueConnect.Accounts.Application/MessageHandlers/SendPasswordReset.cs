@@ -53,6 +53,12 @@ public sealed class SendPasswordReset(
         await transaction.CommitAsync(CancellationToken.None);
 
         var url = links.ToWebUri($"/redefinir-senha?token={secret}");
+        if (account.Role == "admin" && !methods.Contains("password"))
+        {
+            return new AccountEmail(message.EventId, account.Email, "Defina sua senha na InflueConnect",
+                $"Abra o link abaixo para definir sua senha de administrador em até 1 hora.\n{url}", token.Id);
+        }
+
         var instructions = googleOnly
             ? "Sua conta usa o Google. Você pode entrar com o Google ou abrir o link abaixo para definir uma senha em até 1 hora."
             : "Abra o link abaixo para redefinir sua senha em até 1 hora.";

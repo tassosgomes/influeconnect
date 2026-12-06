@@ -1,12 +1,14 @@
 using InflueConnect.Accounts.Api.ApiModels.Responses;
 using InflueConnect.Accounts.Api.Authorization;
 using InflueConnect.Accounts.Application.Common;
+using InflueConnect.Accounts.Application.UseCases.Accounts.EnrollMfa;
 using InflueConnect.Accounts.Application.UseCases.Accounts.GoogleLogin;
 using InflueConnect.Accounts.Application.UseCases.Accounts.Login;
 using InflueConnect.Accounts.Application.UseCases.Accounts.Logout;
 using InflueConnect.Accounts.Application.UseCases.Accounts.RefreshSession;
 using InflueConnect.Accounts.Application.UseCases.Accounts.RequestPasswordReset;
 using InflueConnect.Accounts.Application.UseCases.Accounts.ResetPassword;
+using InflueConnect.Accounts.Application.UseCases.Accounts.VerifyMfa;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -26,6 +28,12 @@ internal static class AuthEndpoints
             .RequireRateLimiting(AccountsTraffic.PublicIpPolicy)
             .Produces<LoginOutput>().ProducesValidationProblem()
             .ProducesProblem(401).ProducesProblem(403).ProducesProblem(422).ProducesProblem(429).ProducesProblem(500);
+        auth.MapPost("/mfa/enroll", EnrollMfaAsync).WithName("enrollMfa").AllowAnonymous()
+            .Produces<MfaEnrollmentOutput>().ProducesValidationProblem().ProducesProblem(422).ProducesProblem(500);
+        auth.MapPost("/mfa/verify", VerifyMfaAsync).WithName("verifyMfa").AllowAnonymous()
+            .RequireRateLimiting(AccountsTraffic.PublicIpPolicy)
+            .Produces<SessionOutput>().ProducesValidationProblem()
+            .ProducesProblem(401).ProducesProblem(422).ProducesProblem(429).ProducesProblem(500);
         auth.MapPost("/refresh", RefreshAsync).WithName("refreshSession").AllowAnonymous()
             .RequireRateLimiting(AccountsTraffic.PublicIpPolicy)
             .Produces<SessionOutput>().ProducesValidationProblem()
@@ -48,6 +56,20 @@ internal static class AuthEndpoints
     }
 
     private static async Task<IResult> GoogleLoginAsync(GoogleLoginInput input, IGoogleLogin useCase, HttpContext context)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        var result = await useCase.ExecuteAsync(input, context.RequestAborted);
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemResult(context);
+    }
+
+    private static async Task<IResult> EnrollMfaAsync(EnrollMfaInput input, IEnrollMfa useCase, HttpContext context)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        var result = await useCase.ExecuteAsync(input, context.RequestAborted);
+        return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblemResult(context);
+    }
+
+    private static async Task<IResult> VerifyMfaAsync(VerifyMfaInput input, IVerifyMfa useCase, HttpContext context)
     {
         context.Response.Headers.CacheControl = "no-store";
         var result = await useCase.ExecuteAsync(input, context.RequestAborted);

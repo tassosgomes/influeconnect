@@ -104,6 +104,10 @@ namespace InflueConnect.Accounts.Infra.Data.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("attempts");
 
+                    b.Property<bool>("EnrollmentStarted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("enrollment_started");
+
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
@@ -227,6 +231,10 @@ namespace InflueConnect.Accounts.Infra.Data.Persistence.Migrations
                     b.Property<DateTimeOffset>("AcceptedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("accepted_at");
+
+                    b.Property<bool>("IsOperational")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_operational");
 
                     b.Property<string>("Version")
                         .IsRequired()

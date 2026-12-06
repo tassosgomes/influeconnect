@@ -23,7 +23,7 @@ public sealed class Login(
         var email = Account.NormalizeEmail(input.Email!);
         if (attempts.GetBlock(email) is { } block)
         {
-            return Result<LoginOutput>.Failure(SessionErrors.Blocked(block));
+            return Reject(SessionErrors.Blocked(block), "blocked");
         }
 
         var account = await accounts.FindByEmailAsync(email, cancellationToken);
@@ -34,23 +34,32 @@ public sealed class Login(
         var passwordMatches = await credentials.VerifyPasswordAsync(account?.Id, input.Password!, cancellationToken);
         if (attempts.Complete(email, passwordMatches) is { } concurrentBlock)
         {
-            return Result<LoginOutput>.Failure(SessionErrors.Blocked(concurrentBlock));
+            return Reject(SessionErrors.Blocked(concurrentBlock), "blocked");
         }
 
         if (!passwordMatches || account is null)
         {
-            return Result<LoginOutput>.Failure(SessionErrors.InvalidCredentials);
+            return Reject(SessionErrors.InvalidCredentials, "failure");
         }
 
         if (account.Status == "suspended")
         {
-            return Result<LoginOutput>.Failure(SessionErrors.Suspended);
+            return Reject(SessionErrors.Suspended, "blocked");
         }
 
         var output = await issuer.IssueAsync(account, cancellationToken);
         await unitOfWork.CommitAsync(cancellationToken);
         await transaction!.CommitAsync(CancellationToken.None);
-        AccountsTelemetry.Logins.Add(1);
+        if (output.Session is not null)
+        {
+            AccountsTelemetry.RecordLogin("success");
+        }
         return Result<LoginOutput>.Success(output);
+    }
+
+    private static Result<LoginOutput> Reject(Error error, string outcome)
+    {
+        AccountsTelemetry.RecordLogin(outcome);
+        return Result<LoginOutput>.Failure(error);
     }
 }

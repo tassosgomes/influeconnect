@@ -297,3 +297,59 @@ button.auth-link {
 .account-area { overflow-wrap: anywhere; }
 .account-area > section + form { margin-top: 1rem; }
 .account-area .notice { margin: 0 0 .25rem; color: var(--ink-muted); }
+
+.mfa-setup { display: grid; gap: .75rem; }
+
+.mfa-qr {
+  display: block;
+  width: min(100%, 13.75rem);
+  height: auto;
+  justify-self: center;
+}
+
+.mfa-setup summary {
+  min-height: 44px;
+  padding-block: .625rem;
+  cursor: pointer;
+}
+
+.mfa-secret { overflow-wrap: anywhere; }
+
+.mfa-code {
+  position: relative;
+  width: min(100%, 22rem);
+}
+
+.mfa-code input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  cursor: text;
+}
+
+.mfa-cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(.25rem, 1.8vw, .5rem);
+  pointer-events: none;
+}
+
+.mfa-cells span {
+  display: grid;
+  place-items: center;
+  height: 3.25rem;
+  border: 1px solid var(--outline);
+  border-radius: .75rem;
+  color: var(--ink);
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.mfa-code input:focus-visible + .mfa-cells {
+  border-radius: .75rem;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--action);
+}
+
+.mfa-code input[aria-invalid=true] + .mfa-cells span { border-color: var(--danger); }

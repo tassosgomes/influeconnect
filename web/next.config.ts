@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return ["/confirmar-email", "/redefinir-senha"].map((source) => ({
+    return ["/confirmar-email", "/redefinir-senha", "/entrar/segundo-fator"].map((source) => ({
       source,
       headers: [
         { key: "Referrer-Policy", value: "no-referrer" },

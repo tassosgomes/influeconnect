@@ -97,6 +97,18 @@ web em Next.js App Router + PostgreSQL 18), seguindo `docs/product/architecture-
    - **OpenAPI + Scalar (Development):** `http://localhost:8080/openapi/v1.json` e `http://localhost:8080/scalar`
    - **Worker (probes):** `http://localhost:8081` (`GET /health/live`, `GET /health/ready`)
 
+### Provisionar um administrador
+
+Com a stack em execução e os termos vigentes publicados, rode o comando no container do Worker.
+
+```bash
+docker compose exec worker dotnet InflueConnect.Worker.dll provision-admin \
+  --email admin@example.test --name "Pessoa Administradora"
+```
+
+O Worker envia o link de definição de senha pelo canal de e-mail configurado. No primeiro
+acesso, a pessoa configura o autenticador pelo QR code e confirma o código de seis dígitos.
+
 ---
 
 ## Build e testes

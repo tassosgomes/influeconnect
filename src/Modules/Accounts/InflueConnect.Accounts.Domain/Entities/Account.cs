@@ -43,6 +43,21 @@ public sealed class Account : AggregateRoot
             EmailConfirmed = true
         }, registration.TermsVersion, "google");
 
+    public static Account ProvisionAdmin(string name, string email, TermsVersion terms, DateTimeOffset now)
+    {
+        var account = new Account
+        {
+            Role = "admin",
+            Name = name.Trim(),
+            Email = NormalizeEmail(email),
+            CreatedAt = now,
+            EmailConfirmed = true
+        };
+        account._termsAcceptances.Add(TermsAcceptance.RecordOperationalAcceptance(terms.Version, now));
+        account.RequestPasswordReset();
+        return account;
+    }
+
     private static Account Register(Account account, string termsVersion, string method)
     {
         account._termsAcceptances.Add(TermsAcceptance.Create(termsVersion, account.CreatedAt));
