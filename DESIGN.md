@@ -247,6 +247,21 @@ components:
     backgroundColor: "{colors.branco}"
     rounded: "{rounded.md}"
     padding: "4px"
+  item-etapa:
+    textColor: "{colors.tinta-900}"
+    typography: "{typography.corpo-m-forte}"
+    height: "64px"
+    padding: "12px 4px"
+  chip-nicho:
+    backgroundColor: "{colors.branco}"
+    textColor: "{colors.tinta-900}"
+    typography: "{typography.corpo-m}"
+    rounded: "{rounded.full}"
+    height: "44px"
+    padding: "0 16px"
+  chip-nicho-escolhido:
+    backgroundColor: "{colors.urucum-50}"
+    typography: "{typography.corpo-m-forte}"
   item-navegacao-ativo:
     backgroundColor: "{colors.urucum-50}"
     textColor: "{colors.tinta-900}"
@@ -379,6 +394,8 @@ Firmes e macios: altura generosa, cantos de 16px, texto Bold sem caixa-alta.
 ### Chips
 - **Selo de estado:** pílula com ícone Lucide e Legenda forte. Verificado (verde névoa, texto verde), Em verificação (azul), E-mail pendente (âmbar), Suspensa (vermelho), Ativa e Declarado (areia, texto em tinta).
 
+- **Chip de escolha:** pílula de 44px com borda tinta clara de 1,5px, para nichos e faixas etárias. Escolhido ganha fundo urucum névoa, borda urucum de 2px, check e Corpo M forte; o nicho principal traz a palavra "principal". Com o limite atingido, os outros ficam desabilitados e um texto explica como trocar.
+
 ### Cards / Containers
 - **Corner Style:** 24px.
 - **Background:** branco sobre damasco.
@@ -394,6 +411,15 @@ Firmes e macios: altura generosa, cantos de 16px, texto Bold sem caixa-alta.
 - **Lista de opções (desktop):** abre 4px abaixo do campo, com a largura dele; branca, cantos de 12px, borda areia e Sombra/card. O campo aberto fica com a borda de foco e o chevron aponta para cima. No celular, usar a lista nativa do sistema.
 - **Opção:** 44px, cantos de 8px. Destaque (mouse ou setas do teclado) em areia funda; selecionada em urucum névoa, com Corpo M forte e check urucum. Setas movem o destaque, Enter seleciona, Esc fecha.
 - **Caixa de seleção:** 24px, cantos macios; marcada é urucum com check branco.
+
+- **Foto de perfil:** miniatura redonda de 96px com botão secundário compacto e os limites em Legenda. No erro, ícone de alerta e mensagem dizendo qual limite falhou; se já havia foto, ela continua.
+
+### Listas em linha
+Sempre linhas com divisória areia reta dentro de um card, nunca card dentro de card.
+- **Item de etapa:** linha inteira tocável de 64px, com marca circular, título em Corpo M forte, resumo em Legenda e chevron. Pronta usa check branco sobre tinta, não verde; falta usa círculo com borda forte; opcional, borda areia.
+- **Pacote:** título em Corpo M forte, preço em Número M à direita, descrição em Corpo M e rede em Legenda. Pausado perde força e diz "Pausado, fora da vitrine". Junto da lista, sempre "Valor de referência, combinado direto com o criador".
+- **Trabalho:** ícone da rede, título e link. Na vitrine, o link abre a publicação original.
+- **Menu de ações:** abre no botão de três pontos (alvo de 44px) e usa as Opções da lista. Reordenar é feito por "Mover para cima" e "Mover para baixo", sem depender de arrastar; o movimento que não se aplica fica desabilitado.
 
 ### Navigation
 - **Barra superior:** variante Marca (logotipo à esquerda, link fantasma à direita) e variante Voltar (seta Lucide e título em Título P).
@@ -417,9 +443,11 @@ Provisório: a palavra "InflueConnect" em Nunito ExtraBold, tinta. Não é ident
 - **Do** usar o anel de foco duplo (2px branco dentro de 5px urucum vivo) em botões, cards de papel e caixas de seleção. Campos usam a borda urucum de 2px e a linha de tabela usa o anel interno de 3px.
 - **Do** usar linhas com divisória para listas densas e comparar valores sempre na mesma escala.
 
+- **Do** oferecer botões para tudo que também se faz arrastando (mover foto, reordenar).
+
 ### Don't:
 - **Don't** usar urucum em títulos, ilustrações, fundos decorativos ou no logotipo.
-- **Don't** usar verde-conferido para sucesso genérico, conta ativa ou e-mail confirmado.
+- **Don't** usar verde-conferido para sucesso genérico, etapa pronta, conta ativa ou e-mail confirmado.
 - **Don't** pôr o selo de verificado junto ao nome da pessoa.
 - **Don't** colocar card dentro de card.
 - **Don't** usar o gradiente roxo-rosa ou o card central com abas típicos da categoria.

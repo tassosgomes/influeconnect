@@ -554,6 +554,22 @@
       "description": "Barra lateral do admin; ativo com fundo urucum névoa e ícone urucum.",
       "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" aria-current=\"page\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg> Contas</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg> Verificação</a></nav>",
       "css": ".ds-nav{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;gap:4px;width:232px;padding:16px;background:#FFFFFF;} .ds-nav-item{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;font-size:15px;line-height:22px;color:#2A211C;text-decoration:none;} .ds-nav-item svg{color:#5C4F47;} .ds-nav-item:hover{background:#FBF1E6;} .ds-nav-item[aria-current=page]{background:#FFF0E8;font-weight:700;} .ds-nav-item[aria-current=page] svg{color:#D2410C;} .ds-nav-item:focus-visible{box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px #F2551D;outline:none;}"
+    },
+    {
+      "name": "Chip de nicho",
+      "kind": "chip",
+      "refersTo": "chip-nicho",
+      "description": "Escolha de até 3 nichos, um deles principal.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Gastronomia <small>principal</small></button><button class=\"ds-chip\" aria-pressed=\"false\">Moda</button><button class=\"ds-chip\" disabled>Pets</button></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:8px;} .ds-chip{font-family:Nunito,ui-rounded,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1.5px solid #9C8D82;border-radius:999px;background:#FFFFFF;color:#2A211C;font-size:15px;cursor:pointer;} .ds-chip small{font-size:13px;font-weight:400;color:#5C4F47;} .ds-chip svg{color:#D2410C;} .ds-chip[aria-pressed=true]{background:#FFF0E8;border:2px solid #D2410C;font-weight:700;} .ds-chip:disabled{background:#F1E8DF;border-color:transparent;color:#9C8D82;cursor:default;} .ds-chip:focus-visible{outline:none;box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px #F2551D;}"
+    },
+    {
+      "name": "Item de etapa",
+      "kind": "custom",
+      "refersTo": "item-etapa",
+      "description": "Etapa da montagem da vitrine; pronta usa tinta, nunca verde.",
+      "html": "<div class=\"ds-etapas\"><a class=\"ds-etapa\" href=\"#\"><span class=\"ds-etapa-m ds-etapa-ok\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span><span><b>Perfil</b><small>Nome, foto e bio</small></span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></a><a class=\"ds-etapa\" href=\"#\"><span class=\"ds-etapa-m\"></span><span><b>Pacotes</b><small>Falta criar ao menos um</small></span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></a></div>",
+      "css": ".ds-etapas{font-family:Nunito,ui-rounded,system-ui,sans-serif;width:350px;box-sizing:border-box;padding:8px 16px;background:#FFFFFF;border-radius:24px;} .ds-etapa{display:grid;grid-template-columns:24px 1fr 20px;align-items:center;gap:12px;min-height:64px;padding:0 4px;color:#2A211C;text-decoration:none;} .ds-etapa+.ds-etapa{border-top:1px solid #E9DED3;} .ds-etapa b{display:block;font-size:15px;line-height:22px;} .ds-etapa small{font-size:13px;line-height:18px;color:#5C4F47;} .ds-etapa-m{display:grid;place-items:center;box-sizing:border-box;width:24px;height:24px;border:1.5px solid #9C8D82;border-radius:999px;} .ds-etapa-ok{border:0;background:#2A211C;color:#FFFFFF;} .ds-etapa:focus-visible{outline:none;border-radius:8px;box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px #F2551D;}"
     }
   ],
   "narrative": {
@@ -609,7 +625,7 @@
     ],
     "donts": [
       "**Don't** usar urucum em títulos, ilustrações, fundos decorativos ou no logotipo.",
-      "**Don't** usar verde-conferido para sucesso genérico, conta ativa ou e-mail confirmado.",
+      "**Don't** usar verde-conferido para sucesso genérico, etapa pronta, conta ativa ou e-mail confirmado.",
       "**Don't** pôr o selo de verificado junto ao nome da pessoa.",
       "**Don't** colocar card dentro de card.",
       "**Don't** usar o gradiente roxo-rosa ou o card central com abas típicos da categoria.",

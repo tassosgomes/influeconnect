@@ -1,7 +1,7 @@
 {
   "schema": "tsg-flow-state/1",
   "product": "influeconnect",
-  "updated": "2026-12-05",
+  "updated": "2026-12-06",
   "artifacts": {
     "vision": "docs/product/vision.md",
     "domain-map": "docs/product/domain-map.md",
@@ -33,8 +33,12 @@
     },
     {
       "id": "CAP-002",
-      "stage": "backlog",
-      "mvp_order": 2
+      "stage": "contract",
+      "mvp_order": 2,
+      "artifacts": {
+        "prd": "work/cap-002-vitrine-criador/prd.md",
+        "contract": "work/cap-002-vitrine-criador/contracts.md"
+      }
     },
     {
       "id": "CAP-003",
@@ -108,9 +112,9 @@
   ],
   "next_actions": [
     {
-      "id": "NA21",
-      "what": "Iniciar CAP-002 (Vitrine do criador) depois do merge do endurecimento da CAP-001 (work/cap-001-endurecimento)",
-      "skill": "tsg-flow-next",
+      "id": "NA22",
+      "what": "CAP-002: criar a TechSpec a partir do PRD, do contrato e das telas no Figma",
+      "skill": "tsg-flow-techspec-creator",
       "blocked_by": []
     },
     {
@@ -179,6 +183,15 @@
       "blocks": [
         "CAP-010",
         "CAP-011"
+      ]
+    },
+    {
+      "id": "OD14",
+      "ref": "work/cap-002-vitrine-criador/prd.md QA-01",
+      "what": "O @ e os links de posts do criador ficam visíveis para quem ainda não pagou pelo contato?",
+      "owner": "sócios",
+      "blocks": [
+        "CAP-004"
       ]
     }
   ],
@@ -331,6 +344,24 @@
       "id": "D25",
       "what": "Endurecimento antes da CAP-002",
       "decision": "Segundo PRD da CAP-001 (work/cap-001-endurecimento/)",
+      "decided_at": "2026-12-06"
+    },
+    {
+      "id": "D26",
+      "what": "Seguir para CAP-002 e recorte da fatia",
+      "decision": "Capacidade inteira, com mídia kit por links e só a foto de perfil enviada; publicar mostra só a prévia do dono. Descartados: galeria de imagens (escopo), fatia sem mídia kit (vitrine fraca) e página pública antecipada (fica na CAP-004)",
+      "decided_at": "2026-12-06"
+    },
+    {
+      "id": "D27",
+      "what": "PRD CAP-002 aprovado",
+      "decision": "prd.md v1.0; DP-01..DP-12 aprovadas (porte pela maior rede, mínimo com 1 pacote com preço, até 3 nichos, uma cidade-base, sem dados de contato nos textos, faixa fora de 1 mil a 100 mil pausa a vitrine)",
+      "decided_at": "2026-12-06"
+    },
+    {
+      "id": "D28",
+      "what": "Contrato HTTP CAP-002 aprovado",
+      "decision": "contracts.md v1.0 / api-contract.yaml 1.0.0 (foto por URL assinada com validação num segundo passo; PUT do bloco inteiro com última gravação valendo; 409 até confirmar a pausa por sair da faixa; missing calculado pela API). Descartado: multipart na API, que a norma de contrato não aceita",
       "decided_at": "2026-12-06"
     }
   ],
