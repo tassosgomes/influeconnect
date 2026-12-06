@@ -17,7 +17,8 @@
 		-Server
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
-		Referrer-Policy "strict-origin-when-cross-origin"
+		# "?" só define se a aplicação não definiu: preserva o no-referrer das rotas com token
+		?Referrer-Policy "strict-origin-when-cross-origin"
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 	}
 }
@@ -25,7 +26,16 @@
 (structured_log) {
 	log {
 		output stdout
-		format json
+		# remove da URI logada parâmetros sensíveis (links de confirmação/redefinição)
+		format filter {
+			request>uri query {
+				delete token
+				delete email
+			}
+			request>headers>Referer delete
+			request>headers>Cookie delete
+			request>headers>Authorization delete
+		}
 	}
 }
 
@@ -73,7 +83,7 @@ https://homolog.{$APP_DOMAIN} {
 }
 
 # Homologation — API (REST + SignalR WebSockets)
-https://api.homolog.{$APP_DOMAIN} {
+https://api-homolog.{$APP_DOMAIN} {
 	import cloudflare_origin_tls
 	import security_headers
 	import structured_log

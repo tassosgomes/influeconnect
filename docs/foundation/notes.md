@@ -111,7 +111,7 @@ de código, pacotes, gates e layout vêm da skill `dotnet`.
   `WithoutRequiringPositiveResults()` temporariamente — devem ser endurecidas assim que `CAP-001`
   introduzir o primeiro caso de uso e endpoint.
 - **O que permanece pendente fora do código (Fase 0 / plataforma):**
-  - Contratação e provisionamento da VPS Hostinger (job `deploy-vps` no CI permanece desabilitado
+  - Contratação e provisionamento da VPS (dev na Contabo já feito; produção a definir, ver ADR-004) (job `deploy-vps` no CI permanece desabilitado
     com `if: false`).
   - Provisionamento das contas/buckets externos (Cloudflare R2, Sentry, Resend, Stripe, Google
     OAuth) e rotina de backup cifrado com restauração testada.

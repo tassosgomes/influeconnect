@@ -101,6 +101,10 @@ jobs:
           POSTGRES_DB: influeconnect_homolog
           POSTGRES_USER: influeconnect
           POSTGRES_PASSWORD: ci-placeholder-password
+          App__WebBaseUrl: https://homolog.example.invalid
+          Auth__Jwt__SigningKey: ci-placeholder-signing-key-with-at-least-32-bytes
+          SESSION_SECRET: ci-placeholder-session-secret
+          Email__From: CI <ci@example.invalid>
         run: |
           docker compose -f deploy/docker-compose.deploy.yml --profile migrate config --quiet
           docker compose -f deploy/docker-compose.proxy.yml config --quiet

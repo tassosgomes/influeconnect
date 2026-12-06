@@ -1,18 +1,23 @@
-# Plataforma de Deploy — InflueConnect (VPS Hostinger + Cloudflare + GHCR)
+# Plataforma de Deploy — InflueConnect (VPS + Cloudflare + GHCR)
 
 > Documento operacional da plataforma de deploy preparada na branch `chore/plataforma` conforme o
 > [Baseline Arquitetural](../product/architecture-baseline.md) e a [ADR-002](../adr/adr-002.md).
 >
-> **Estado atual:** toda a automação, Compose de produção/homologação, proxy reverso, migrações de
-> deploy e rotina de backup/restauração está pronta no repositório, porém **desligada** até a
-> contratação da VPS Hostinger e provisionamento das contas externas (Cloudflare, R2, GHCR,
-> Sentry, Resend, Stripe, Google).
+> **Estado atual (2026-12-06), conforme a [ADR-004](../adr/adr-004.md):**
+> - **Servidor de desenvolvimento/homologação contratado e endurecido:** VPS **Contabo**
+>   (Ubuntu 24.04, 6 vCPU, 11 GiB, região Europa). Já tem usuário `deploy`, SSH só por chave com
+>   root bloqueado, UFW + DOCKER-USER (80/443 só do Cloudflare), fail2ban, Docker, a estrutura em
+>   `/opt/influeconnect` e os arquivos de ambiente (600). Detalhes e reversão em §6.1.
+> - **Produção:** provedor ainda não contratado (a Hostinger exige compromisso de 24 meses). Os
+>   registros DNS de produção (`@`, `www`, `api`) só são criados quando houver servidor de produção.
+> - A automação de deploy continua **desligada** (`DEPLOY_ENABLED`) até domínio, certificado de
+>   origem, contas externas e segredos do GitHub existirem.
 
 ---
 
 ## 1. Topologia
 
-Produção (`prod`) e homologação (`homolog`) rodam na **mesma VPS Hostinger**, isoladas por:
+Os Composes suportam produção (`prod`) e homologação (`homolog`) na mesma VPS, isoladas por (hoje o servidor Contabo hospeda só a homologação/dev; produção terá servidor próprio, ver ADR-004):
 
 - projetos Docker Compose separados (`influeconnect-prod` e `influeconnect-homolog`);
 - instâncias e volumes PostgreSQL 18 separados (`postgres_data` próprio por projeto, **sem porta exposta ao host**);
@@ -23,7 +28,7 @@ Produção (`prod`) e homologação (`homolog`) rodam na **mesma VPS Hostinger**
 ```mermaid
 flowchart TD
   User["Usuário (Browser / Mobile)"] -->|"HTTPS (TLS Edge)"| CF["Cloudflare (Proxy Laranja ON, Full Strict)"]
-  CF -->|"HTTPS :443 (Origin Cert) / HTTP :80"| FW["VPS Hostinger — UFW + DOCKER-USER (80/443 só IPs Cloudflare; 22 SSH)"]
+  CF -->|"HTTPS :443 (Origin Cert) / HTTP :80"| FW["VPS — UFW + DOCKER-USER (80/443 só IPs Cloudflare; 22 SSH)"]
   FW --> Proxy["influeconnect-proxy (Caddy 2)"]
 
   subgraph ProdEdge["Rede externa: influeconnect-prod-edge"]
@@ -51,7 +56,7 @@ flowchart TD
   Proxy -->|"APP_DOMAIN, www.APP_DOMAIN"| ProdWeb
   Proxy -->|"api.APP_DOMAIN"| ProdApi
   Proxy -->|"homolog.APP_DOMAIN"| HomWeb
-  Proxy -->|"api.homolog.APP_DOMAIN"| HomApi
+  Proxy -->|"api-homolog.APP_DOMAIN"| HomApi
 
   ProdWeb --> ProdApi
   ProdApi --> ProdPg
@@ -77,12 +82,12 @@ O domínio final ainda não está definido e é parametrizado pela variável `AP
 | `www.${APP_DOMAIN}` | `CNAME` → `@` (ou `A`) | Ligado (laranja) | `prod-web:3000` | Produção |
 | `api.${APP_DOMAIN}` | `A` / `AAAA` | Ligado (laranja) | `prod-api:8080` | Produção |
 | `homolog.${APP_DOMAIN}` | `A` / `AAAA` | Ligado (laranja) | `homolog-web:3000` | Homologação |
-| `api.homolog.${APP_DOMAIN}` | `A` / `AAAA` | Ligado (laranja) | `homolog-api:8080` | Homologação |
+| `api-homolog.${APP_DOMAIN}` | `A` / `AAAA` | Ligado (laranja) | `homolog-api:8080` | Homologação |
 
-> [!WARNING]
-> **Atenção crítica sobre `api.homolog.${APP_DOMAIN}` e SSL do Cloudflare:**
-> - No **certificado de origem** (Cloudflare ↔ VPS), o Cloudflare permite múltiplos wildcards gratuitos no mesmo certificado: inclua `${APP_DOMAIN}`, `*.${APP_DOMAIN}` e `*.homolog.${APP_DOMAIN}`.
-> - Na **borda do Cloudflare** (Navegador ↔ Cloudflare), o **Universal SSL gratuito** cobre apenas `${APP_DOMAIN}` e `*.${APP_DOMAIN}` (1º nível) — **não** cobre `api.homolog.${APP_DOMAIN}` (2º nível). Para manter proxy laranja ligado em `api.homolog.${APP_DOMAIN}`, será necessário contratar o **Cloudflare Advanced Certificate Manager** (~US$ 10/mês) **ou** simplificar o registro para 1º nível (ex.: `api-homolog.${APP_DOMAIN}`). Desligar o proxy laranja **não** resolve usando Origin Certificate, pois navegadores não confiam na CA de origem do Cloudflare. Decida isso antes de ativar homologação.
+> [!NOTE]
+> **Decidido em 2026-12-06:** a API de homologação usa `api-homolog.${APP_DOMAIN}` (1º nível). O
+> Universal SSL gratuito do Cloudflare cobre `${APP_DOMAIN}` e `*.${APP_DOMAIN}`, mas não um 2º nível.
+> No certificado de origem, inclua `${APP_DOMAIN}` e `*.${APP_DOMAIN}`.
 
 ### Layout de diretórios na VPS
 
@@ -182,7 +187,7 @@ Conforme [ADR-002](../adr/adr-002.md) e premissas LGPD do baseline:
 | Escopo GitHub | Tipo | Nome | Descrição / Observação |
 |---|---|---|---|
 | Repository | **Variable** | `DEPLOY_ENABLED` | Chave liga/desliga do deploy. Manter ausente ou `false` até a VPS existir; definir `true` somente na ativação final. |
-| Environment `homolog` e `production` | **Secret** | `VPS_HOST` | IP público ou hostname da VPS Hostinger. |
+| Environment `homolog` e `production` | **Secret** | `VPS_HOST` | IP público ou hostname da VPS do ambiente. |
 | Environment `homolog` e `production` | **Secret** | `VPS_PORT` | Porta SSH da VPS (padrão `22`). |
 | Environment `homolog` e `production` | **Secret** | `VPS_USER` | Usuário não-root de deploy na VPS (ex.: `deploy`). |
 | Environment `homolog` e `production` | **Secret** | `VPS_SSH_PRIVATE_KEY` | Chave privada SSH ED25519 dedicada ao GitHub Actions (sem passphrase). |
@@ -241,7 +246,7 @@ Template: [deploy/.env.deploy.example](../../deploy/.env.deploy.example) (`chmod
 | `GOOGLE_CLIENT_ID` | Quando CAP-001+ | Client ID OAuth (homolog) | Client ID OAuth (prod) | `api` (`Authentication__Google__ClientId`) |
 | `GOOGLE_CLIENT_SECRET` | Quando CAP-001+ | Client Secret OAuth (homolog) | Client Secret OAuth (prod) | `api` (`Authentication__Google__ClientSecret`) |
 | `API_BASE_URL` | Sim | `http://api:8080` | `http://api:8080` | `web` (chamadas SSR pela rede interna) |
-| `NEXT_PUBLIC_API_BASE_URL` | Opcional | `https://api.homolog.<dominio>` | `https://api.<dominio>` | `web` (ver Pendência §7.2) |
+| `NEXT_PUBLIC_API_BASE_URL` | Opcional | `https://api-homolog.<dominio>` | `https://api.<dominio>` | `web` (ver Pendência §7.2) |
 
 ### 3.5 VPS — Backup (`/opt/influeconnect/backup/homolog.env` e `/opt/influeconnect/backup/prod.env`)
 
@@ -269,7 +274,7 @@ Template: [deploy/.env.backup.example](../../deploy/.env.backup.example) (`chmod
 
 Execute todos os itens abaixo **antes** de subir qualquer container ou expor a VPS à internet:
 
-- [ ] **Sistema operacional atualizado:** Ubuntu 24.04 LTS (ou Debian 12+) na localização Brasil (São Paulo) na Hostinger; rodar `apt update && apt upgrade -y`.
+- [ ] **Sistema operacional atualizado:** Ubuntu 24.04 LTS (ou Debian 12+) (dev: Contabo; produção: provedor a definir, preferencialmente com região Brasil); rodar `apt update && apt upgrade -y`.
 - [ ] **Usuário não-root dedicado (`deploy`):**
   ```bash
   adduser --disabled-password --gecos "" deploy
@@ -279,12 +284,11 @@ Execute todos os itens abaixo **antes** de subir qualquer container ou expor a V
   # para /home/deploy/.ssh/authorized_keys com chmod 600 e chown deploy:deploy
   ```
   > Nota: o grupo `docker` equivale a privilégio administrativo sobre containers; restrinja o acesso à conta `deploy` apenas às chaves autorizadas.
-- [ ] **SSH endurecido (`/etc/ssh/sshd_config.d/99-hardening.conf`):**
+- [ ] **SSH endurecido (`/etc/ssh/sshd_config.d/01-influeconnect-hardening.conf`):** o prefixo `01` é obrigatório: o sshd usa o primeiro valor lido e o `50-cloud-init.conf` pode religar a senha. Também grave `ssh_pwauth: false` em `/etc/cloud/cloud.cfg.d/99-influeconnect-ssh.cfg`. Antes de `PermitRootLogin no`, dê sudo sem senha ao `deploy` (`/etc/sudoers.d/90-influeconnect-deploy`, validado com `visudo -cf`).
   ```text
   PermitRootLogin no
   PasswordAuthentication no
   KbdInteractiveAuthentication no
-  ChallengeResponseAuthentication no
   PubkeyAuthentication yes
   AuthenticationMethods publickey
   MaxAuthTries 3
@@ -363,7 +367,7 @@ Siga esta ordem exata para ativar a plataforma com segurança:
 
 ### Fase 1 — Provisionar e endurecer a VPS
 
-1. Contrate a VPS Hostinger (preferencialmente região Brasil / São Paulo; mínimo recomendado para `prod` + `homolog` juntos: 2 vCPU, 4 GB RAM, 40+ GB SSD).
+1. Contrate a VPS do ambiente (dev: Contabo, já contratada; produção: provedor a definir, preferencialmente região Brasil; mínimo recomendado por ambiente: 2 vCPU, 4 GB RAM, 40+ GB SSD).
 2. Execute integralmente o **Checklist de Endurecimento (§4)**.
 3. Instale Docker Engine + Docker Compose plugin oficial (`docker compose version`) e GnuPG (`gpg --version`).
 
@@ -375,7 +379,7 @@ Siga esta ordem exata para ativar a plataforma com segurança:
    - `${APP_DOMAIN}`
    - `*.${APP_DOMAIN}`
    - `*.homolog.${APP_DOMAIN}`
-4. Resolva a decisão sobre `api.homolog.${APP_DOMAIN}` no Universal SSL (ver alerta na **§1**).
+4. Use `api-homolog.${APP_DOMAIN}` para a API de homologação (decidido; ver **§1**).
 5. Em **R2 Object Storage**:
    - Crie buckets separados (conforme baseline AB7):
      - `influeconnect-files-homolog` e `influeconnect-files-prod` (arquivos da aplicação, privados);
@@ -434,7 +438,7 @@ Siga esta ordem exata para ativar a plataforma com segurança:
 1. Faça um merge na `main` (ou re-execute o workflow `CI` na `main`) e acompanhe `publish-images` → `deploy-homolog`.
 2. Valide homologação externamente via Cloudflare:
    - `https://homolog.${APP_DOMAIN}/api/health/live` e `/api/health/ready`
-   - `https://api.homolog.${APP_DOMAIN}/health/live` e `/health/ready`
+   - `https://api-homolog.${APP_DOMAIN}/health/live` e `/health/ready`
 3. Instale e ative os timers de backup na VPS (ver **§6.1**).
 4. **Condição obrigatória da ADR-002 antes de produção:** execute um ciclo real de backup de `homolog` para o R2 (`sudo systemctl start influeconnect-backup@homolog.service`) e um teste real de **restauração** em um container Postgres descartável usando a chave privada do cofre, comprovando a leitura dos 9 schemas.
 5. Dispare o workflow **Deploy Production** (`workflow_dispatch`) informando o SHA completo validado em homologação, aprove o gate no environment `production` e valide os endpoints de produção.
@@ -526,9 +530,25 @@ bash scripts/backup/test-backup-restore.sh
    Atualmente `AllowedHosts` está como `"*"` e não há política de CORS configurada. Quando SignalR ou chamadas diretas do browser para `api.${APP_DOMAIN}` entrarem, configurar `AllowedHosts` e `Cors:AllowedOrigins` por variável de ambiente.
 4. **Readiness probe real na Web (`web/src/app/api/health/ready/route.ts`):**
    Atualmente retorna `{ "status": "Healthy" }` estático. Quando a web consumir a API, evoluir `/api/health/ready` para verificar conectividade leve com `API_BASE_URL/health/live` (ou manter separado conforme necessidade de degradação).
-5. **Variáveis externas ainda não consumidas na Fase 0:**
-   `Storage__*`, `Email__*`, `Stripe__*` e `Authentication__Google__*` já estão mapeadas em [deploy/docker-compose.deploy.yml](../../deploy/docker-compose.deploy.yml), prontas para serem lidas quando CAP-001+ implementarem os respectivos módulos.
-6. **Subdomínio `api.homolog.${APP_DOMAIN}` vs Universal SSL do Cloudflare:**
-   Decidir antes da ativação entre contratar o Advanced Certificate Manager do Cloudflare ou ajustar o hostname de homologação da API para 1º nível (`api-homolog.${APP_DOMAIN}`) no DNS e no `Caddyfile`.
+5. **Variáveis da CAP-001 alinhadas (2026-12-06):** `deploy/docker-compose.deploy.yml` passa `App__WebBaseUrl`, `Auth__Jwt__*` e `Google__ClientIds` à `api`; `App__WebBaseUrl`, `Email__Mode` (padrão `resend`), `Email__From` e `RESEND_API_KEY` ao `worker`; `SESSION_SECRET` e `NEXT_PUBLIC_GOOGLE_CLIENT_ID` à `web`. As obrigatórias usam `${VAR:?}` e o compose falha explicitamente se faltarem. O Caddy preserva o `Referrer-Policy: no-referrer` da aplicação (`?Referrer-Policy`) e remove `token`, `email`, `Referer`, `Cookie` e `Authorization` dos logs. `Storage__*` e `Stripe__*` seguem mapeadas para capacidades futuras.
+6. **Subdomínio da API de homologação:** decidido `api-homolog.${APP_DOMAIN}` (2026-12-06), já refletido no `Caddyfile`.
 7. **Validação jurídica (OD8 / AB4) e estado da fundação:**
    Política de retenção LGPD (AB4) e validação jurídica (OD8) bloqueiam o lançamento em produção. `docs/product/flow-state.json` permanece com `foundation.platform_ready = false` até a VPS e os backups reais no R2 estarem ativos e verificados.
+
+## 6.1 Servidor de desenvolvimento (Contabo) — estado em 2026-12-06
+
+Configurado por chave SSH, sem uso de senha, e verificado depois de um reboot:
+
+| Item | Estado |
+|---|---|
+| Sistema | Ubuntu 24.04.5, kernel 6.8.0-155, fuso America/Sao_Paulo, `unattended-upgrades` só para segurança, sem reboot automático |
+| Acesso | Usuário `deploy` (grupos `sudo` e `docker`, sudo sem senha em `/etc/sudoers.d/90-influeconnect-deploy`), chaves admin e GitHub (esta com `no-pty`, sem forwarding) |
+| SSH | `01-influeconnect-hardening.conf`: só chave, `PermitRootLogin no`, `AllowUsers deploy`, `MaxAuthTries 3`; senha do cloud-init neutralizada |
+| Firewall | UFW deny incoming, `limit 22/tcp`, 80/443 só das faixas do Cloudflare; DOCKER-USER em `/etc/ufw/after*.rules`; atualizar faixas com `/usr/local/sbin/influeconnect-firewall-cloudflare.sh` |
+| fail2ban | jail `sshd` (5 falhas em 10 min, ban de 1 h) |
+| Docker | Engine + Compose pelo repositório oficial, log rotation, `live-restore`, `no-new-privileges`; redes `-prod-edge` e `-homolog-edge` |
+| Arquivos | `/opt/influeconnect` (dono `deploy`); `.env` de cada ambiente com permissão 600 e segredos próprios gerados por ambiente |
+| Backup | unidades `influeconnect-backup@.service/.timer` instaladas e **desabilitadas** até a chave GPG pública existir |
+
+**Reversão:** SSH com `/root/ssh-rollback.sh` (via `sudo` como `deploy`) ou console VNC da Contabo;
+firewall com `ufw disable` e restauração de `/etc/ufw/after*.rules.influeconnect.orig`.
