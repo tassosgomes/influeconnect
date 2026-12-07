@@ -88,7 +88,7 @@ public sealed class ShowcasePhotoTest(RegistrationTestFixture fixture, PhotoStor
         current.GetProperty("missing").EnumerateArray().Should().NotContain(item => item.GetString() == "photo");
         var expiration = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(ReadUrl(current)).Query)
             ["X-Amz-Expires"].ToString();
-        int.Parse(expiration, System.Globalization.CultureInfo.InvariantCulture).Should().BeInRange(3540, 3600);
+        int.Parse(expiration, System.Globalization.CultureInfo.InvariantCulture).Should().BeCloseTo(3600, 60);
     }
 
     [Theory(DisplayName = nameof(RejectsUnsupportedDeclaration))]

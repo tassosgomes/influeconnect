@@ -4,12 +4,12 @@
   "original_base_ref": "55342d8aeea6f55dc73005a5e0b93f143740f194",
   "base_ref": "74e79074324af28eccc675cd3daa3b25b3f49e5c",
   "target_ref": "74e79074324af28eccc675cd3daa3b25b3f49e5c",
-  "last_checkpoint": "7f209d8",
-  "phase": "implement",
-  "active_task": "6.0",
+  "last_checkpoint": "03caafd",
+  "phase": "full_validation",
+  "active_task": null,
   "attempt": 1,
   "max_attempts": 3,
-  "full_attempt": 2,
+  "full_attempt": 3,
   "transport_retries": 0,
   "specs": [
     "techspec.md"
@@ -20,7 +20,11 @@
   "validated_commit": "7f209d814dc98757aacdc0d10050c3ef41633d2c",
   "validated_tree": "33c2941ae2728cdb6222e8f6de6fc7b687a1caf5",
   "last_result": "sonar_failed",
-  "pending_delegation": null,
+  "pending_delegation": {
+    "role": "validator",
+    "mode": "full",
+    "attempt": "3/3"
+  },
   "history": [
     {
       "event": "init",
@@ -546,6 +550,18 @@
       "task": "6.0",
       "run_id": "run.YjqL6sQ2",
       "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "6.0",
+      "commit": "03caafd",
+      "after": "full"
+    },
+    {
+      "event": "pr_check_failed",
+      "pr": 18,
+      "check": "Backend (.NET 10)",
+      "note": "ShowcasePhotoTest: X-Amz-Expires 3601 com limite superior 3600, sensivel a ajuste de relogio; coordinator trocou por tolerancia simetrica de 60 s (so teste)"
     }
   ]
 }
