@@ -2,7 +2,7 @@
   --field-height: 3.25rem;
 }
 
-.intro, .summary p, .warning {
+.intro, .summary p {
   font-size: .9375rem;
   line-height: 1.375rem;
 }
@@ -42,7 +42,7 @@
   gap: .5rem;
 }
 
-.card h2 svg, .warning svg {
+.card h2 svg {
   flex: none;
   width: 1.25rem;
   height: 1.25rem;
@@ -111,25 +111,11 @@
 
 .remove:hover { text-decoration: underline; }
 
-.summaryStatus:has(.summary) { margin-block-start: 1.25rem; }
-
 .summary { padding-block: 1.25rem; }
 
 .summary h2 { margin-block-end: .375rem; }
 
-.warning {
-  display: flex;
-  align-items: flex-start;
-  gap: .75rem;
-  margin-block-start: 1.25rem;
-  padding: 1rem;
-  border-radius: 1rem;
-  background: #fff4d8;
-  color: var(--ink);
-}
-
-.warning svg { color: #865600; }
-.warning p { margin-block-start: .25rem; }
+.rangeStatus:not(:empty) { margin-block-start: 1.25rem; }
 
 .errorNotice {
   padding: .75rem 1rem;

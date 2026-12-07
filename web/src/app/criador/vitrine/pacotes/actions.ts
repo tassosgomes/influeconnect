@@ -12,7 +12,7 @@ const unavailable = "Não foi possível salvar a alteração. Tente novamente.";
 const packageIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export type PackageFormState = { error?: string; fields?: Record<string, string[]> };
-export type PackageActionState = { error?: string; updated?: "pause" | "reactivate" | "delete" };
+export type PackageActionState = { error?: string; publishedMinimum?: true; updated?: "pause" | "reactivate" | "delete" };
 
 export async function saveShowcasePackage(id: string | null, _previous: PackageFormState, form: FormData): Promise<PackageFormState> {
   if (id !== null && !packageIdPattern.test(id)) return { error: "Este pacote não está mais disponível." };
@@ -48,6 +48,7 @@ export async function changeShowcasePackage(_previous: PackageActionState, form:
     ? await sendPackageRequest(path, "DELETE")
     : await sendPackageRequest(`${path}/${operation}`, "POST");
 
+  if (problem?.code === "CREATORS_PUBLISHED_MINIMUM_REQUIRED") return { publishedMinimum: true };
   return problem ? { error: packageError(problem) } : { updated: operation };
 }
 

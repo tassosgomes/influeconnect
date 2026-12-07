@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -80,5 +81,48 @@ public abstract class ShowcaseEditingTestBase(RegistrationTestFixture fixture) :
         problem.GetProperty("code").GetString().Should().Be(code);
         problem.GetProperty("traceId").GetString().Should().NotBeNullOrEmpty();
         return problem;
+    }
+
+    protected async Task<HttpResponseMessage[]> RunShowcaseWritesUnderContentionAsync(
+        Func<Task<HttpResponseMessage>> firstWrite, Func<Task<HttpResponseMessage>> secondWrite)
+    {
+        await using var scope = Fixture.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CreatorsDbContext>();
+        await using var transaction = await db.Database.BeginTransactionAsync(Cancellation);
+        await db.Database.ExecuteSqlRawAsync("SELECT id FROM creators.showcases FOR UPDATE", Cancellation);
+
+        var first = firstWrite();
+        var second = secondWrite();
+        try
+        {
+            await WaitForConcurrentWritersAsync();
+        }
+        finally
+        {
+            await transaction.CommitAsync(Cancellation);
+        }
+
+        return await Task.WhenAll(first, second);
+    }
+
+    private async Task WaitForConcurrentWritersAsync()
+    {
+        await using var scope = Fixture.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CreatorsDbContext>();
+        var timer = Stopwatch.StartNew();
+        do
+        {
+            var waiting = await db.Database.SqlQueryRaw<int>(
+                """SELECT count(*)::integer AS "Value" FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query LIKE '%showcase%'""")
+                .SingleAsync(Cancellation);
+            if (waiting >= 2)
+            {
+                return;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(25), Cancellation);
+        } while (timer.Elapsed < TimeSpan.FromSeconds(5));
+
+        Assert.Fail("Both requests must wait on the held showcase lock.");
     }
 }

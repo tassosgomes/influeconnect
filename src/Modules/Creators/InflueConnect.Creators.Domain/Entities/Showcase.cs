@@ -9,8 +9,6 @@ public sealed partial class Showcase : AggregateRoot
 {
     private const string Draft = "draft";
 
-    private static readonly IReadOnlyList<string> DraftMissing = Array.AsReadOnly(
-        new[] { "publicName", "photo", "bio", "network", "baseCity", "mainNiche", "activePackage" });
     private readonly List<ShowcaseNetwork> _networks = [];
     private readonly List<ShowcaseNiche> _niches = [];
     private readonly List<ShowcasePackage> _packages = [];
@@ -35,63 +33,96 @@ public sealed partial class Showcase : AggregateRoot
     public DateTimeOffset UpdatedAt { get; private set; }
     public IReadOnlyList<ShowcasePackage> Packages => _packages.AsReadOnly();
     public IReadOnlyList<ShowcaseNetwork> Networks => _networks.AsReadOnly();
-    public IReadOnlyList<string> Missing => DraftMissing.Where(item => item switch
-    {
-        "publicName" => PublicName is null,
-        "bio" => Bio is null,
-        "photo" => PhotoKey is null,
-        "network" => _networks.Count == 0,
-        "baseCity" => MunicipalityCode is null,
-        "mainNiche" => MainNicheId is null,
-        "activePackage" => !_packages.Any(package => package.IsActive),
-        _ => true
-    }).ToArray();
+    public IReadOnlyList<string> Missing => Minimum.GetMissing();
 
     public string? Size
     {
         get
         {
             var largest = _networks.Count == 0 ? 0 : _networks.Max(network => network.DeclaredFollowers);
-            return largest switch
-            {
-                >= MinFollowers and < MicroFollowers => "nano",
-                >= MicroFollowers and <= MaxFollowers => "micro",
-                _ => null
-            };
+            return GetSize(largest);
         }
     }
 
     public bool FollowersInRange => Size is not null;
 
-    public void ApplyPhoto(PhotoAttempt attempt, PhotoUpload upload, DateTimeOffset now)
+    public Result ApplyPhoto(PhotoAttempt attempt, PhotoUpload upload, DateTimeOffset now)
     {
+        if (ValidatePublishedMinimum(Minimum with { Photo = true }) is { } error)
+        {
+            return Result.Failure(error);
+        }
+
         RaiseEvent(new ShowcasePhotoReplaced(PhotoKey, upload.Key));
         PhotoKey = attempt.Key;
         PhotoUpdatedAt = now;
         RecordEdit(now);
         upload.MarkUsed(now);
+        return Result.Success();
     }
 
-    public void SaveProfile(ShowcaseProfile profile, DateTimeOffset now)
+    public Result<bool> SaveProfile(ShowcaseProfile profile, DateTimeOffset now)
     {
+        if (ValidatePublishedMinimum(Minimum with { PublicName = true, Bio = true }) is { } error)
+        {
+            return Result.Failure<bool>(error);
+        }
+
         if (Status == Published && PublicName == profile.PublicName && Bio == profile.Bio)
         {
-            return;
+            return Result.Success(false);
         }
 
         PublicName = profile.PublicName;
         Bio = profile.Bio;
         RecordEdit(now);
+        return Result.Success(true);
     }
 
-    public Result<bool> SaveNetworks(ShowcaseNetworkList replacement, DateTimeOffset now)
+    public Result<bool> SaveNetworks(ShowcaseNetworkList replacement, DateTimeOffset now, bool confirmPause = false)
     {
+        if (ValidatePublishedMinimum(Minimum with { Network = replacement.Networks.Count > 0 }) is { } error)
+        {
+            return Result.Failure<bool>(error);
+        }
+
         if (_packages.Any(package => replacement.Networks.All(item => item.Network != package.Network)))
         {
             return Result.Failure<bool>(Error.BusinessRule(
                 "CREATORS_NETWORK_IN_USE", "The network is used by one or more packages."));
         }
 
+        var pauseRequired = Status == Published
+            && GetSize(replacement.Networks.Max(item => item.DeclaredFollowers)) is null;
+        if (pauseRequired && !confirmPause)
+        {
+            return Result.Failure<bool>(Error.Conflict(
+                "CREATORS_PAUSE_CONFIRMATION_REQUIRED", "Saving these networks will pause the showcase."));
+        }
+
+        var changed = ReplaceNetworks(replacement, now);
+        if (pauseRequired)
+        {
+            return Pause(now);
+        }
+
+        if (changed)
+        {
+            RecordEdit(now);
+        }
+
+        return Result.Success(changed);
+    }
+
+    private static string? GetSize(int largest) => largest switch
+    {
+        >= MinFollowers and < MicroFollowers => "nano",
+        >= MicroFollowers and <= MaxFollowers => "micro",
+        _ => null
+    };
+
+    private bool ReplaceNetworks(ShowcaseNetworkList replacement, DateTimeOffset now)
+    {
         var changed = false;
         foreach (var existing in _networks.ToArray())
         {
@@ -123,12 +154,7 @@ public sealed partial class Showcase : AggregateRoot
             changed = true;
         }
 
-        if (changed)
-        {
-            RecordEdit(now);
-        }
-
-        return Result.Success(changed);
+        return changed;
     }
 
     public Result<bool> SavePositioning(
@@ -141,6 +167,11 @@ public sealed partial class Showcase : AggregateRoot
         {
             return Result.Failure<bool>(
                 Error.BusinessRule("CREATORS_NICHE_NOT_AVAILABLE", "The niche is not available."));
+        }
+
+        if (ValidatePublishedMinimum(Minimum with { BaseCity = true, MainNiche = true }) is { } error)
+        {
+            return Result.Failure<bool>(error);
         }
 
         if (MunicipalityCode == positioning.MunicipalityCode && MainNicheId == positioning.MainNicheId

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { EmailConfirmationBanner } from "../../email-confirmation-banner";
 import type { Showcase } from "../showcase-api";
 import { mediaKitPath, networksPath, packagesPath, positioningPath, previewPath, profilePath } from "../showcase-paths";
-import { networkLabels } from "./network-fields.mts";
+import { FollowerRangeNotice } from "./follower-range-notice";
+import { followerRangeIssue, formatFollowers, largestNetwork, networkLabels } from "./network-fields.mts";
 import { PauseShowcaseButton, PublishShowcaseButton, ShowcaseBottomLink } from "./publication-controls";
 import styles from "./publication.module.css";
 import { followerRangeHelp, missingShowcaseItems, showcaseSteps } from "./showcase-steps";
@@ -14,7 +15,8 @@ function panelCopy(showcase: Showcase, unconfirmedEmail?: string) {
     return ["Publicada", "Anunciantes ainda não veem as vitrines. Mudanças valem assim que você salva."];
   }
   if (showcase.status === "paused") {
-    return ["Pausada", showcase.followersInRange ? "Nada foi apagado. Publique de novo quando quiser." : followerRangeHelp];
+    return ["Pausada", showcase.followersInRange ? "Nada foi apagado. Publique de novo quando quiser."
+      : "Nada foi apagado e você pode continuar editando."];
   }
   if (showcase.missing.length) {
     const count = showcase.missing.length;
@@ -35,12 +37,27 @@ export function ShowcaseProgress({ showcase, unconfirmedEmail }: { showcase: Sho
   const next = items[0];
   const [title, description] = panelCopy(showcase, unconfirmedEmail);
   const published = showcase.status === "published";
+  const outsideRange = showcase.status === "paused" && !showcase.followersInRange
+    ? largestNetwork(showcase.networks) : undefined;
+  const steps = outsideRange ? [
+    ...showcaseSteps.filter((step) => step.href === networksPath),
+    ...showcaseSteps.filter((step) => step.href !== networksPath),
+  ] : showcaseSteps;
 
   return (
     <>
       <h1>{title}</h1>
       {showcase.status === "draft" && <p className="creator-sr-only">Situação: Rascunho.</p>}
       <p>{description}</p>
+      {outsideRange && (
+        <div className={styles.pauseReason}>
+          <FollowerRangeNotice title={followerRangeIssue(outsideRange.declaredFollowers) === "above"
+            ? "Seus seguidores passaram de 100 mil" : "Sua maior rede tem menos de 1 mil seguidores"}>
+            <p>O InflueConnect é para criadores com 1 mil a 100 mil seguidores na maior rede. Se o número estiver errado, corrija para publicar.</p>
+            <Link className="text-action auth-link" href={networksPath}>Corrigir seguidores</Link>
+          </FollowerRangeNotice>
+        </div>
+      )}
       {!published && next && (
         <ul className="creator-card creator-steps" aria-label="Itens que faltam para publicar">
           {items.map(item => <StepRow key={item.field} title={item.title} description={item.detail}
@@ -49,7 +66,11 @@ export function ShowcaseProgress({ showcase, unconfirmedEmail }: { showcase: Sho
       )}
       {unconfirmedEmail && <EmailConfirmationBanner publicationEmail={unconfirmedEmail} />}
       <ul className="creator-card creator-steps" aria-label="Etapas da vitrine">
-        {showcaseSteps.map((step) => {
+        {steps.map((step) => {
+          if (outsideRange && step.href === networksPath) {
+            return <StepRow key={step.href} title={step.title} state="pending" href={step.href}
+              description={`${formatFollowers(outsideRange.declaredFollowers)} no ${networkLabels[outsideRange.network]}, fora da faixa`} />;
+          }
           const done = step.required.filter(field => !showcase.missing.includes(field));
           if (!published && !done.length) return null;
           const detail = stepDetails(showcase, step.href);
@@ -60,12 +81,12 @@ export function ShowcaseProgress({ showcase, unconfirmedEmail }: { showcase: Sho
         <StepRow title="Mídia kit" description={showcase.mediaKit.works.length ? worksSummary(showcase) : "Opcional, ajuda a convencer"}
           state={showcase.mediaKit.works.length || showcase.mediaKit.audience ? "complete" : "optional"} href={mediaKitPath} />
       </ul>
-      {published ? <PauseShowcaseButton /> : !unconfirmedEmail && (
+      {published ? <PauseShowcaseButton /> : !unconfirmedEmail && !outsideRange && (
         <div className="creator-panel-preview">
           <Link className="text-action auth-link" href={previewPath}>Ver prévia</Link>
         </div>
       )}
-      {published || unconfirmedEmail ? <ShowcaseBottomLink href={previewPath} label="Ver prévia" />
+      {published || unconfirmedEmail || outsideRange ? <ShowcaseBottomLink href={previewPath} label="Ver prévia" />
         : next ? <ShowcaseBottomLink href={next.href} label={next.action} />
         : !showcase.followersInRange ? <ShowcaseBottomLink href={networksPath} label="Revisar redes" />
         : <PublishShowcaseButton paused={showcase.status === "paused"} />}

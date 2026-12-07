@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
-import type { ShowcasePackage } from "../../showcase-api";
-import { mediaKitPath, packagesPath } from "../../showcase-paths";
+import type { Showcase, ShowcasePackage } from "../../showcase-api";
+import { mediaKitPath, packagesPath, showcasePath } from "../../showcase-paths";
 import { networkLabels } from "../network-fields.mts";
 import { NetworkIcon } from "../network-icon";
+import { PublicationDialogActions, usePauseForPublishedMinimum } from "../pause-for-published-minimum";
 import { ShowcaseDialog } from "../showcase-dialog";
 import dialogStyles from "../unsaved-showcase.module.css";
 import { changeShowcasePackage, type PackageActionState } from "./actions";
@@ -14,28 +15,33 @@ import styles from "./showcase-packages.module.css";
 
 const newPackagePath = `${packagesPath}/novo`;
 
-export function ShowcasePackageList({ packages }: { packages: ShowcasePackage[] }) {
+export function ShowcasePackageList({ packages, status }: { packages: ShowcasePackage[]; status: Showcase["status"] }) {
   const [state, action, pending] = useActionState(changeShowcasePackage, {} as PackageActionState);
   const [deleting, setDeleting] = useState<{ item: ShowcasePackage; openedAfter: PackageActionState } | null>(null);
+  const [dismissedMinimum, setDismissedMinimum] = useState<PackageActionState>();
+  const minimum = state.publishedMinimum && state !== dismissedMinimum;
+  const pause = usePauseForPublishedMinimum("packages");
   const heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
-  const cancelDelete = useRef<HTMLButtonElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
   const empty = packages.length === 0;
 
   useEffect(() => {
-    if (deleting) {
-      dialog.current?.showModal();
-      cancelDelete.current?.focus();
+    if (deleting || minimum) {
+      if (!dialog.current?.open) dialog.current?.showModal();
+      back.current?.focus();
     }
-  }, [deleting]);
+  }, [deleting, minimum]);
 
   useEffect(() => {
     if (state.updated === "delete") dialog.current?.close();
   }, [state]);
 
-  function closeDelete() {
+  function closeDialog() {
     setDeleting(null);
+    setDismissedMinimum(state);
+    pause.clearError();
     const destination = trigger.current?.isConnected ? trigger.current : heading.current;
     destination?.focus();
   }
@@ -52,7 +58,8 @@ export function ShowcasePackageList({ packages }: { packages: ShowcasePackage[] 
       <h1 ref={heading} tabIndex={-1}>O que você oferece?</h1>
       <p className={styles.intro}>
         {empty ? "Crie ao menos um pacote para publicar."
-          : "Até 10 pacotes, com preços de referência. Combine o valor final com o anunciante."}
+          : status === "draft" ? "Até 10 pacotes, com preços de referência. Combine o valor final com o anunciante."
+          : "Você pode ter até 10 pacotes. O valor final é combinado direto com o anunciante."}
       </p>
       {state.error && !deleting && <p className={styles.error} role="alert">{state.error}</p>}
       <p role="status" className="creator-sr-only">
@@ -68,7 +75,7 @@ export function ShowcasePackageList({ packages }: { packages: ShowcasePackage[] 
           <ul className={styles.list} aria-label="Pacotes da vitrine">
             {packages.map((item) => (
               <PackageRow key={item.id} item={item} pending={pending}
-                onChange={(operation) => change(item.id, operation)}
+                onChange={(operation, source) => { trigger.current = source; change(item.id, operation); }}
                 onDelete={(source) => { trigger.current = source; setDeleting({ item, openedAfter: state }); }} />
             ))}
           </ul>
@@ -85,23 +92,35 @@ export function ShowcasePackageList({ packages }: { packages: ShowcasePackage[] 
       )}
       <div className="creator-action">
         <div className="creator-action-inner">
-          {empty
+          {status !== "draft" ? <Link className="button" href={showcasePath}>Voltar para minha vitrine</Link>
+            : empty
             ? <Link className="button" href={newPackagePath}>Criar primeiro pacote</Link>
             : <Link className="button" href={mediaKitPath}>Continuar: mídia kit</Link>}
         </div>
       </div>
-      <ShowcaseDialog dialog={dialog} title={`Excluir "${deleting?.item.title ?? ""}"?`}
-        description="Não dá para desfazer. Se for só uma pausa, use Pausar."
-        onClose={closeDelete} pending={pending}>
-        {state.error && deleting && deleting.openedAfter !== state && <p className={styles.error} role="alert">{state.error}</p>}
-        <div className={dialogStyles.dialogActions}>
-          <button type="button" ref={cancelDelete} className={dialogStyles.leave} disabled={pending}
-            onClick={() => dialog.current?.close()}>Cancelar</button>
-          <button type="button" className={dialogStyles.danger} disabled={pending || !deleting}
-            onClick={() => { if (deleting) change(deleting.item.id, "delete"); }}>
-            {pending ? "Excluindo…" : "Excluir pacote"}
-          </button>
-        </div>
+      <ShowcaseDialog dialog={dialog}
+        title={minimum ? "Este é seu único pacote ativo" : `Excluir "${deleting?.item.title ?? ""}"?`}
+        description={minimum ? "A vitrine publicada precisa de ao menos um. Crie outro pacote ou pause a vitrine antes."
+          : "Não dá para desfazer. Se for só uma pausa, use Pausar."}
+        onClose={closeDialog} pending={pending || pause.pending}>
+        {minimum ? (
+          <PublicationDialogActions back={back} close={() => dialog.current?.close()} pending={pause.pending} error={pause.error}>
+            <button type="button" className="button" disabled={pause.pending}
+              onClick={() => pause.pause(() => dialog.current?.close())}>{pause.pending ? "Pausando…" : "Pausar vitrine"}</button>
+          </PublicationDialogActions>
+        ) : (
+          <>
+            {state.error && deleting && deleting.openedAfter !== state && <p className={styles.error} role="alert">{state.error}</p>}
+            <div className={dialogStyles.dialogActions}>
+              <button type="button" ref={back} className={dialogStyles.leave} disabled={pending}
+                onClick={() => dialog.current?.close()}>Cancelar</button>
+              <button type="button" className={dialogStyles.danger} disabled={pending || !deleting}
+                onClick={() => { if (deleting) change(deleting.item.id, "delete"); }}>
+                {pending ? "Excluindo…" : "Excluir pacote"}
+              </button>
+            </div>
+          </>
+        )}
       </ShowcaseDialog>
     </>
   );
@@ -110,7 +129,7 @@ export function ShowcasePackageList({ packages }: { packages: ShowcasePackage[] 
 function PackageRow({ item, pending, onChange, onDelete }: {
   item: ShowcasePackage;
   pending: boolean;
-  onChange: (operation: "pause" | "reactivate") => void;
+  onChange: (operation: "pause" | "reactivate", source: HTMLElement) => void;
   onDelete: (source: HTMLElement) => void;
 }) {
   const details = useRef<HTMLDetailsElement>(null);
@@ -148,7 +167,10 @@ function PackageRow({ item, pending, onChange, onDelete }: {
           </summary>
           <div className={styles.actionOptions}>
             <Link href={`${packagesPath}/${item.id}`}>Editar</Link>
-            <button type="button" disabled={pending} onClick={() => { closeMenu(); onChange(paused ? "reactivate" : "pause"); }}>
+            <button type="button" disabled={pending} onClick={() => {
+              closeMenu();
+              if (more.current) onChange(paused ? "reactivate" : "pause", more.current);
+            }}>
               {paused ? "Reativar" : "Pausar"}
             </button>
             <button type="button" disabled={pending} onClick={() => {

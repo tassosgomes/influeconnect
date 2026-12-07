@@ -27,10 +27,10 @@ internal static class ShowcasePackageEndpoints
         packages.MapPut("/{packageId:guid}", UpdateAsync).WithName("updatePackage")
             .Produces<ShowcasePackageOutput>().ProducesProblem(400).ProducesProblem(422);
         packages.MapPost("/{packageId:guid}/pause", PauseAsync).WithName("pausePackage")
-            .Produces<ShowcasePackageOutput>();
+            .Produces<ShowcasePackageOutput>().ProducesProblem(422);
         packages.MapPost("/{packageId:guid}/reactivate", ReactivateAsync).WithName("reactivatePackage")
             .Produces<ShowcasePackageOutput>();
-        packages.MapDelete("/{packageId:guid}", DeleteAsync).WithName("deletePackage").Produces(204);
+        packages.MapDelete("/{packageId:guid}", DeleteAsync).WithName("deletePackage").Produces(204).ProducesProblem(422);
     }
 
     private static async Task<IResult> CreateAsync(

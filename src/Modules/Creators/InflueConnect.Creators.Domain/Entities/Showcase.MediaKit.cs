@@ -16,6 +16,11 @@ public sealed partial class Showcase
             return Result.Failure<bool>(result.Error);
         }
 
+        if (ValidatePublishedMinimum(Minimum) is { } error)
+        {
+            return Result.Failure<bool>(error);
+        }
+
         var replacement = result.Value;
         if (replacement is null ? MediaKit is null : MediaKit?.Matches(replacement) == true)
         {

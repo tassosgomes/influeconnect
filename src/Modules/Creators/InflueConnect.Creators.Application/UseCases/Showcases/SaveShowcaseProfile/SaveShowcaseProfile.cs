@@ -26,9 +26,17 @@ public sealed class SaveShowcaseProfile(
             return Result.Failure<ShowcaseOutput>(profile.Error);
         }
 
-        showcase.SaveProfile(profile.Value, clock.GetShowcaseTimestamp());
-        showcases.MarkProfileUpdated(showcase);
-        await unitOfWork.CommitAsync(cancellationToken);
+        var saved = showcase.SaveProfile(profile.Value, clock.GetShowcaseTimestamp());
+        if (saved.IsFailure)
+        {
+            return Result.Failure<ShowcaseOutput>(saved.Error);
+        }
+
+        if (saved.Value)
+        {
+            showcases.MarkProfileUpdated(showcase);
+            await unitOfWork.CommitAsync(cancellationToken);
+        }
         await transaction.CommitAsync(cancellationToken);
         return Result.Success(await outputReader.ReadAsync(showcase, cancellationToken));
     }

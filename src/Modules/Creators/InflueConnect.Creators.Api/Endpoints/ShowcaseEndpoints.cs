@@ -40,7 +40,7 @@ internal static class ShowcaseEndpoints
         showcase.MapPut("/networks", SaveNetworksAsync).WithName("saveShowcaseNetworks")
             .Produces<ShowcaseResponse>()
             .ProducesProblem(400).ProducesProblem(401).ProducesProblem(403).ProducesProblem(404)
-            .ProducesProblem(422).ProducesProblem(500);
+            .ProducesProblem(409).ProducesProblem(422).ProducesProblem(500);
         showcase.MapPut("/positioning", SavePositioningAsync).WithName("saveShowcasePositioning")
             .Produces<ShowcaseResponse>()
             .ProducesProblem(400).ProducesProblem(401).ProducesProblem(403).ProducesProblem(404)
@@ -82,7 +82,7 @@ internal static class ShowcaseEndpoints
     {
         var networks = request.Networks?.Select(item => item is null
             ? null : new ShowcaseNetworkInput(item.Network, item.Handle, item.DeclaredFollowers)).ToArray();
-        var result = await useCase.ExecuteAsync(new(AccountSubject.Read(context.User), networks), cancellationToken);
+        var result = await useCase.ExecuteAsync(new(AccountSubject.Read(context.User), networks, request.ConfirmPause), cancellationToken);
         return ToShowcaseResult(result, context);
     }
 

@@ -26,7 +26,7 @@ public sealed class SaveShowcaseNetworks(
             return Result.Failure<ShowcaseOutput>(networks.Error);
         }
 
-        var saved = showcase.SaveNetworks(networks.Value, clock.GetShowcaseTimestamp());
+        var saved = showcase.SaveNetworks(networks.Value, clock.GetShowcaseTimestamp(), input.ConfirmPause);
         if (saved.IsFailure)
         {
             return Result.Failure<ShowcaseOutput>(saved.Error);

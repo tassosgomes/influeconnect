@@ -4,14 +4,16 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { LinkedNetwork, Showcase } from "../../showcase-api";
 import { packagesPath } from "../../showcase-paths";
+import { FollowerRangeNotice } from "../follower-range-notice";
 import {
-  formatFollowers, networkLabels, networks, parseFollowers, type Network, type NetworkField, type NetworkFieldErrors,
+  followerRangeIssue, formatFollowers, largestNetwork, networkLabels, networks, parseFollowers,
+  type Network, type NetworkField, type NetworkFieldErrors,
 } from "../network-fields.mts";
 import { NetworkIcon } from "../network-icon";
+import { PublicationDialogActions, usePauseForPublishedMinimum } from "../pause-for-published-minimum";
 import { ShowcaseDialog } from "../showcase-dialog";
 import { UnsavedShowcaseDialog } from "../unsaved-showcase-dialog";
 import { saveShowcaseNetworks, type NetworksFormState } from "./actions";
-import dialogStyles from "../unsaved-showcase.module.css";
 import styles from "./showcase-networks.module.css";
 
 type NetworkFields = Record<NetworkField, string>;
@@ -20,84 +22,110 @@ const emptyFields: NetworkFields = { handle: "", declaredFollowers: "" };
 
 export function ShowcaseNetworksForm({ showcase }: { showcase: Showcase }) {
   const [state, action, pending] = useActionState(saveShowcaseNetworks, { revision: 0 });
-  const saved = state.saved ?? showcase;
+  const saved = showcase.status === "draft" ? state.saved ?? showcase : showcase;
   const outsideRange = saved.networks.length > 0 && !saved.followersInRange;
 
   return (
     <section className={styles.page}>
       <h1>Onde você publica?</h1>
       <p className={styles.intro}>Preencha pelo menos uma rede.</p>
-      <div aria-live="polite" aria-atomic="true">
+      <div className={styles.rangeStatus} aria-live="polite" aria-atomic="true">
         {outsideRange && (
-          <div className={styles.warning}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-              strokeLinecap="round" strokeLinejoin="round">
-              <path d="M10.3 3.9 2.5 17.5a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-              <path d="M12 9v4m0 3h.01" />
-            </svg>
-            <div>
-              <strong>Ainda não dá para publicar</strong>
-              <p>O InflueConnect aceita criadores com 1 mil a 100 mil seguidores na maior rede. Você pode salvar e montar o resto enquanto cresce.</p>
-            </div>
-          </div>
+          <FollowerRangeNotice title="Ainda não dá para publicar">
+            <p>O InflueConnect aceita criadores com 1 mil a 100 mil seguidores na maior rede. Você pode salvar e montar o resto enquanto cresce.</p>
+          </FollowerRangeNotice>
         )}
       </div>
-      <NetworksEditor key={state.revision} showcase={saved} error={state.error} action={action} pending={pending} />
-      <div className={styles.summaryStatus} role="status">
-        {state.saved && !state.error && <span className="creator-sr-only">Redes salvas.</span>}
-        {saved.size && (
-          <div className={styles.summary}>
-            <h2>Seu porte é {saved.size}</h2>
-            <p>Vale a rede com mais seguidores. Seus números aparecem como &quot;declarado&quot; até a plataforma conferir.</p>
-          </div>
-        )}
-      </div>
+      <NetworksEditor key={state.revision} showcase={saved} state={state} action={action} pending={pending} />
+      <p role="status" className="creator-sr-only">{state.saved && !state.error && !state.decision && "Redes salvas."}</p>
     </section>
   );
 }
 
-function NetworksEditor({ showcase, error, action, pending }: {
+function NetworksEditor({ showcase, state, action, pending }: {
   showcase: Showcase;
-  error: NetworksFormState["error"];
+  state: NetworksFormState;
   action: (form: FormData) => void;
   pending: boolean;
 }) {
   const [initial] = useState(() => draftFrom(showcase.networks));
   const [draft, setDraft] = useState(initial);
+  const [dismissed, setDismissed] = useState<NetworksFormState>();
   const notice = useRef<HTMLParagraphElement>(null);
-  const [blockedNetwork, setBlockedNetwork] = useState<Network | null>(null);
+  const [blocked, setBlocked] = useState<{ network: Network; type: "minimum" | "linked" } | null>(null);
   const conflictDialog = useRef<HTMLDialogElement>(null);
-  const conflictTrigger = useRef<HTMLButtonElement | null>(null);
+  const conflictTrigger = useRef<HTMLElement | null>(null);
   const back = useRef<HTMLButtonElement>(null);
-  const linkedPackages = showcase.packages.filter((item) => item.network === blockedNetwork);
+  const pause = usePauseForPublishedMinimum("networks");
+  const decision = state === dismissed ? undefined : state.decision;
+  const dialogType = decision?.type ?? blocked?.type;
+  const linkedPackages = showcase.packages.filter((item) => item.network === blocked?.network);
   const packageNames = new Intl.ListFormat("pt-BR").format(linkedPackages.map((item) => `"${item.title}"`));
   const dirty = networks.some((network) => initial[network]?.handle !== draft[network]?.handle ||
     followerValue(initial[network]?.declaredFollowers) !== followerValue(draft[network]?.declaredFollowers));
   const canContinue = showcase.status === "draft" && showcase.followersInRange;
+  const followers = largestNetwork(networks.flatMap((network) => {
+    const count = parseFollowers(draft[network]?.declaredFollowers ?? "");
+    return count === null ? [] : [{ declaredFollowers: count }];
+  }));
+  const warnDraft = showcase.status === "published" && followers && followerRangeIssue(followers.declaredFollowers);
+  const error = state.error;
 
   useEffect(() => {
-    if (error) notice.current?.focus();
-  }, [error]);
-
-  useEffect(() => {
-    if (blockedNetwork) {
-      conflictDialog.current?.showModal();
+    if (dialogType) {
+      if (!conflictDialog.current?.open) conflictDialog.current?.showModal();
       back.current?.focus();
+    } else if (conflictDialog.current?.open) {
+      conflictDialog.current.close();
+    } else if (error) {
+      notice.current?.focus();
     }
-  }, [blockedNetwork]);
+  }, [dialogType, decision, error]);
 
   function removeNetwork(network: Network, trigger: HTMLButtonElement) {
+    if (showcase.status === "published" && networks.filter((item) => draft[item]).length === 1) {
+      conflictTrigger.current = trigger;
+      setBlocked({ network, type: "minimum" });
+      return;
+    }
+
     if (showcase.packages.some((item) => item.network === network)) {
       conflictTrigger.current = trigger;
-      setBlockedNetwork(network);
+      setBlocked({ network, type: "linked" });
       return;
     }
 
     setDraft({ ...draft, [network]: undefined });
   }
 
+  function closeConflict() {
+    setBlocked(null);
+    setDismissed(state);
+    pause.clearError();
+    if (!dialogType && error) notice.current?.focus();
+    else conflictTrigger.current?.focus();
+  }
+
+  const title = dialogType === "minimum" ? "Esta é sua única rede"
+    : dialogType === "pause" ? "Salvar vai pausar sua vitrine"
+    : blocked ? `O ${networkLabels[blocked.network]} tem ${linkedPackages.length === 1 ? "um pacote ligado" : "pacotes ligados"}` : "";
+  const description = dialogType === "minimum"
+    ? "A vitrine publicada precisa de ao menos uma. Adicione outra ou pause a vitrine antes."
+    : decision?.type === "pause" ? describePause(decision)
+    : linkedPackages.length === 1 ? `Mude a rede de ${packageNames} ou exclua o pacote antes de remover.`
+    : `Mude a rede dos pacotes ${packageNames} ou exclua os pacotes antes de remover.`;
+  const additions = networks.filter((network) => !draft[network]).map((network) => (
+    <button key={network} type="button" className={styles.add} disabled={pending}
+      onClick={() => setDraft({ ...draft, [network]: emptyFields })}>
+      Adicionar {networkLabels[network]}
+    </button>
+  ));
+
   return (
-    <form action={action} aria-busy={pending} className={styles.form}>
+    <form action={action} aria-busy={pending} className={styles.form} onSubmit={(event) => {
+      const submitter = (event.nativeEvent as SubmitEvent).submitter;
+      if (!dialogType && submitter instanceof HTMLElement) conflictTrigger.current = submitter;
+    }}>
       {error && <p ref={notice} className={styles.errorNotice} tabIndex={-1}>{error.message}</p>}
       {networks.map((network) => {
         const fields = draft[network];
@@ -106,12 +134,18 @@ function NetworksEditor({ showcase, error, action, pending }: {
           change={(field, value) => setDraft({ ...draft, [network]: { ...fields, [field]: value } })}
           remove={(trigger) => removeNetwork(network, trigger)} />;
       })}
-      {networks.filter((network) => !draft[network]).map((network) => (
-        <button key={network} type="button" className={styles.add} disabled={pending}
-          onClick={() => setDraft({ ...draft, [network]: emptyFields })}>
-          Adicionar {networkLabels[network]}
-        </button>
-      ))}
+      {showcase.status !== "published" && additions}
+      {warnDraft ? (
+        <FollowerRangeNotice title="Fora da faixa aceita">
+          <p>O InflueConnect aceita de 1 mil a 100 mil seguidores na maior rede.</p>
+        </FollowerRangeNotice>
+      ) : showcase.size && (
+        <div className={styles.summary}>
+          <h2>Seu porte é {showcase.size}</h2>
+          <p>Vale a rede com mais seguidores. Seus números aparecem como &quot;declarado&quot; até a plataforma conferir.</p>
+        </div>
+      )}
+      {showcase.status === "published" && additions}
       <div className="creator-action">
         <div className="creator-action-inner">
           <button className="button" type="submit" name="continue" value={String(canContinue)} disabled={pending}>
@@ -119,21 +153,29 @@ function NetworksEditor({ showcase, error, action, pending }: {
           </button>
         </div>
       </div>
-      <ShowcaseDialog dialog={conflictDialog}
-        title={blockedNetwork ? `O ${networkLabels[blockedNetwork]} tem ${linkedPackages.length === 1 ? "um pacote ligado" : "pacotes ligados"}` : ""}
-        description={linkedPackages.length === 1
-          ? `Mude a rede de ${packageNames} ou exclua o pacote antes de remover.`
-          : `Mude a rede dos pacotes ${packageNames} ou exclua os pacotes antes de remover.`}
-        onClose={() => { setBlockedNetwork(null); conflictTrigger.current?.focus(); }}>
-        <div className={dialogStyles.dialogActions}>
-          <button type="button" ref={back} className={dialogStyles.leave}
-            onClick={() => conflictDialog.current?.close()}>Voltar</button>
-          <Link href={packagesPath}>Ver pacotes</Link>
-        </div>
+      <ShowcaseDialog dialog={conflictDialog} title={title} description={description}
+        onClose={closeConflict} pending={pending || pause.pending}>
+        <PublicationDialogActions back={back} close={() => conflictDialog.current?.close()}
+          pending={pending || pause.pending} error={pause.error}>
+          {dialogType === "minimum" ? (
+            <button type="button" className="button" disabled={pause.pending}
+              onClick={() => pause.pause(() => conflictDialog.current?.close())}>{pause.pending ? "Pausando…" : "Pausar vitrine"}</button>
+          ) : dialogType === "pause" ? (
+            <button type="submit" className="button" name="confirmPause" value="true" disabled={pending}>
+              {pending ? "Salvando…" : "Salvar e pausar"}
+            </button>
+          ) : <Link href={packagesPath}>Ver pacotes</Link>}
+        </PublicationDialogActions>
       </ShowcaseDialog>
       <UnsavedShowcaseDialog dirty={dirty} />
     </form>
   );
+}
+
+function describePause({ network, declaredFollowers }: { network: Network; declaredFollowers: number }) {
+  const range = followerRangeIssue(declaredFollowers) === "above"
+    ? "você passa do limite de 100 mil" : "você fica abaixo do mínimo de 1 mil";
+  return `Com ${formatFollowers(declaredFollowers)} seguidores no ${networkLabels[network]}, ${range}. O número é salvo e a vitrine sai do ar.`;
 }
 
 function getSaveLabel(status: Showcase["status"], canContinue: boolean) {

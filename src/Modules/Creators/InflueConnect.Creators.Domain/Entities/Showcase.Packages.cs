@@ -24,6 +24,11 @@ public sealed partial class Showcase
                 Error.BusinessRule("CREATORS_PACKAGE_LIMIT_REACHED", "The showcase has reached its package limit."));
         }
 
+        if (ValidatePublishedMinimum(Minimum with { ActivePackage = true }) is { } error)
+        {
+            return Result.Failure<ShowcasePackage>(error);
+        }
+
         var creationOrder = _packages.Count == 0 ? 1 : _packages.Max(item => item.CreationOrder) + 1;
         var package = ShowcasePackage.Create(details, creationOrder);
         _packages.Add(package);
@@ -44,6 +49,11 @@ public sealed partial class Showcase
             return Result.Failure<ShowcasePackage>(PackageNetworkNotLinked);
         }
 
+        if (ValidatePublishedMinimum(Minimum) is { } error)
+        {
+            return Result.Failure<ShowcasePackage>(error);
+        }
+
         if (package.Update(details))
         {
             RecordEdit(now);
@@ -62,6 +72,11 @@ public sealed partial class Showcase
 
         if (package.IsActive)
         {
+            if (ValidatePackageRemoval(package) is { } error)
+            {
+                return Result.Failure<ShowcasePackage>(error);
+            }
+
             package.Pause();
             RecordEdit(now);
         }
@@ -75,6 +90,11 @@ public sealed partial class Showcase
         if (package is null)
         {
             return Result.Failure<ShowcasePackage>(PackageNotFound);
+        }
+
+        if (ValidatePublishedMinimum(Minimum with { ActivePackage = true }) is { } error)
+        {
+            return Result.Failure<ShowcasePackage>(error);
         }
 
         if (!package.IsActive)
@@ -94,8 +114,19 @@ public sealed partial class Showcase
             return Result.Failure<ShowcasePackage>(PackageNotFound);
         }
 
+        if (ValidatePackageRemoval(package) is { } error)
+        {
+            return Result.Failure<ShowcasePackage>(error);
+        }
+
         _packages.Remove(package);
         RecordEdit(now);
         return Result.Success(package);
     }
+
+    private Error? ValidatePackageRemoval(ShowcasePackage target)
+        => ValidatePublishedMinimum(Minimum with
+        {
+            ActivePackage = _packages.Exists(package => package != target && package.IsActive)
+        });
 }

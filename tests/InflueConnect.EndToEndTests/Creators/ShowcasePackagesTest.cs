@@ -1,12 +1,8 @@
-using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
-using InflueConnect.Creators.Infra.Data.Persistence;
 using InflueConnect.EndToEndTests.Accounts;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace InflueConnect.EndToEndTests.Creators;
@@ -207,24 +203,10 @@ public sealed class ShowcasePackagesTest(RegistrationTestFixture fixture) : Show
             await CreatePackageAsync(token, DefaultPackage);
         }
 
-        await using var lockScope = Fixture.CreateScope();
-        var locker = lockScope.ServiceProvider.GetRequiredService<CreatorsDbContext>();
-        await using var transaction = await locker.Database.BeginTransactionAsync(Cancellation);
-        await locker.Database.ExecuteSqlRawAsync("SELECT id FROM creators.showcases FOR UPDATE", Cancellation);
-
         Fixture.Clock.Advance(TimeSpan.FromMinutes(1));
-        var first = SubmitPackageAsync(HttpMethod.Post, PackagesPath, token, DefaultPackage with { Title = "Primeira disputa" });
-        var second = SubmitPackageAsync(HttpMethod.Post, PackagesPath, token, DefaultPackage with { Title = "Segunda disputa" });
-        try
-        {
-            await WaitForConcurrentWritersAsync();
-        }
-        finally
-        {
-            await transaction.CommitAsync(Cancellation);
-        }
-
-        var responses = await Task.WhenAll(first, second);
+        var responses = await RunShowcaseWritesUnderContentionAsync(
+            () => SubmitPackageAsync(HttpMethod.Post, PackagesPath, token, DefaultPackage with { Title = "Primeira disputa" }),
+            () => SubmitPackageAsync(HttpMethod.Post, PackagesPath, token, DefaultPackage with { Title = "Segunda disputa" }));
         using var firstResponse = responses[0];
         using var secondResponse = responses[1];
         responses.Select(response => response.StatusCode)
@@ -236,27 +218,6 @@ public sealed class ShowcasePackagesTest(RegistrationTestFixture fixture) : Show
         packages.Should().HaveCount(10);
         packages.Single(package => package.Id == paused.Id).Status.Should().Be("paused");
         packages.Should().ContainSingle(package => package.Title.EndsWith("disputa", StringComparison.Ordinal));
-    }
-
-    private async Task WaitForConcurrentWritersAsync()
-    {
-        await using var scope = Fixture.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<CreatorsDbContext>();
-        var timer = Stopwatch.StartNew();
-        do
-        {
-            var waiting = await db.Database.SqlQueryRaw<int>(
-                """SELECT count(*)::integer AS "Value" FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND query LIKE '%showcase%'""")
-                .SingleAsync(Cancellation);
-            if (waiting >= 2)
-            {
-                return;
-            }
-
-            await Task.Delay(TimeSpan.FromMilliseconds(25), Cancellation);
-        } while (timer.Elapsed < TimeSpan.FromSeconds(5));
-
-        Assert.Fail("Both package requests must wait on the held showcase lock.");
     }
 
     private async Task AssertIdempotentStatusAsync(string token, PackageView item, string action, string status)

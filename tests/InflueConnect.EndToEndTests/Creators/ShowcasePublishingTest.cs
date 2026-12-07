@@ -23,7 +23,7 @@ namespace InflueConnect.EndToEndTests.Creators;
 
 [Collection(RegistrationTestCollection.Name)]
 [Trait("EndToEnd", "Creators - Publishing")]
-public sealed class ShowcasePublishingTest(RegistrationTestFixture fixture, PhotoStorageFixture minio)
+public sealed partial class ShowcasePublishingTest(RegistrationTestFixture fixture, PhotoStorageFixture minio)
     : ShowcaseEditingTestBase(fixture), IClassFixture<PhotoStorageFixture>
 {
     private const string PublishPath = ShowcasePath + "/publish";

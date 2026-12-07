@@ -11,6 +11,16 @@ export function formatFollowers(followers: number) {
   return followerFormat.format(followers);
 }
 
+export function largestNetwork<T extends { declaredFollowers: number }>(entries: readonly T[]) {
+  return entries.reduce<T | undefined>(
+    (largest, entry) => !largest || entry.declaredFollowers > largest.declaredFollowers ? entry : largest, undefined);
+}
+
+export function followerRangeIssue(followers: number) {
+  if (followers < 1_000) return "below";
+  if (followers > 100_000) return "above";
+}
+
 export function parseFollowers(value: string) {
   const input = value.trim();
   if (!/^\d+$|^\d{1,3}(?:\.\d{3})+$/.test(input)) return null;

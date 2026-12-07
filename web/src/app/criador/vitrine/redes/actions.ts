@@ -5,12 +5,14 @@ import { redirect } from "next/navigation";
 import { accountsApi } from "../../../accounts-api";
 import { clearSession, readSession } from "../../../current-session";
 import { getMyShowcase, positioningPath, readShowcaseProblem, showcasePath, showcaseResource, welcomePath, type Showcase } from "../../showcase-api";
-import { networkLabels, networks, parseFollowers, type NetworkFieldErrors } from "../network-fields.mts";
+import { previewPath } from "../../showcase-paths";
+import { largestNetwork, networkLabels, networks, parseFollowers, type Network, type NetworkFieldErrors } from "../network-fields.mts";
 
 export type NetworksFormState = {
   saved?: Showcase;
   revision: number;
   error?: { message: string; fields?: NetworkFieldErrors };
+  decision?: { type: "minimum" } | { type: "pause"; network: Network; declaredFollowers: number };
 };
 
 export async function saveShowcaseNetworks(
@@ -34,14 +36,17 @@ export async function saveShowcaseNetworks(
   }
 
   function fail(message: string, fields?: NetworkFieldErrors): NetworksFormState {
-    return { ...previous, error: { message, fields } };
+    return { saved: previous.saved, revision: previous.revision, error: { message, fields } };
   }
 
   const checkFields = "Confira os campos indicados e tente novamente.";
   if (Object.keys(fields).length > 0) return fail(checkFields, fields);
 
   const unavailable = "Não foi possível salvar suas redes. Tente novamente.";
-  const response = await accountsApi(`${showcaseResource}/networks`, { networks: entries }, {
+  const response = await accountsApi(`${showcaseResource}/networks`, {
+    networks: entries,
+    confirmPause: form.get("confirmPause") === "true",
+  }, {
     method: "PUT",
     accessToken: session.accessToken,
   }).catch(() => null);
@@ -56,6 +61,7 @@ export async function saveShowcaseNetworks(
     const saved = await response.json().catch(() => null) as Showcase | null;
     if (!saved) return fail(unavailable);
     revalidatePath(showcasePath);
+    revalidatePath(previewPath);
 
     if (saved.status !== "draft") redirect(showcasePath);
     if (form.get("continue") === "true" && saved.followersInRange) redirect(positioningPath);
@@ -88,6 +94,15 @@ export async function saveShowcaseNetworks(
     }
     case "CREATORS_NETWORK_DUPLICATED":
       return fail("Vincule apenas uma conta de cada rede.");
+    case "CREATORS_PUBLISHED_MINIMUM_REQUIRED":
+      return { saved: previous.saved, revision: previous.revision, decision: { type: "minimum" } };
+    case "CREATORS_PAUSE_CONFIRMATION_REQUIRED": {
+      const largest = largestNetwork(entries.flatMap(({ network, declaredFollowers }) =>
+        declaredFollowers === null ? [] : [{ network, declaredFollowers }]));
+      return largest
+        ? { saved: previous.saved, revision: previous.revision, decision: { type: "pause", ...largest } }
+        : fail(unavailable);
+    }
     case "ACCOUNTS_ACCOUNT_SUSPENDED":
       return fail("Sua conta está suspensa. Fale com contato@influeconnect.com.br.");
     case "CREATORS_FORBIDDEN":

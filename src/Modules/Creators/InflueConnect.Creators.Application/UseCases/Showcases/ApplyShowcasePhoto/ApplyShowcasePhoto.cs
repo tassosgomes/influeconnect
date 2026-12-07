@@ -41,13 +41,13 @@ public sealed class ApplyShowcasePhoto(
         // If the commit outcome is uncertain, the durable attempt lets the sweeper reconcile it
         // against the active photo. Deleting it here could remove a photo that was committed.
         var applied = await ApplyAsync(input, attempt, cancellationToken);
-        if (applied is null)
+        if (applied.IsFailure)
         {
             await DeleteRejectedAttemptAsync(attempt);
-            return Result.Failure<ShowcaseOutput>(ShowcasePhotoRules.Unavailable);
+            return Result.Failure<ShowcaseOutput>(applied.Error);
         }
 
-        return Result.Success(await outputReader.ReadAsync(applied, cancellationToken));
+        return Result.Success(await outputReader.ReadAsync(applied.Value, cancellationToken));
     }
 
     private async Task<Result<byte[]>> ProcessAsync(
@@ -76,26 +76,31 @@ public sealed class ApplyShowcasePhoto(
         }
     }
 
-    private async Task<Showcase?> ApplyAsync(
+    private async Task<Result<Showcase>> ApplyAsync(
         ApplyShowcasePhotoInput input, PhotoAttempt attempt, CancellationToken cancellationToken)
     {
         await using var transaction = await unitOfWork.LockShowcaseAsync(input.AccountId, cancellationToken);
         var showcase = await showcases.FindForUpdateAsync(input.AccountId, cancellationToken);
         if (showcase is null)
         {
-            return null;
+            return Result.Failure<Showcase>(ShowcasePhotoRules.Unavailable);
         }
 
         var upload = await uploads.FindForUpdateAsync(showcase.Id, input.UploadId, cancellationToken);
         var now = clock.GetShowcaseTimestamp();
         if (upload is null || !upload.IsAvailable(now))
         {
-            return null;
+            return Result.Failure<Showcase>(ShowcasePhotoRules.Unavailable);
         }
 
-        showcase.ApplyPhoto(attempt, upload, now);
+        var applied = showcase.ApplyPhoto(attempt, upload, now);
+        if (applied.IsFailure)
+        {
+            return Result.Failure<Showcase>(applied.Error);
+        }
+
         await unitOfWork.CommitAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return showcase;
+        return Result.Success(showcase);
     }
 }
