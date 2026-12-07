@@ -1,0 +1,61 @@
+.dialog {
+  width: min(calc(100% - 2.5rem), 24rem);
+  max-width: none;
+  max-height: calc(100% - 2.5rem);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1rem 3rem -.5rem rgba(42, 33, 28, .18);
+}
+
+.dialog::backdrop {
+  background: rgba(42, 33, 28, .44);
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.dialog p {
+  margin-block: 1rem;
+  color: var(--ink-muted);
+  font-size: .9375rem;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.dialogActions button {
+  min-height: 2.75rem;
+  padding: .625rem 1rem;
+  border: 0;
+  border-radius: 1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dialogActions button:global(.button) {
+  background: var(--showcase-action);
+}
+
+.dialogActions button:global(.button):hover {
+  background: var(--action);
+}
+
+.leave {
+  background: #f4e3d0;
+  color: var(--ink);
+}
+
+.leave:hover {
+  background: var(--border);
+}

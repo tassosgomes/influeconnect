@@ -1,22 +1,26 @@
 import { redirect } from "next/navigation";
 import { accountsApi, termsAcceptanceRequired, type AccountProblem } from "../accounts-api";
 import { redirectExpiredSession, termsAcceptancePath } from "../current-session";
+import type { Network } from "./vitrine/network-fields.mts";
 import type { Session } from "../session-cookie";
 
 export const welcomePath = "/criador/boas-vindas";
 export const showcasePath = "/criador/vitrine";
 export const profilePath = `${showcasePath}/perfil`;
 export const networksPath = `${showcasePath}/redes`;
+export const positioningPath = `${showcasePath}/cidade-nichos`;
 export const showcaseResource = "/showcases/me";
 
 export type MissingItem = "publicName" | "photo" | "bio" | "network" | "baseCity" | "mainNiche" | "activePackage";
+
+export type LinkedNetwork = { network: Network; handle: string; declaredFollowers: number; updatedAt: string };
 
 export type Showcase = {
   status: "draft" | "published" | "paused";
   publicName: string | null;
   bio: string | null;
   missing: MissingItem[];
-  networks: { network: "instagram" | "tiktok" }[];
+  networks: LinkedNetwork[];
   size: "nano" | "micro" | null;
   followersInRange: boolean;
 };

@@ -1,13 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
-import styles from "./showcase-profile.module.css";
+import { useEffect, useId, useRef } from "react";
+import styles from "./unsaved-showcase.module.css";
 
-export function UnsavedProfileDialog({ dirty }: { dirty: boolean }) {
+export function UnsavedShowcaseDialog({ dirty }: { dirty: boolean }) {
+  const titleId = useId();
+  const descriptionId = useId();
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLAnchorElement>(null);
+  const continueEditing = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!dirty) return;
@@ -28,6 +31,7 @@ export function UnsavedProfileDialog({ dirty }: { dirty: boolean }) {
       event.preventDefault();
       trigger.current = link;
       dialog.current?.showModal();
+      continueEditing.current?.focus();
     }
 
     window.addEventListener("beforeunload", warnBeforeUnload);
@@ -45,13 +49,13 @@ export function UnsavedProfileDialog({ dirty }: { dirty: boolean }) {
   }
 
   return (
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby="leave-profile-title"
-      aria-describedby="leave-profile-description" onClose={() => trigger.current?.focus()}>
-      <h2 id="leave-profile-title">Sair sem salvar?</h2>
-      <p id="leave-profile-description">As mudanças desta etapa serão perdidas. O que você já salvou continua.</p>
+    <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId}
+      aria-describedby={descriptionId} onClose={() => trigger.current?.focus()}>
+      <h2 id={titleId}>Sair sem salvar?</h2>
+      <p id={descriptionId}>As mudanças desta etapa serão perdidas. O que você já salvou continua.</p>
       <div className={styles.dialogActions}>
         <button type="button" className={styles.leave} onClick={leave}>Sair</button>
-        <button className="button" type="button" autoFocus onClick={() => dialog.current?.close()}>
+        <button className="button" type="button" ref={continueEditing} onClick={() => dialog.current?.close()}>
           Continuar editando
         </button>
       </div>

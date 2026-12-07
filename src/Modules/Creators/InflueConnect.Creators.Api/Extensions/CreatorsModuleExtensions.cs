@@ -4,12 +4,14 @@ using InflueConnect.Creators.Application;
 using InflueConnect.Creators.Application.Interfaces;
 using InflueConnect.Creators.Application.UseCases.Regions.ListStates;
 using InflueConnect.Creators.Contracts;
+using InflueConnect.Creators.Contracts.Events;
 using InflueConnect.Creators.Domain.Repositories;
 using InflueConnect.Creators.Domain.SeedWork;
 using InflueConnect.Creators.Infra.Data.Persistence;
 using InflueConnect.Creators.Infra.Data.Queries;
 using InflueConnect.Creators.Infra.Data.Repositories;
 using InflueConnect.Infra.Persistence.Extensions;
+using InflueConnect.Infra.Persistence.Outbox;
 using InflueConnect.SharedKernel.Application;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
@@ -49,6 +51,9 @@ public static class CreatorsModuleExtensions
 
         return services;
     }
+
+    public static void RegisterCreatorsEvents(this IntegrationEventRegistry registry)
+        => registry.Register<ShowcaseNetworkChanged>(ShowcaseNetworkChanged.Type);
 
     public static IEndpointRouteBuilder MapCreatorsModule(this IEndpointRouteBuilder endpoints, string creatorPolicy)
     {

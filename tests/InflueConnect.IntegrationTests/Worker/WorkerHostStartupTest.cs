@@ -8,6 +8,7 @@ using InflueConnect.Accounts.Application.MessageHandlers;
 using InflueConnect.Accounts.Contracts.Events;
 using InflueConnect.Accounts.Infra.Data.Identity;
 using InflueConnect.Accounts.Infra.Email.Delivery;
+using InflueConnect.Creators.Contracts.Events;
 using InflueConnect.Infra.Persistence.Outbox;
 using InflueConnect.SharedKernel.Application;
 using Microsoft.AspNetCore.Hosting;
@@ -51,6 +52,7 @@ public sealed class WorkerHostStartupTest
         registry.Resolve(PasswordResetRequested.Type).Should().Be(typeof(PasswordResetRequested));
         registry.Resolve(AccountSuspended.Type).Should().Be(typeof(AccountSuspended));
         registry.Resolve(AccountReactivated.Type).Should().Be(typeof(AccountReactivated));
+        registry.Resolve(ShowcaseNetworkChanged.Type).Should().Be(typeof(ShowcaseNetworkChanged));
 
         await using var scope = factory.Services.CreateAsyncScope();
         var provider = scope.ServiceProvider;

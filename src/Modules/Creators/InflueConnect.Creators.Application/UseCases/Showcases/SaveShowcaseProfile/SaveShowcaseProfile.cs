@@ -12,6 +12,7 @@ public sealed class SaveShowcaseProfile(
     public async Task<Result<ShowcaseOutput>> ExecuteAsync(
         SaveShowcaseProfileInput input, CancellationToken cancellationToken)
     {
+        await using var transaction = await unitOfWork.LockShowcaseAsync(input.AccountId, cancellationToken);
         var showcase = await showcases.FindForUpdateAsync(input.AccountId, cancellationToken);
         if (showcase is null)
         {
@@ -27,6 +28,7 @@ public sealed class SaveShowcaseProfile(
         showcase.SaveProfile(profile.Value, clock.GetShowcaseTimestamp());
         showcases.MarkProfileUpdated(showcase);
         await unitOfWork.CommitAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return Result.Success(ShowcaseOutput.FromShowcase(showcase));
     }
 }

@@ -8,7 +8,7 @@ internal sealed record ShowcaseResponse(
     public string? PublicName { get; init; }
     public string? Bio { get; init; }
     public object? Photo { get; init; }
-    public IReadOnlyList<object> Networks { get; init; } = [];
+    public IReadOnlyList<LinkedNetworkOutput> Networks { get; init; } = [];
     public string? Size { get; init; }
     public bool FollowersInRange { get; init; }
     public object? BaseCity { get; init; }
@@ -22,7 +22,10 @@ internal sealed record ShowcaseResponse(
         => new(output.Id, output.Status, output.Missing, output.CreatedAt, output.UpdatedAt)
         {
             PublicName = output.PublicName,
-            Bio = output.Bio
+            Bio = output.Bio,
+            Networks = output.Networks,
+            Size = output.Size,
+            FollowersInRange = output.FollowersInRange
         };
 
     internal sealed record MediaKitResponse(IReadOnlyList<object> Works, object? Audience);

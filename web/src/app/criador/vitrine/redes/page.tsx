@@ -4,6 +4,8 @@ import { AccountArea } from "../../../account-area";
 import { CreatorFrame, ShowcaseLoadError } from "../../creator-frame";
 import { getMyShowcase, welcomePath } from "../../showcase-api";
 
+import { ShowcaseNetworksForm } from "./showcase-networks-form";
+
 export const metadata: Metadata = { title: "Redes da vitrine" };
 
 export default function ShowcaseNetworksPage() {
@@ -13,12 +15,9 @@ export default function ShowcaseNetworksPage() {
 
     return (
       <CreatorFrame step="Redes">
-        {result.kind === "failed" ? <ShowcaseLoadError message={result.message} /> : (
-          <>
-            <h1>Redes</h1>
-            <p>A edição de redes estará disponível em breve.</p>
-          </>
-        )}
+        {result.kind === "failed"
+          ? <ShowcaseLoadError message={result.message} />
+          : <ShowcaseNetworksForm showcase={result.showcase} />}
       </CreatorFrame>
     );
   }} />;

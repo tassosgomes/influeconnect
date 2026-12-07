@@ -162,6 +162,44 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
+
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.Showcase", b =>
+                {
+                    b.OwnsMany("InflueConnect.Creators.Domain.Entities.ShowcaseNetwork", "Networks", b1 =>
+                        {
+                            b1.Property<Guid>("ShowcaseId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("showcase_id");
+
+                            b1.Property<string>("Network")
+                                .HasMaxLength(9)
+                                .HasColumnType("character varying(9)")
+                                .HasColumnName("network");
+
+                            b1.Property<int>("DeclaredFollowers")
+                                .HasColumnType("integer")
+                                .HasColumnName("declared_followers");
+
+                            b1.Property<string>("Handle")
+                                .IsRequired()
+                                .HasMaxLength(30)
+                                .HasColumnType("character varying(30)")
+                                .HasColumnName("handle");
+
+                            b1.Property<DateTimeOffset>("UpdatedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("updated_at");
+
+                            b1.HasKey("ShowcaseId", "Network");
+
+                            b1.ToTable("showcase_networks", "creators");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ShowcaseId");
+                        });
+
+                    b.Navigation("Networks");
+                });
 #pragma warning restore 612, 618
         }
     }

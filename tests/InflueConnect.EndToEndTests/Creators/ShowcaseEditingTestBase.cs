@@ -1,0 +1,77 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using AwesomeAssertions;
+using InflueConnect.Accounts.Application.UseCases.Accounts.Login;
+using InflueConnect.Creators.Infra.Data.Persistence;
+using InflueConnect.EndToEndTests.Accounts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace InflueConnect.EndToEndTests.Creators;
+
+public abstract class ShowcaseEditingTestBase(RegistrationTestFixture fixture) : IAsyncLifetime
+{
+    protected const string ShowcasePath = "/api/v1/showcases/me";
+    protected static CancellationToken Cancellation => TestContext.Current.CancellationToken;
+    protected RegistrationTestFixture Fixture { get; } = fixture;
+
+    public async ValueTask InitializeAsync()
+    {
+        await Fixture.ResetAsync(Cancellation);
+        await using var scope = Fixture.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CreatorsDbContext>();
+        await db.Database.ExecuteSqlRawAsync(
+            "TRUNCATE creators.showcases, creators.showcase_networks, creators.outbox_messages", Cancellation);
+    }
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    protected async Task<string> CreateSessionAsync(bool start = true, string role = "creator")
+    {
+        var email = $"showcase-{Guid.CreateVersion7():N}@example.test";
+        const string password = "Showcase-edit-test-password";
+        using var registration = await Fixture.Client.PostAsJsonAsync("/api/v1/accounts",
+            new { email, password, role, name = "Conta de teste", isAdult = true, acceptedTermsVersion = "2026-12-01" },
+            Cancellation);
+        registration.StatusCode.Should().Be(HttpStatusCode.Accepted);
+
+        using var login = await Fixture.Client.PostAsJsonAsync("/api/v1/auth/login", new { email, password }, Cancellation);
+        login.StatusCode.Should().Be(HttpStatusCode.OK);
+        var token = (await login.Content.ReadFromJsonAsync<LoginOutput>(Cancellation))!.Session!.AccessToken;
+        if (start)
+        {
+            using var draft = await SendAsync(HttpMethod.Post, ShowcasePath, token);
+            draft.StatusCode.Should().Be(HttpStatusCode.Created);
+        }
+
+        return token;
+    }
+
+    protected async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, string? token, HttpContent? content = null)
+    {
+        using var request = new HttpRequestMessage(method, path) { Content = content };
+        if (token is not null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        return await Fixture.Client.SendAsync(request, Cancellation);
+    }
+
+    protected static Task<JsonElement> ReadAsync(HttpResponseMessage response)
+        => response.Content.ReadFromJsonAsync<JsonElement>(Cancellation);
+
+    protected static async Task<JsonElement> AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, string code)
+    {
+        response.StatusCode.Should().Be(status);
+        response.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
+        var problem = await ReadAsync(response);
+        problem.GetProperty("status").GetInt32().Should().Be((int)status);
+        problem.GetProperty("code").GetString().Should().Be(code);
+        problem.GetProperty("traceId").GetString().Should().NotBeNullOrEmpty();
+        return problem;
+    }
+}

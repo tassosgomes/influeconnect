@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import type { Showcase } from "../../showcase-api";
 import { saveShowcaseProfile, type ProfileFormState } from "./actions";
 import { countProfileCharacters } from "./profile-text.mts";
-import { UnsavedProfileDialog } from "./unsaved-profile-dialog";
+import { UnsavedShowcaseDialog } from "../unsaved-showcase-dialog";
 import styles from "./showcase-profile.module.css";
 
 const initialState: ProfileFormState = { kind: "idle" };
@@ -69,7 +69,7 @@ export function ShowcaseProfileForm({ showcase }: { showcase: Showcase }) {
           </div>
         </div>
       </form>
-      <UnsavedProfileDialog dirty={dirty} />
+      <UnsavedShowcaseDialog dirty={dirty} />
     </section>
   );
 }

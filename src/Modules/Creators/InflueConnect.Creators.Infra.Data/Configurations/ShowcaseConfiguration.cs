@@ -20,6 +20,20 @@ internal sealed class ShowcaseConfiguration : IEntityTypeConfiguration<Showcase>
         builder.Property(showcase => showcase.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(showcase => showcase.UpdatedAt).HasColumnName("updated_at").IsRequired();
         builder.HasIndex(showcase => showcase.AccountId).IsUnique().HasDatabaseName(AccountIndex);
+        builder.OwnsMany(showcase => showcase.Networks, network =>
+        {
+            network.ToTable("showcase_networks");
+            network.WithOwner().HasForeignKey("ShowcaseId");
+            network.Property<Guid>("ShowcaseId").HasColumnName("showcase_id");
+            network.Property(item => item.Network).HasColumnName("network").HasMaxLength(9);
+            network.Property(item => item.Handle).HasColumnName("handle").HasMaxLength(30).IsRequired();
+            network.Property(item => item.DeclaredFollowers).HasColumnName("declared_followers");
+            network.Property(item => item.UpdatedAt).HasColumnName("updated_at");
+            network.HasKey("ShowcaseId", nameof(ShowcaseNetwork.Network));
+        });
+        builder.Navigation(showcase => showcase.Networks).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.Ignore(showcase => showcase.Size);
+        builder.Ignore(showcase => showcase.FollowersInRange);
         builder.Ignore(showcase => showcase.Missing);
         builder.Ignore(showcase => showcase.Events);
     }

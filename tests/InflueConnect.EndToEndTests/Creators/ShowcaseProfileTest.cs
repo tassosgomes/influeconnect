@@ -1,10 +1,8 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using AwesomeAssertions;
-using InflueConnect.Accounts.Application.UseCases.Accounts.Login;
 using InflueConnect.Creators.Infra.Data.Persistence;
 using InflueConnect.EndToEndTests.Accounts;
 using Microsoft.EntityFrameworkCore;
@@ -15,31 +13,19 @@ namespace InflueConnect.EndToEndTests.Creators;
 
 [Collection(RegistrationTestCollection.Name)]
 [Trait("EndToEnd", "Creators - Profile")]
-public sealed class ShowcaseProfileTest(RegistrationTestFixture fixture) : IAsyncLifetime
+public sealed class ShowcaseProfileTest(RegistrationTestFixture fixture) : ShowcaseEditingTestBase(fixture)
 {
-    private const string ShowcasePath = "/api/v1/showcases/me";
     private const string ProfilePath = ShowcasePath + "/profile";
     private const string ValidName = "Ana Beatriz Souza";
     private const string ValidBio = "Escrevo sobre a comida da cidade.";
     private const string Emoji = "👩🏽‍💻";
     private const string IndicConjunct = "क्ष";
-    private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
-
-    public async ValueTask InitializeAsync()
-    {
-        await fixture.ResetAsync(Cancellation);
-        await using var scope = fixture.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<CreatorsDbContext>();
-        await db.Database.ExecuteSqlRawAsync("TRUNCATE creators.showcases, creators.outbox_messages", Cancellation);
-    }
-
-    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Fact(DisplayName = nameof(SaveReplacesBothValuesAndUpdatesTheDraft))]
     public async Task SaveReplacesBothValuesAndUpdatesTheDraft()
     {
         var token = await CreateSessionAsync();
-        fixture.Clock.Advance(TimeSpan.FromSeconds(1));
+        Fixture.Clock.Advance(TimeSpan.FromSeconds(1));
         using var response = await PutAsync(token, $" \t{ValidName}\u0085", $"\u00a0{ValidBio} \n");
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var saved = await ReadAsync(response);
@@ -48,7 +34,7 @@ public sealed class ShowcaseProfileTest(RegistrationTestFixture fixture) : IAsyn
         saved.GetProperty("status").GetString().Should().Be("draft");
         saved.GetProperty("missing").EnumerateArray().Select(field => field.GetString())
             .Should().Equal("photo", "network", "baseCity", "mainNiche", "activePackage");
-        saved.GetProperty("updatedAt").GetDateTimeOffset().Should().Be(fixture.Clock.GetUtcNow());
+        saved.GetProperty("updatedAt").GetDateTimeOffset().Should().Be(Fixture.Clock.GetUtcNow());
 
         using var read = await SendAsync(HttpMethod.Get, ShowcasePath, token);
         read.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -98,7 +84,7 @@ public sealed class ShowcaseProfileTest(RegistrationTestFixture fixture) : IAsyn
         const string savedBio = "Exclusivo para medir a privacidade da vitrine.";
         var deniedBio = $"Outra frase exclusiva para captura. Ligue no {deniedPhone}.";
         var token = await CreateSessionAsync();
-        var recorder = fixture.ProfileTelemetry;
+        var recorder = Fixture.ProfileTelemetry;
         recorder.Enabled = true;
         try
         {
@@ -129,7 +115,7 @@ public sealed class ShowcaseProfileTest(RegistrationTestFixture fixture) : IAsyn
             .Concat([span.DisplayName, span.StatusDescription ?? "", .. span.Events.Select(item => item.Name)]));
         var recordedText = string.Join('\n', recorder.Logs.Concat(traceEntries));
         recordedText.Should().NotContainAny(savedBio, deniedBio, deniedPhone, deniedEmail);
-        await using var scope = fixture.CreateScope();
+        await using var scope = Fixture.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CreatorsDbContext>();
         (await db.Database.SqlQueryRaw<int>("SELECT count(*)::int AS \"Value\" FROM creators.outbox_messages")
             .SingleAsync(Cancellation)).Should().Be(0);
@@ -166,52 +152,6 @@ public sealed class ShowcaseProfileTest(RegistrationTestFixture fixture) : IAsyn
         await AssertProblemAsync(response, HttpStatusCode.BadRequest, "CREATORS_VALIDATION_ERROR");
     }
 
-    private async Task<string> CreateSessionAsync(bool start = true, string role = "creator")
-    {
-        var email = $"profile-{Guid.CreateVersion7():N}@example.test";
-        const string password = "Profile-test-password";
-        using var registration = await fixture.Client.PostAsJsonAsync("/api/v1/accounts",
-            new { email, password, role, name = "Conta de teste", isAdult = true, acceptedTermsVersion = "2026-12-01" },
-            Cancellation);
-        registration.StatusCode.Should().Be(HttpStatusCode.Accepted);
-
-        using var login = await fixture.Client.PostAsJsonAsync("/api/v1/auth/login", new { email, password }, Cancellation);
-        login.StatusCode.Should().Be(HttpStatusCode.OK);
-        var token = (await login.Content.ReadFromJsonAsync<LoginOutput>(Cancellation))!.Session!.AccessToken;
-        if (start)
-        {
-            using var draft = await SendAsync(HttpMethod.Post, ShowcasePath, token);
-            draft.StatusCode.Should().Be(HttpStatusCode.Created);
-        }
-
-        return token;
-    }
-
-    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, string? token, HttpContent? content = null)
-    {
-        using var request = new HttpRequestMessage(method, path) { Content = content };
-        if (token is not null)
-        {
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        }
-
-        return await fixture.Client.SendAsync(request, Cancellation);
-    }
-
     private Task<HttpResponseMessage> PutAsync(string? token, string publicName, string bio)
         => SendAsync(HttpMethod.Put, ProfilePath, token, JsonContent.Create(new { publicName, bio }));
-
-    private static Task<JsonElement> ReadAsync(HttpResponseMessage response)
-        => response.Content.ReadFromJsonAsync<JsonElement>(Cancellation);
-
-    private static async Task<JsonElement> AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, string code)
-    {
-        response.StatusCode.Should().Be(status);
-        response.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
-        var problem = await ReadAsync(response);
-        problem.GetProperty("status").GetInt32().Should().Be((int)status);
-        problem.GetProperty("code").GetString().Should().Be(code);
-        problem.GetProperty("traceId").GetString().Should().NotBeNullOrEmpty();
-        return problem;
-    }
 }

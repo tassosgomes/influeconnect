@@ -1,8 +1,10 @@
 using InflueConnect.Creators.Api.ApiModels.Requests;
 using InflueConnect.Creators.Api.ApiModels.Responses;
 using InflueConnect.Creators.Application.UseCases.Showcases.GetMyShowcase;
+using InflueConnect.Creators.Application.UseCases.Showcases.SaveShowcaseNetworks;
 using InflueConnect.Creators.Application.UseCases.Showcases.SaveShowcaseProfile;
 using InflueConnect.Creators.Application.UseCases.Showcases.StartShowcase;
+using InflueConnect.Creators.Domain.ValueObjects;
 using InflueConnect.Infra.Http.Authorization;
 using InflueConnect.Infra.Http.Responses;
 using Microsoft.AspNetCore.Builder;
@@ -24,6 +26,10 @@ internal static class ShowcaseEndpoints
         showcase.MapGet("", GetAsync).WithName(GetMyShowcaseRoute)
             .Produces<ShowcaseResponse>()
             .ProducesProblem(401).ProducesProblem(403).ProducesProblem(404).ProducesProblem(500);
+        showcase.MapPut("/networks", SaveNetworksAsync).WithName("saveShowcaseNetworks")
+            .Produces<ShowcaseResponse>()
+            .ProducesProblem(400).ProducesProblem(401).ProducesProblem(403).ProducesProblem(404)
+            .ProducesProblem(422).ProducesProblem(500);
         showcase.MapPut("/profile", SaveProfileAsync).WithName("saveShowcaseProfile")
             .Produces<ShowcaseResponse>()
             .ProducesProblem(400).ProducesProblem(401).ProducesProblem(403).ProducesProblem(404)
@@ -43,6 +49,18 @@ internal static class ShowcaseEndpoints
         HttpContext context, IGetMyShowcase useCase, CancellationToken cancellationToken)
     {
         var result = await useCase.ExecuteAsync(AccountSubject.Read(context.User), cancellationToken);
+        return result.IsSuccess
+            ? TypedResults.Ok(ShowcaseResponse.FromOutput(result.Value))
+            : result.ToProblemResult(context);
+    }
+
+    private static async Task<IResult> SaveNetworksAsync(
+        ShowcaseNetworksRequest request, HttpContext context, ISaveShowcaseNetworks useCase,
+        CancellationToken cancellationToken)
+    {
+        var networks = request.Networks?.Select(item => item is null
+            ? null : new ShowcaseNetworkInput(item.Network, item.Handle, item.DeclaredFollowers)).ToArray();
+        var result = await useCase.ExecuteAsync(new(AccountSubject.Read(context.User), networks), cancellationToken);
         return result.IsSuccess
             ? TypedResults.Ok(ShowcaseResponse.FromOutput(result.Value))
             : result.ToProblemResult(context);

@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { profilePath, type MissingItem, type Showcase } from "../showcase-api";
+import { networksPath, profilePath, type MissingItem, type Showcase } from "../showcase-api";
+import { networkLabels } from "./network-fields.mts";
 
 const steps: { title: string; next: string; required: MissingItem[]; pending: string; complete: string; href?: string }[] = [
   { title: "Perfil", next: "perfil", required: ["publicName", "photo", "bio"], pending: "Falta preencher", complete: "Nome, foto e bio", href: profilePath },
-  { title: "Redes", next: "redes", required: ["network"], pending: "Falta vincular ao menos uma", complete: "Rede vinculada" },
+  { title: "Redes", next: "redes", required: ["network"], pending: "Falta vincular ao menos uma", complete: "Rede vinculada", href: networksPath },
   { title: "Cidade e nichos", next: "cidade e nichos", required: ["baseCity", "mainNiche"], pending: "Falta preencher", complete: "Cidade-base e nicho principal" },
   { title: "Pacotes", next: "pacotes", required: ["activePackage"], pending: "Falta criar ao menos um", complete: "Ao menos um pacote ativo" },
 ];
 
 const statusLabels = { draft: "Rascunho", published: "Publicada", paused: "Pausada" } as const;
-const networkLabels = { instagram: "Instagram", tiktok: "TikTok" } as const;
 const joinNetworks = new Intl.ListFormat("pt-BR");
 
 export function ShowcaseProgress({ showcase }: { showcase: Showcase }) {
