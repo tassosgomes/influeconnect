@@ -6,18 +6,25 @@ import type { LinkedNetwork, ShowcasePackage } from "../../showcase-api";
 import { networksPath } from "../../showcase-paths";
 import { networkLabels } from "../network-fields.mts";
 import { countGraphemes } from "../perfil/grapheme-count.mts";
+import { UnsavedShowcaseDialog } from "../unsaved-showcase-dialog";
 import { saveShowcasePackage, type PackageFormState } from "./actions";
-import { formatPackagePrice } from "./package-price.mts";
+import { formatPackagePrice, parsePackagePrice } from "./package-price.mts";
 import styles from "./showcase-packages.module.css";
 
 export function ShowcasePackageForm({ networks, item, draft }: { networks: LinkedNetwork[]; item?: ShowcasePackage; draft: boolean }) {
   const [state, action, pending] = useActionState(saveShowcasePackage.bind(null, item?.id ?? null), {} as PackageFormState);
-  const [title, setTitle] = useState(item?.title ?? "");
-  const [network, setNetwork] = useState<string>(item?.network ?? networks[0]?.network ?? "");
-  const [description, setDescription] = useState(item?.description ?? "");
-  const [price, setPrice] = useState(item ? formatPackagePrice(item.priceInCents) : "");
+  const initialTitle = item?.title ?? "";
+  const initialNetwork = item?.network ?? networks[0]?.network ?? "";
+  const initialDescription = item?.description ?? "";
+  const initialPrice = item ? formatPackagePrice(item.priceInCents) : "";
+  const [title, setTitle] = useState(initialTitle);
+  const [network, setNetwork] = useState<string>(initialNetwork);
+  const [description, setDescription] = useState(initialDescription);
+  const [price, setPrice] = useState(initialPrice);
   const form = useRef<HTMLFormElement>(null);
   const fields = state.fields;
+  const dirty = title !== initialTitle || network !== initialNetwork ||
+    description !== initialDescription || priceValue(price) !== priceValue(initialPrice);
 
   useEffect(() => {
     form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [role="alert"]')?.focus();
@@ -95,8 +102,13 @@ export function ShowcasePackageForm({ networks, item, draft }: { networks: Linke
           </div>
         </div>
       </form>
+      <UnsavedShowcaseDialog dirty={dirty} />
     </>
   );
+}
+
+function priceValue(value: string) {
+  return parsePackagePrice(value) ?? value;
 }
 
 function FieldError({ id, error }: { id: string; error?: string[] }) {

@@ -376,6 +376,34 @@
       "event": "intervention",
       "task": "5.0",
       "note": "reaberta pela full"
+    },
+    {
+      "event": "intervention",
+      "task": "5.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_rejected",
+      "task": "5.0",
+      "run_id": "run.z8a4NIHK",
+      "attempt": 2
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "5.0",
+      "run_id": "run.Ko7OahOU",
+      "attempt": 3
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "5.0",
+      "run_id": "run.E50KWQsp",
+      "attempt": 3
+    },
+    {
+      "event": "task_done",
+      "task": "5.0",
+      "after": "full"
     }
   ]
 }
