@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { ShowcasePackage } from "../../showcase-api";
-import { packagesPath } from "../../showcase-paths";
+import { mediaKitPath, packagesPath } from "../../showcase-paths";
 import { networkLabels } from "../network-fields.mts";
 import { NetworkIcon } from "../network-icon";
 import { ShowcaseDialog } from "../showcase-dialog";
@@ -87,7 +87,7 @@ export function ShowcasePackageList({ packages }: { packages: ShowcasePackage[] 
         <div className="creator-action-inner">
           {empty
             ? <Link className="button" href={newPackagePath}>Criar primeiro pacote</Link>
-            : <button type="button" className="button" disabled>Continuar: mídia kit</button>}
+            : <Link className="button" href={mediaKitPath}>Continuar: mídia kit</Link>}
         </div>
       </div>
       <ShowcaseDialog dialog={dialog} title={`Excluir "${deleting?.item.title ?? ""}"?`}

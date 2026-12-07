@@ -1,4 +1,6 @@
+using System.Text.Json;
 using InflueConnect.Creators.Domain.Entities;
+using InflueConnect.Creators.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -13,6 +15,10 @@ internal sealed class ShowcaseConfiguration : IEntityTypeConfiguration<Showcase>
         builder.ToTable("showcases");
         builder.HasKey(showcase => showcase.Id);
         builder.Property(showcase => showcase.Id).HasColumnName("id").ValueGeneratedNever();
+        builder.Property(showcase => showcase.MediaKit).HasColumnName("media_kit").HasColumnType("jsonb")
+            .HasConversion(
+                value => JsonSerializer.Serialize(value, JsonSerializerOptions.Default),
+                value => JsonSerializer.Deserialize<ShowcaseMediaKit>(value, JsonSerializerOptions.Default));
         builder.Property(showcase => showcase.AccountId).HasColumnName("account_id").IsRequired();
         builder.Property(showcase => showcase.Status).HasColumnName("status").IsRequired();
         builder.Property(showcase => showcase.PublicName).HasColumnName("public_name");

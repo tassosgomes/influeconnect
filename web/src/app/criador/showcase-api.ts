@@ -4,8 +4,9 @@ import { redirectExpiredSession, termsAcceptancePath } from "../current-session"
 import type { Network } from "./vitrine/network-fields.mts";
 import type { Session } from "../session-cookie";
 import type { RegionOption } from "../region-options";
+import type { MediaKit } from "./vitrine/midia-kit/media-kit";
 
-export { welcomePath, showcasePath, profilePath, networksPath, positioningPath, packagesPath } from "./showcase-paths";
+export { welcomePath, showcasePath, profilePath, networksPath, positioningPath, packagesPath, mediaKitPath } from "./showcase-paths";
 export const showcaseResource = "/showcases/me";
 
 export type MissingItem = "publicName" | "photo" | "bio" | "network" | "baseCity" | "mainNiche" | "activePackage";
@@ -37,6 +38,7 @@ export type Showcase = {
   niches: Niche[];
   mainNicheId: string | null;
   packages: ShowcasePackage[];
+  mediaKit: MediaKit;
 };
 
 type ShowcaseLoad =

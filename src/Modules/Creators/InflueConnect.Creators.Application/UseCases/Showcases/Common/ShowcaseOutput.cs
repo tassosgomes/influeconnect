@@ -17,6 +17,8 @@ public sealed record ShowcaseOutput(
     public string? MainNicheId { get; init; }
     public IReadOnlyList<ShowcasePackageOutput> Packages { get; init; } = [];
 
+    public ShowcaseMediaKitOutput MediaKit { get; init; } = new([], null);
+
     public ShowcaseOutput WithPositioning(MunicipalityOption? city, IReadOnlyList<Niche> niches, string? mainNicheId)
         => this with
         {

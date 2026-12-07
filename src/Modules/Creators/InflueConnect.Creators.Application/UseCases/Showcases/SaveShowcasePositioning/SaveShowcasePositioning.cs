@@ -47,6 +47,7 @@ public sealed class SaveShowcasePositioning(
         }
 
         await transaction.CommitAsync(cancellationToken);
-        return Result.Success(outputReader.ReadBase(showcase).WithPositioning(city, catalog, showcase.MainNicheId));
+        var output = await outputReader.ReadBaseAsync(showcase, cancellationToken);
+        return Result.Success(output.WithPositioning(city, catalog, showcase.MainNicheId));
     }
 }

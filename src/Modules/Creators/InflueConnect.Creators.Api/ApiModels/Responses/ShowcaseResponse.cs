@@ -17,7 +17,7 @@ internal sealed record ShowcaseResponse(
     public IReadOnlyList<NicheOutput> Niches { get; init; } = [];
     public string? MainNicheId { get; init; }
     public IReadOnlyList<ShowcasePackageOutput> Packages { get; init; } = [];
-    public MediaKitResponse MediaKit { get; init; } = new([], null);
+    public ShowcaseMediaKitOutput MediaKit { get; init; } = new([], null);
     public DateTimeOffset? PublishedAt { get; init; }
 
     public static ShowcaseResponse FromOutput(ShowcaseOutput output)
@@ -32,8 +32,7 @@ internal sealed record ShowcaseResponse(
             BaseCity = output.BaseCity,
             Niches = output.Niches,
             Packages = output.Packages,
+            MediaKit = output.MediaKit,
             MainNicheId = output.MainNicheId
         };
-
-    internal sealed record MediaKitResponse(IReadOnlyList<object> Works, object? Audience);
 }

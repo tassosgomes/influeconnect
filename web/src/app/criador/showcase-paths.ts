@@ -4,3 +4,4 @@ export const profilePath = `${showcasePath}/perfil`;
 export const networksPath = `${showcasePath}/redes`;
 export const positioningPath = `${showcasePath}/cidade-nichos`;
 export const packagesPath = `${showcasePath}/pacotes`;
+export const mediaKitPath = `${showcasePath}/midia-kit`;

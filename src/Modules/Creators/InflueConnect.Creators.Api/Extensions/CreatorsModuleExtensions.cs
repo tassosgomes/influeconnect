@@ -76,6 +76,7 @@ public static class CreatorsModuleExtensions
         endpoints.MapRegionEndpoints();
         endpoints.MapNicheEndpoints();
         endpoints.MapShowcaseEndpoints(creatorPolicy);
+        endpoints.MapShowcaseMediaKitEndpoints(creatorPolicy);
         endpoints.MapShowcasePhotoEndpoints(creatorPolicy);
         endpoints.MapShowcasePackageEndpoints(creatorPolicy);
         return endpoints;

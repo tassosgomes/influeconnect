@@ -443,6 +443,13 @@ body:has(.creator-area) > .site-footer {
   color: var(--ink);
 }
 
+.creator-back-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
 .creator-back span {
   width: 1rem;
   height: 2px;

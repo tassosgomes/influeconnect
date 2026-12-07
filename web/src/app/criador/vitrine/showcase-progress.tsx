@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { networksPath, packagesPath, positioningPath, profilePath, type MissingItem, type Showcase } from "../showcase-api";
+import { mediaKitPath, networksPath, packagesPath, positioningPath, profilePath, type MissingItem, type Showcase } from "../showcase-api";
 import { ShowcasePhoto } from "../showcase-photo";
 import { networkLabels } from "./network-fields.mts";
 
@@ -34,7 +34,7 @@ export function ShowcaseProgress({ showcase }: { showcase: Showcase }) {
           return <StepRow key={step.title} title={step.title} description={description}
             state={pending ? "pending" : "complete"} href={step.href} />;
         })}
-        <StepRow title="Mídia kit" description="Opcional, ajuda a convencer" state="optional" />
+        <StepRow title="Mídia kit" description="Opcional, ajuda a convencer" state="optional" href={mediaKitPath} />
       </ul>
       <div className="creator-panel-preview">
         <button type="button" disabled>Ver prévia</button>

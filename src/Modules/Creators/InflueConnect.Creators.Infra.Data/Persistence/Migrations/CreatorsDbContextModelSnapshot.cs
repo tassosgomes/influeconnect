@@ -151,6 +151,10 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("main_niche_id");
 
+                    b.Property<string>("MediaKit")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("media_kit");
+
                     b.Property<string>("MunicipalityCode")
                         .HasMaxLength(7)
                         .HasColumnType("character varying(7)")
