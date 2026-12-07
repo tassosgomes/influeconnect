@@ -104,22 +104,3 @@
   width: 100%;
   accent-color: var(--showcase-action);
 }
-
-.picker {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .75rem 1rem;
-}
-
-.picker p { margin: 0; }
-
-.placeholder {
-  display: grid;
-  width: 4.5rem;
-  aspect-ratio: 1;
-  place-items: center;
-  border-radius: .875rem;
-  background: var(--showcase-inactive);
-  color: var(--ink-muted);
-}

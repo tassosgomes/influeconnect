@@ -17,16 +17,26 @@
   padding-block: 1.25rem;
 }
 
-.publishedPicker {
+.photoPicker {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
 }
 
-.publishedPicker img { border-radius: 50%; }
+.photoPicker img { border-radius: 50%; }
 
-.publishedPicker button:global(.auth-link) {
+.photoPlaceholder {
+  display: grid;
+  width: 6rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--showcase-inactive);
+  color: var(--ink-muted);
+}
+
+.photoPicker button:global(.auth-link) {
   max-width: 100%;
   margin-bottom: .375rem;
   padding-inline: 1rem;
@@ -38,8 +48,8 @@
   text-decoration: none;
 }
 
-.publishedPicker button:global(.auth-link):hover { background: var(--border); }
-.publishedPicker button:global(.auth-link):disabled { opacity: .65; }
+.photoPicker button:global(.auth-link):hover { background: var(--border); }
+.photoPicker button:global(.auth-link):disabled { opacity: .65; }
 
 .field {
   display: grid;

@@ -7,7 +7,6 @@ import type { Showcase, ShowcasePhoto as Photo } from "../../showcase-api";
 import { ShowcasePhoto } from "../../showcase-photo";
 import { PhotoEditor } from "./photo-editor";
 import { formats, preparePhoto, type SelectedPhoto } from "./photo-file";
-import photoStyles from "./photo-editor.module.css";
 import { saveShowcaseProfile, type ProfileFormState } from "./actions";
 import { countProfileCharacters } from "./profile-text.mts";
 import { UnsavedShowcaseDialog } from "../unsaved-showcase-dialog";
@@ -104,9 +103,9 @@ export function ShowcaseProfileForm({ showcase }: { showcase: Showcase }) {
 
       <form action={action} aria-busy={pending}>
         <div className={`creator-card ${styles.fields}`}>
-          <div className={published ? styles.publishedPicker : photoStyles.picker}>
-            {photo ? <ShowcasePhoto photo={photo} size={published ? 96 : 72} /> : (
-              <div className={photoStyles.placeholder} aria-hidden="true">
+          <div className={styles.photoPicker}>
+            {photo ? <ShowcasePhoto photo={photo} size={96} /> : (
+              <div className={styles.photoPlaceholder} aria-hidden="true">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M14 4h-4L8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z" />

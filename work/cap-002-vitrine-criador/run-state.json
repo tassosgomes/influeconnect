@@ -19,7 +19,7 @@
   "worktree": "/home/tsgomes/.herdr/worktrees/influeconnect/cap-001",
   "validated_commit": null,
   "validated_tree": null,
-  "last_result": "task_reopened",
+  "last_result": "checkpoint_ok",
   "pending_delegation": null,
   "history": [
     {
@@ -348,6 +348,23 @@
       "task": "2.0",
       "note": "reaberta pela full (blockers B-02 SonarCloud CPD em grapheme-properties.mts; B-07 seletor de foto do Perfil em draft/paused)",
       "run_id": "run.vzTpf7Hw"
+    },
+    {
+      "event": "intervention",
+      "task": "2.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "2.0",
+      "run_id": "run.W3eKrmNa",
+      "attempt": 2
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "2.0",
+      "run_id": "run.1eyyH5bH",
+      "attempt": 2
     }
   ]
 }
