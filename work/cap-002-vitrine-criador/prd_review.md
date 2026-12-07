@@ -1,111 +1,90 @@
 # Revisão Full — CAP-002 Vitrine do criador (`work/cap-002-vitrine-criador`)
 
-Run: run.WC7LLUhM
-Tentativa: 2/3
+Run: run.h6dopCES
+Tentativa: 3/3
 Branch: `feat/cap-002-vitrine-criador`
 `base_ref`: `74e79074324af28eccc675cd3daa3b25b3f49e5c`
-`target_ref`: `origin/main` (já contido no HEAD; a base não avançou desde a 1ª full)
-`validated_commit`: `7f209d814dc98757aacdc0d10050c3ef41633d2c`
-`validated_tree`: `33c2941ae2728cdb6222e8f6de6fc7b687a1caf5`
-Full anterior: run.R6u87bm0 (reprovada, 8 bloqueantes, `validated_commit` `fb29032921119fcd006aa8b6a86fe4034e1a4cff`).
-Estabilidade: confirmada. `HEAD`, `HEAD^{tree}` e `git status --porcelain` iguais ao início e ao fim (só `M work/cap-002-vitrine-criador/run-state.json`, estado do coordinator). Worktree temporário do sensor removido.
+`target_ref`: `origin/main` (já contido no HEAD; a base não avançou)
+`validated_commit`: `c528a8fddd7c00a04798ca5b47ca9b93abf05aac`
+`validated_tree`: `09727ed9c1e72aa22a2805ee4b20cca1b2b81b05`
+Full anterior: run.WC7LLUhM (APROVADA em `7f209d814dc98757aacdc0d10050c3ef41633d2c`, árvore `33c2941ae2728cdb6222e8f6de6fc7b687a1caf5`, 0 bloqueantes, 12 recomendações).
+Estabilidade: confirmada. `HEAD`, `HEAD^{tree}` e `git status --porcelain` (vazio) iguais ao início e ao fim. A cópia descartável da web, o servidor de desenvolvimento e a imagem `influeconnect-web:val` foram removidos.
 
 ## Veredito
 
-**FULL VALIDATION APROVADA** — 0 bloqueantes; 8 de 8 bloqueantes da 1ª full resolvidos; 12 recomendações não bloqueantes (9 grupos remanescentes da 1ª full + 3 observações novas).
+**FULL VALIDATION APROVADA** — 0 bloqueantes; 0 mutantes sobreviventes; 12 recomendações da full anterior mantidas, sem recomendação nova que mereça destaque (4 observações abaixo).
+
+## Escopo desta tentativa
+
+`git diff 7f209d8..HEAD -- . ':!work'` toca 7 arquivos: `ShowcasePhotoTest.cs`, `photo-editor.tsx`, `photo-editor.module.css`, `profile-text.mts` (+ teste), `use-municipalities.ts` (+ teste novo). Nada em `.github/`, `Directory.Build.*`, `Directory.Packages.props`, `global.json`, `nuget.config`, `contracts/`, `src/contract-testing/`, compose, `deploy/`, `web/package*.json`, `web/Dockerfile` nem em `src/` do backend. A matriz inteira não foi forçada; componentes alterados foram reexecutados por completo, os demais reaproveitados.
 
 ## Matriz de verificação
 
-Fonte: `.github/workflows/ci.yml` (`backend`, `web`, `contracts`, `docker`; `publish-images` e `deploy-homolog` só rodam em push na main com `DEPLOY_ENABLED`). `.github/`, `Directory.Build.*`, `global.json`, `contracts/`, compose e migrations não mudaram desde `fb29032`, então não havia item compartilhado a forçar a matriz inteira. Backend, web, contrato e Docker tiveram arquivos alterados e foram reexecutados por completo.
+Fonte: `.github/workflows/ci.yml` (`backend`, `web`, `contracts`, `docker`; `publish-images` e `deploy-homolog` só rodam em push na main).
 
 | Componente | Passos obrigatórios | Comando | Resultado | Exit | Origem |
 |---|---|---|---|---|---|
-| Backend (.NET 10) | tool restore, restore, build, test | `dotnet tool restore && dotnet restore InflueConnect.slnx && dotnet build InflueConnect.slnx --no-restore -c Debug && dotnet test InflueConnect.slnx --no-build -c Debug` | build 0 avisos/0 erros; 510/510 testes (Unit, Architecture, Integration, EndToEnd), 0 falhas, 0 ignorados | 0 | esta run |
-| Backend, migrations | pendências EF + imutabilidade | `bash scripts/db/check-pending-migrations.sh`; `BASE_REF=74e7907… bash scripts/ci/check-migrations-immutable.sh` | 9 DbContexts sem pendência; nenhuma migration da base alterada | 0 / 0 | esta run |
-| Web (Next.js) | `npm ci --ignore-scripts`, lint, typecheck, test, build | `cd web && npm ci --ignore-scripts && npm run lint && npm run typecheck && npm test && npm run build` | lint e typecheck sem erros; 39/39 testes; build ok | 0 | esta run |
-| Contrato OpenAPI | Spectral | `npx --yes @stoplight/spectral-cli lint 'work/**/api-contract.yaml' --ruleset .claude/skills/tsg-flow-contract-creator/rulesets/openapi.yaml --fail-severity=error` | 0 erros; 1 aviso preexistente da CAP-001 (`tsg-collection-pagination-params`) | 0 | esta run |
-| Docker e Compose | validação local, deploy e proxy; build de 4 imagens | `docker compose config --quiet`; compose deploy (`--profile migrate`) e proxy com as variáveis do CI; `docker build` de `api`, `worker`, `web`, `migrator` com os Dockerfiles do CI | compose válido; 4 imagens construídas | 0 | esta run |
-| Smoke de deploy sobre banco CAP-001 (extra, fora do CI) | migração 2× idempotente, boot `Staging`, PNG com EXIF em `libSkiaSharp`, fail-fast sem `Storage__*` | smoke da full anterior | **reaproveitada**: nenhum Dockerfile, compose, migration, pacote nativo ou configuração `Storage__*` mudou desde `fb29032`; as imagens foram reconstruídas e passam no build | 0 | run.R6u87bm0 @ `fb29032` |
-| `publish-images`, `deploy-homolog` | GHCR e SSH na VPS | — | **não reproduzível** (proibido acessar homologação/R2) | — | — |
-| SonarCloud (`<= 3%` de duplicação) | scanner remoto | — | **não reproduzível**; verificado por análise do diff: a tabela de 833 linhas virou 77 linhas (74% licença Unicode, o restante decodificador), sem novo bloco repetitivo | — | — |
+| Web (Next.js, Node 24) | `npm ci --ignore-scripts`, lint, typecheck, test, build | `cd web && npm ci --ignore-scripts && npm run lint && npm run typecheck && npm test && npm run build` (cada um em comando separado) | lint e typecheck sem erros; **42/42** testes (eram 39), 0 falhas; build ok | 0/0/0/0/0 | esta run |
+| Docker, imagem web | build com o Dockerfile do CI | `docker build -f web/Dockerfile ./web` | imagem construída | 0 | esta run |
+| Backend, build | restore e build (inclui os projetos de teste) | `dotnet tool restore && dotnet restore InflueConnect.slnx && dotnet build InflueConnect.slnx --no-restore -c Debug` | 0 avisos, 0 erros | 0 | esta run |
+| Backend, suíte EndToEnd | `dotnet test` do projeto alterado | `dotnet test --project tests/InflueConnect.EndToEndTests --no-build -c Debug` | **298/298**, 0 falhas, 0 ignorados (3 min 11 s) | 0 | esta run |
+| Backend, suítes Unit, Architecture, Integration | `dotnet test InflueConnect.slnx` | — | **reaproveitada** (nenhum arquivo de produção nem desses projetos mudou) | 0 | run.WC7LLUhM @ `7f209d8` |
+| Backend, migrations | pendências EF + imutabilidade | `check-pending-migrations.sh`, `check-migrations-immutable.sh` | **reaproveitada**: nenhuma migration, DbContext ou modelo mudou | 0 / 0 | run.WC7LLUhM @ `7f209d8` |
+| Contrato OpenAPI | Spectral | — | **reaproveitada**: `contracts/` e `work/**/api-contract.yaml` não mudaram | 0 | run.WC7LLUhM @ `7f209d8` |
+| Docker, compose, deploy, 3 imagens do backend | validação e build | — | **reaproveitada**: sem mudança em Dockerfile, compose ou `deploy/` | 0 | run.WC7LLUhM @ `7f209d8` |
+| Smoke de deploy sobre banco CAP-001 (extra) | migração 2×, boot Staging, SkiaSharp | — | **reaproveitada** | 0 | run.R6u87bm0 @ `fb29032` |
+| `publish-images`, `deploy-homolog` | GHCR e SSH | — | **não reproduzível** (proibido acessar homologação/R2) | — | — |
+| SonarCloud (3 apontamentos da PR #18) | scanner remoto | — | **não reproduzível**; as três correções foram conferidas no código e nos testes (abaixo) | — | — |
 
-Ryuk: não interferiu; nenhuma execução precisou de `TESTCONTAINERS_RYUK_DISABLED`.
-Nota de ambiente: o `dotnet restore` do worktree temporário falhou com NU1900 (a API de vulnerabilidades do NuGet estava inacessível). Refiz o restore **só no worktree temporário** com `-p:NuGetAudit=false`. O gate da árvore real rodou sem esse parâmetro e passou.
+Ryuk: não interferiu; a suíte EndToEnd passou sem `TESTCONTAINERS_RYUK_DISABLED`.
+Resumo do arquivo `package.json` da web: o aviso `MODULE_TYPELESS_PACKAGE_JSON` na saída do `node --test` é preexistente e não falha o comando.
 
-## Resolução dos 8 bloqueantes anteriores
+## Conferência independente das duas mudanças citadas no contexto
 
-| ID | Situação | Evidência |
-|---|---|---|
-| B-01 (limite de 50 MP, mutante V-06b) | **Resolvido** | Teste E2E `pixel-bomb` (PNG 1 bit 8000×7000, poucos KB) espera `422 CREATORS_PHOTO_TOO_LARGE` e foto anterior preservada. Com o teto trocado por `long.MaxValue`, o teste falha (200 em vez de 422): mutante **morto** |
-| B-02 (duplicação de `grapheme-properties.mts`) | **Resolvido** | Tabela codificada em base64/varint (77 linhas). `Uint32Array` decodificado idêntico ao do `fb29032` (2499 valores, comparação elemento a elemento); testes de grafemas passam |
-| B-03 (`crop` fora do contrato e sem rate limit) | **Resolvido** | `crop.x<0`, `y<0` ou `size<1` devolve 400 antes de ler o storage; `size<400` devolve 422 `CREATORS_PHOTO_CROP_INVALID` antes da leitura; `PUT /photo` tem política por conta `Creators.PhotoApplications` (10/min, 429 com `Retry-After`); erro definitivo de arquivo (`Unsupported`, `TooLarge`, `TooSmall`) consome o `uploadId`. Contrato 1.0.1 documenta o 429; `contracts.md` v1.1 e `api-contract.md` alinhados |
-| B-04 (`Cache-Control` ausente) | **Resolvido** | `private, no-store` em toda resposta de sucesso de `ShowcaseResponse` (start, get, profile, photo, networks, positioning, media-kit, publish, pause); o teste cobre cada rota |
-| B-05 (contadores da TechSpec) | **Resolvido** | `CreatorsTelemetry` com `photo_uploads{stage,result}`, `showcases_published{kind=first\|republish}`, `showcases_paused{reason=creator\|followers_out_of_range}`; a pausa por faixa em `SaveShowcaseNetworks` é registrada depois do commit. Tags de baixa cardinalidade, sem PII |
-| B-06 (saída sem salvar em Pacote) | **Resolvido** | `UnsavedShowcaseDialog` com `dirty` em `ShowcasePackageForm`; testes cobrem novo, edição e salvamento em curso |
-| B-07 (seletor de foto em rascunho/pausada) | **Resolvido** | `photoPicker` único para todos os estados (avatar circular de 96 px e botão pill). `evidence/2.0/perfil.png` (rascunho) confere com `design/perfil.png` |
-| B-08 (CTA do Mídia kit) | **Resolvido** | Rascunho exibe "Salvar e ver prévia" e navega para `/criador/vitrine/previa`; `evidence/7.0/midia-kit.png` confere com `design/midia-kit.png` |
+### 1. Três apontamentos do SonarCloud (web)
 
-Interações das correções: nenhuma regressão encontrada. O prefixo `creators/photos/` (recomendação 1 anterior) foi aplicado e testado. Duas políticas de rate limit com a mesma chave de conta têm limitadores independentes por política. `R2_BUCKET_FILES` saiu do `.env.example`.
+**Contador de caracteres (`profile-text.mts`) — idêntico ao anterior e linear.**
+- Comparação diferencial entre a regex antiga (`^\p{White_Space}+|\p{White_Space}+$`) e `trimUnicodeWhitespace` em **200 000 cadeias aleatórias** (espaços Unicode, NEL, NBSP, U+3000, BOM, ZWSP, combinantes, bandeiras, ZWJ, Indic, substitutos soltos): **0 divergências**.
+- Linear: `\u0085` + 100 000 espaços + `a` + 100 000 espaços + `b` + 100 000 espaços + `　` conta 100 002 em **27 ms**. A regex antiga gastou 1 398 ms com só 30 000 espaços internos (quadrática).
+- Mutações, rodando `profile-text.test.mjs`: sem corte à esquerda → 11 falhas; sem corte à direita → 11 falhas; BOM tratado como espaço → 1 falha. **Todas mortas.**
 
-Conferência visual: feita sobre as capturas do implementer (`evidence/2.0/perfil.png`, `evidence/7.0/midia-kit.png`) contra `design/`, sem divergência de estrutura, texto ou estado e sem transbordo. As demais telas não mudaram desde a 1ª full e não foram reconferidas.
+**Cidades (`use-municipalities.ts`) — falha e nova tentativa.** `.then(set).catch(set null)` grava `{ stateCode, data: null }` quando o carregamento rejeita, o que liga `error` e para `loading`; `retry` zera o catálogo e dispara nova busca; `ignore` descarta resposta velha (o teste cobre troca de estado). Os três consumidores (`advertiser-profile-form.tsx`, CAP-001; `showcase-positioning-form.tsx` e `audience-editor.tsx`, vitrine) usam o mesmo hook, então os dois fluxos pedidos estão cobertos. Mutações, rodando o teste do hook: `if (ignore)` no `catch` → 2 falhas; `catch` que engole sem gravar estado → 2 falhas. **Mortas.**
+
+**Ajuste da foto (`photo-editor.tsx` e CSS) — conferido no navegador real** (Chrome 390 px e 1024 px, página de teste descartável que montava o `PhotoEditor` de produção; não é código do repositório):
+- Teclado: Tab percorre `esquerda → cima → baixo → direita → Aumentar → Usar esta foto` (Diminuir fica de fora enquanto está desabilitado). Com foco em qualquer botão de direção, as setas movem a foto e o foco **permanece no botão**; com foco em "Aumentar", as setas também movem (verificado após ampliar); Enter aciona o zoom. A seta vertical sem efeito na foto 4:3 cheia é o limite do recorte, esperado.
+- Arraste com o ponteiro altera o enquadramento.
+- Foco visível: `outline: solid 2px` em todos os botões, no tom de ação (`:focus-visible` global), conforme captura.
+- `fieldset` + `legend` "Enquadramento da foto" (somente leitor de tela) + `aria-describedby="crop-help"`; o canvas deixou de ter `tabindex`/`role`, o que removeu uma tabulação sem ação.
+- Sem rolagem horizontal no documento; coluna de 560 px acima de 768 px. Os únicos `scrollWidth > clientWidth` são o canvas (a foto ampliada é cortada por `overflow: hidden`, por desenho) e a legenda `sr-only`.
+- Visual: `evidence/6.0/perfil-ajustar-foto.png` (do código atual) e a minha captura conferem com `design/perfil-ajustar-foto.png`: mesma hierarquia, cabeçalho, título, texto, círculo tracejado, 4 setas, Diminuir/Aumentar, dica e CTA "Usar esta foto". Sem diferença de estrutura ou de texto. O título com anel de foco na evidência é o foco inicial por desenho.
+- Mutações (sem teste unitário para este componente, medidas no navegador): removido `onKeyDown` dos botões de direção → setas não movem mais (`afterArrowRight`/`afterLeftUp` passam a `false`). **Morta.**
+
+### 2. `ShowcasePhotoTest.cs` — tolerância em `X-Amz-Expires`
+
+`BeInRange(3540, 3600)` virou `BeCloseTo(3600, 60)` (3540 a 3660). A produção cria a URL de leitura com `clock.GetUtcNow().AddHours(1)` (`ShowcaseOutputReader.cs:35`) e o SDK arredonda o delta contra o relógio do assinador, daí o 3601 visto no CI. A faixa simétrica de 60 s mantém a discriminação: um TTL de 10 min (o da URL de envio) ou de 24 h falha; só a janela de relógio é tolerada. A asserção continua exigindo a presença do parâmetro e não enfraquece o critério "URL assinada de 1 hora" (RF-02 / ADR-005). Aprovado; a suíte EndToEnd inteira passou (298/298), incluindo `ShowcasePhotoTest`.
+
+## Resolução dos bloqueantes anteriores
+
+Os 8 bloqueantes da 1ª full já estavam resolvidos na run.WC7LLUhM; nenhum arquivo envolvido neles (`ShowcasePhotoProcessor`, endpoints, `ApplyShowcasePhoto`, `ShowcaseEndpoints`, `CreatorsTelemetry`, `showcase-package-form`, `showcase-profile-form`, `media-kit-editor`, `grapheme-properties`) mudou desde `7f209d8`. Sem regressão no diff novo: o `photo-editor` não altera o fluxo `authorize → PUT → apply` nem as ações do servidor.
 
 ## Sensor de discriminação
 
-Worktree temporário isolado (`git worktree add --detach`), uma mutação por vez (suítes de E2E compartilham containers). Linha de base registrada antes e confirmada depois.
-
-| Mutação | Arquivo | Critério | Suíte | Resultado |
-|---|---|---|---|---|
-| V-06b `> MaximumPixels` → `> long.MaxValue` | `ShowcasePhotoProcessor.cs:37` | RF-02 / ADR-005, 50 MP | `EndToEnd=Creators - Photo` | **Morto** (`pixel-bomb`) |
-| `Crop.Size < 1` → `< 0` só no endpoint | `ShowcasePhotoEndpoints.cs:58` | B-03, `400` para crop inválido | idem | Sobreviveu: **equivalente** (o caso de uso repete a guarda e devolve o mesmo 400) |
-| Mesma troca no endpoint e no caso de uso | `ShowcasePhotoEndpoints.cs`, `ApplyShowcasePhoto.cs` | B-03 | idem | **Morto** |
-| `crop.X < 0` → `< -5` nas duas guardas | idem | B-03 | idem | **Morto** |
-| Remove `RequireRateLimiting(PhotoApplicationsPolicy)` | `ShowcasePhotoEndpoints.cs` | B-03, 429 | idem | **Morto** |
-| `Crop.Size < MinimumSide` → `< 2` (verificação antes do storage) | `ApplyShowcasePhoto.cs` | B-03, 422 antes de ler o storage | idem | **Morto**. A 1ª tentativa (`if (false)`) não compilou (CS0162) e foi descartada |
-| Remove `ConsumeFailedUploadAsync` | `ApplyShowcasePhoto.cs` | B-03, `uploadId` consumido | idem | **Morto** |
-| Remove `Cache-Control` em `ToShowcaseResult` | `ShowcaseEndpoints.cs` | B-04 | idem | **Morto** |
-| `isFirstPublication = true` | `PublishShowcase.cs` | B-05 `kind` | `EndToEnd=Creators - Publishing` | **Morto** |
-| Remove contador da pausa por faixa | `SaveShowcaseNetworks.cs` | B-05 | idem | **Morto** |
-| Remove contador de sucesso da foto | `ApplyShowcasePhoto.cs` | B-05 `photo_uploads` | idem | **Morto** |
-| `reason` da pausa do criador trocado | `PauseShowcase.cs` | B-05 | idem | **Morto** |
-| Prefixo `creators/photos/` → `photos/` | `PhotoAttempt.cs` | ADR-005 | `Unit=Creators - Photo` | **Morto** |
-| Remove `UnsavedShowcaseDialog` | `showcase-package-form.tsx` | B-06 | `node --test` do arquivo | **Morto** (3 falhas) |
-| Avatar `96` → `72` | `showcase-profile-form.tsx` | B-07 | idem | **Morto** (3 falhas) |
-| CTA sem navegação à prévia | `media-kit-editor.tsx` | B-08 | idem | **Morto** |
-| `previousEnd = end` → `start` | `grapheme-properties.mts` | B-02 | testes de perfil | **Morto** (11 falhas) |
-
-Os arquivos mutados em V-01 e V-09 mudaram desde `fb29032`, então repeti as duas:
-
-| Mutação | Arquivo | Critério | Suíte | Resultado |
-|---|---|---|---|---|
-| V-01 `Error.Conflict(` → `Error.Validation(` | `StartShowcase.cs:20` | RN-30 `409 CREATORS_SHOWCASE_ALREADY_EXISTS` | `EndToEnd=Creators - Showcase` | **Morto** |
-| V-09 `EmailConfirmed != true` → `== null` | `PublishShowcase.cs:15` | RN-10 `ACCOUNTS_EMAIL_NOT_CONFIRMED` | `EndToEnd=Creators - Publishing` | **Morto** |
-
-As demais mutações da 1ª full (V-02 a V-05, V-06a, V-07, V-08, V-10) mutam arquivos que não mudaram desde `fb29032` (domínio de `Showcase`, `ContactFreeText`, `ShowcasePositioning`, `ShowcaseWork`, `ShowcasePhotoProcessor`, `preview.ts`). A evidência foi **reaproveitada** de run.R6u87bm0 @ `fb29032` (todas mortas). Mutantes sobreviventes que não sejam equivalentes: **0**.
+Fatias cujos arquivos mudaram desde a full anterior: **6.0 (foto, web)**, **contador do perfil** e **cidades**. As mutações acima rodaram em cópia descartável da web em `/tmp` (a árvore real nunca foi editada; `git status --porcelain` e `HEAD` iguais ao início). Mutantes executados: 6 (cidades 2, contador 3, ajuste da foto 1); **todos mortos; 0 sobreviventes**.
+As demais mutações das fulls anteriores (V-01 a V-10 e as do B-01 a B-08) mutam arquivos que não mudaram desde `7f209d8`: **reaproveitadas** de run.WC7LLUhM @ `7f209d8` e run.R6u87bm0 @ `fb29032`.
 
 ## Bloqueantes
 
 Nenhum.
 
-## Recomendações não bloqueantes (12)
+## Recomendações não bloqueantes
 
-Grupos remanescentes da 1ª full, sem evidência nova que os promova:
+As 12 de run.WC7LLUhM continuam valendo, sem evidência nova que as promova (rate limit antes do `AccountGate`, leitura em laço no S3, `problem+json` em `packageId` inválido, ArchUnit de `Infra.Storage`, `revalidatePath`, a11y dos menus e diálogos, recapturar evidências antigas, `-r linux-x64`, guarda dupla de `crop`, `Cache-Control` em erro de `GET /showcases/me`, SonarCloud remoto). Observações desta tentativa:
 
-1. **Segurança:** `UseRateLimiter()` roda antes de `AccountGate` (`PipelineExtensions.cs:14-17`); contas suspensas ou com termos pendentes consomem cota. Vale também para o novo limite de `PUT /photo`.
-2. **Storage:** `S3ObjectStorage.ReadAsync` dimensiona o buffer por `ContentLength`; ler em loop até `byteLimit` cobre resposta chunked.
-3. **Contrato HTTP:** `packageId` inválido devolve 404 vazio, sem `problem+json`.
-4. **Arquitetura e testes:** ArchUnit para `Infra.Storage`; ampliar `WorkerHostStartupTest`.
-5. **Web, cache:** `revalidatePath` entre etapas.
-6. **A11y/UX web:** setas no menu de pacotes, guarda de alteração no botão `←` do `WorkEditor`, focus trap nos diálogos, `role="alert"` em erros de perfil/redes.
-7. **Visual e copy:** recapturar evidências antigas (`1.0`, `5.0`, `8.0`); texto "Você pode pausar ou mudar quando quiser." na prévia em rascunho; ajustes finos de copy.
-8. **Deploy/operação:** publicar com `-r linux-x64` para evitar ~450 MB de binários não Linux do SkiaSharp; logar tipo/código de erro S3 sem URL.
-9. **Cobertura e manutenção:** itens remanescentes das reviews `1.0` a `10.0`; mover `outputReader.ReadAsync` para depois do commit em `SaveShowcaseMediaKit.cs`.
-
-Observações novas:
-
-10. **Guarda duplicada de `crop`:** a validação de `x/y/size` existe no endpoint e no caso de uso. Defesa em profundidade aceitável; escolher uma só dono simplificaria. Gatilho: a próxima mudança de regra de crop.
-11. **`GET /showcases/me` com erro:** a resposta de erro deixou de levar `Cache-Control: no-store` (antes levava). É `problem+json` sem URL assinada; não sensível.
-12. **SonarCloud:** o gate remoto não pôde ser executado; confirmar `<= 3%` na PR.
+1. **`photo-editor.tsx`:** não há teste automatizado do componente; a cobertura por teclado e arraste foi só manual e por mutação no navegador. Gatilho: próxima mudança no editor. Um teste `node --test` com `jsdom` ou um teste de navegador no CI fixaria o comportamento.
+2. **`web/package.json`:** `node --test` avisa `MODULE_TYPELESS_PACKAGE_JSON` ao carregar `.mts`; adicionar `"type": "module"` (ou `--no-warnings`) silencia sem mudar o resultado.
+3. **SonarCloud:** os três apontamentos da PR #18 foram verificados no código e por teste; confirmar na PR que o Quality Gate voltou a verde (não reproduzível aqui).
+4. **`ShowcasePhotoTest.cs`:** se o CI voltar a variar além de 60 s, o relógio injetado (`TimeProvider`) tornaria a asserção exata.
 
 ## Duração
 
-Gate completo e sensor em uma sessão; o build do worktree temporário atrasou cerca de 9 minutos por falha de rede do NuGet (ver nota de ambiente).
+Gate da web, imagem e EndToEnd mais a conferência no navegador e as mutações em uma sessão, ~25 min.

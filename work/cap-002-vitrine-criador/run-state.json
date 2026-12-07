@@ -5,7 +5,7 @@
   "base_ref": "74e79074324af28eccc675cd3daa3b25b3f49e5c",
   "target_ref": "74e79074324af28eccc675cd3daa3b25b3f49e5c",
   "last_checkpoint": "03caafd",
-  "phase": "full_validation",
+  "phase": "complete",
   "active_task": null,
   "attempt": 1,
   "max_attempts": 3,
@@ -17,14 +17,10 @@
   "delivery": "pr",
   "transport": "herdr",
   "worktree": "/home/tsgomes/.herdr/worktrees/influeconnect/cap-001",
-  "validated_commit": "7f209d814dc98757aacdc0d10050c3ef41633d2c",
-  "validated_tree": "33c2941ae2728cdb6222e8f6de6fc7b687a1caf5",
-  "last_result": "sonar_failed",
-  "pending_delegation": {
-    "role": "validator",
-    "mode": "full",
-    "attempt": "3/3"
-  },
+  "validated_commit": "c528a8fddd7c00a04798ca5b47ca9b93abf05aac",
+  "validated_tree": "09727ed9c1e72aa22a2805ee4b20cca1b2b81b05",
+  "last_result": "approved",
+  "pending_delegation": null,
   "history": [
     {
       "event": "init",
@@ -562,6 +558,12 @@
       "pr": 18,
       "check": "Backend (.NET 10)",
       "note": "ShowcasePhotoTest: X-Amz-Expires 3601 com limite superior 3600, sensivel a ajuste de relogio; coordinator trocou por tolerancia simetrica de 60 s (so teste)"
+    },
+    {
+      "event": "full_approved",
+      "run_id": "run.h6dopCES",
+      "full_attempt": 3,
+      "validated_commit": "c528a8fddd7c00a04798ca5b47ca9b93abf05aac"
     }
   ]
 }
