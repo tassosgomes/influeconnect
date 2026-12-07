@@ -24,7 +24,7 @@ public sealed class ShowcaseTest
             new("tiktok", "creator", 600),
         ]);
 
-        showcase.SaveNetworks(profiles.Value, now).Should().BeTrue();
+        showcase.SaveNetworks(profiles.Value, now).Value.Should().BeTrue();
         showcase.Size.Should().Be(expectedSize);
         showcase.FollowersInRange.Should().Be(expectedSize is not null);
     }

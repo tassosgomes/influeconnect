@@ -26,7 +26,13 @@ public sealed class SaveShowcaseNetworks(
             return Result.Failure<ShowcaseOutput>(networks.Error);
         }
 
-        if (showcase.SaveNetworks(networks.Value, clock.GetShowcaseTimestamp()))
+        var saved = showcase.SaveNetworks(networks.Value, clock.GetShowcaseTimestamp());
+        if (saved.IsFailure)
+        {
+            return Result.Failure<ShowcaseOutput>(saved.Error);
+        }
+
+        if (saved.Value)
         {
             await unitOfWork.CommitAsync(cancellationToken);
         }

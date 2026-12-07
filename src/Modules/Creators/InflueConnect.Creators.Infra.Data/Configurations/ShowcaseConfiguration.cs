@@ -46,6 +46,21 @@ internal sealed class ShowcaseConfiguration : IEntityTypeConfiguration<Showcase>
             niche.HasOne<Niche>().WithMany().HasForeignKey(item => item.NicheId).OnDelete(DeleteBehavior.Restrict);
         });
         builder.Navigation(showcase => showcase.Niches).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.OwnsMany(showcase => showcase.Packages, package =>
+        {
+            package.ToTable("showcase_packages");
+            package.WithOwner().HasForeignKey("ShowcaseId");
+            package.Property<Guid>("ShowcaseId").HasColumnName("showcase_id");
+            package.Property(item => item.Id).HasColumnName("id").ValueGeneratedNever();
+            package.HasKey("ShowcaseId", nameof(ShowcasePackage.Id));
+            package.Property(item => item.Title).HasColumnName("title").IsRequired();
+            package.Property(item => item.Network).HasColumnName("network").HasMaxLength(9).IsRequired();
+            package.Property(item => item.Description).HasColumnName("description").IsRequired();
+            package.Property(item => item.PriceInCents).HasColumnName("price_in_cents");
+            package.Property(item => item.IsActive).HasColumnName("is_active");
+            package.Property(item => item.CreationOrder).HasColumnName("creation_order");
+        });
+        builder.Navigation(showcase => showcase.Packages).UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.Ignore(showcase => showcase.Size);
         builder.Ignore(showcase => showcase.FollowersInRange);
         builder.Ignore(showcase => showcase.Missing);

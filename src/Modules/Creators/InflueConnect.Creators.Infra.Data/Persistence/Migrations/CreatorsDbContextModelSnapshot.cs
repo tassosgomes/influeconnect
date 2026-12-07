@@ -267,9 +267,57 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                                 .HasForeignKey("ShowcaseId");
                         });
 
+                    b.OwnsMany("InflueConnect.Creators.Domain.Entities.ShowcasePackage", "Packages", b1 =>
+                        {
+                            b1.Property<Guid>("ShowcaseId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("showcase_id");
+
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<long>("CreationOrder")
+                                .HasColumnType("bigint")
+                                .HasColumnName("creation_order");
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("description");
+
+                            b1.Property<bool>("IsActive")
+                                .HasColumnType("boolean")
+                                .HasColumnName("is_active");
+
+                            b1.Property<string>("Network")
+                                .IsRequired()
+                                .HasMaxLength(9)
+                                .HasColumnType("character varying(9)")
+                                .HasColumnName("network");
+
+                            b1.Property<int>("PriceInCents")
+                                .HasColumnType("integer")
+                                .HasColumnName("price_in_cents");
+
+                            b1.Property<string>("Title")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("title");
+
+                            b1.HasKey("ShowcaseId", "Id");
+
+                            b1.ToTable("showcase_packages", "creators");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ShowcaseId");
+                        });
+
                     b.Navigation("Networks");
 
                     b.Navigation("Niches");
+
+                    b.Navigation("Packages");
                 });
 #pragma warning restore 612, 618
         }

@@ -4,7 +4,7 @@
   "original_base_ref": "55342d8aeea6f55dc73005a5e0b93f143740f194",
   "base_ref": "55342d8aeea6f55dc73005a5e0b93f143740f194",
   "target_ref": null,
-  "last_checkpoint": "bf09e38",
+  "last_checkpoint": "pending",
   "phase": "implement",
   "active_task": null,
   "attempt": 1,
@@ -139,7 +139,37 @@
     {
       "event": "task_done",
       "task": "4.0",
-      "commit": "PENDING",
+      "commit": "a345f24",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "4.0",
+      "commit": "a345f24",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "5.0",
+      "run_id": "run.gfzMopWP",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "5.0",
+      "run_id": "run.97q2HL7x",
+      "attempt": 1
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "5.0",
+      "run_id": "run.SSxV71ii",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "5.0",
+      "commit": "pending",
       "attempts": 1
     }
   ]

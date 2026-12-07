@@ -24,7 +24,7 @@ public abstract class ShowcaseEditingTestBase(RegistrationTestFixture fixture) :
         await using var scope = Fixture.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CreatorsDbContext>();
         await db.Database.ExecuteSqlRawAsync(
-            "TRUNCATE creators.showcases, creators.showcase_networks, creators.showcase_niches, creators.outbox_messages", Cancellation);
+            "TRUNCATE creators.showcases, creators.showcase_networks, creators.showcase_niches, creators.showcase_packages, creators.outbox_messages", Cancellation);
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;

@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountsApi } from "../../../accounts-api";
 import { clearSession, readSession } from "../../../current-session";
-import { positioningPath, readShowcaseProblem, showcasePath, showcaseResource, welcomePath, type Showcase } from "../../showcase-api";
-import { networks, parseFollowers, type NetworkFieldErrors } from "../network-fields.mts";
+import { getMyShowcase, positioningPath, readShowcaseProblem, showcasePath, showcaseResource, welcomePath, type Showcase } from "../../showcase-api";
+import { networkLabels, networks, parseFollowers, type NetworkFieldErrors } from "../network-fields.mts";
 
 export type NetworksFormState = {
   saved?: Showcase;
@@ -75,6 +75,17 @@ export async function saveShowcaseNetworks(
         };
       });
       return fail(checkFields, fields);
+    case "CREATORS_NETWORK_IN_USE": {
+      const latest = await getMyShowcase(session);
+      if (latest.kind === "found") {
+        const removed = latest.showcase.packages.filter(({ network }) => !entries.some((entry) => entry.network === network));
+        if (removed.length > 0) {
+          const names = new Intl.ListFormat("pt-BR").format(removed.map(({ title, network }) => `"${title}" (${networkLabels[network]})`));
+          return fail(`Mude a rede ou exclua os pacotes antes de remover a rede: ${names}.`);
+        }
+      }
+      return fail("Mude a rede ou exclua os pacotes ligados a ela antes de remover.");
+    }
     case "CREATORS_NETWORK_DUPLICATED":
       return fail("Vincule apenas uma conta de cada rede.");
     case "ACCOUNTS_ACCOUNT_SUSPENDED":

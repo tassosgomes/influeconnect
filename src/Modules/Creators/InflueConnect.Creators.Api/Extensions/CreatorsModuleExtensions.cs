@@ -42,6 +42,7 @@ public static class CreatorsModuleExtensions
         services.AddScoped<IRegionQueries, RegionQueries>();
         services.AddScoped<INicheQueries, NicheQueries>();
         services.AddScoped<ShowcaseOutputReader>();
+        services.AddScoped<ShowcasePackageMutation>();
         services.AddScoped<ICreatorsModuleContract, RegionLabels>();
         services.AddScoped<IListStates, ListStates>();
         services.AddScoped<IListCreatorNiches, ListCreatorNiches>();
@@ -66,6 +67,7 @@ public static class CreatorsModuleExtensions
         endpoints.MapRegionEndpoints();
         endpoints.MapNicheEndpoints();
         endpoints.MapShowcaseEndpoints(creatorPolicy);
+        endpoints.MapShowcasePackageEndpoints(creatorPolicy);
         return endpoints;
     }
 }

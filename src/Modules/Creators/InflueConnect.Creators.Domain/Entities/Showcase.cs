@@ -5,7 +5,7 @@ using InflueConnect.SharedKernel.SeedWork;
 
 namespace InflueConnect.Creators.Domain.Entities;
 
-public sealed class Showcase : AggregateRoot
+public sealed partial class Showcase : AggregateRoot
 {
     private const string Draft = "draft";
 
@@ -13,6 +13,8 @@ public sealed class Showcase : AggregateRoot
         new[] { "publicName", "photo", "bio", "network", "baseCity", "mainNiche", "activePackage" });
     private readonly List<ShowcaseNetwork> _networks = [];
     private readonly List<ShowcaseNiche> _niches = [];
+    private readonly List<ShowcasePackage> _packages = [];
+    private const int PackageLimit = 10;
 
     private const int MinFollowers = 1_000;
     private const int MicroFollowers = 10_000;
@@ -29,6 +31,7 @@ public sealed class Showcase : AggregateRoot
     public IReadOnlyList<ShowcaseNiche> Niches => _niches.AsReadOnly();
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
+    public IReadOnlyList<ShowcasePackage> Packages => _packages.AsReadOnly();
     public IReadOnlyList<ShowcaseNetwork> Networks => _networks.AsReadOnly();
     public IReadOnlyList<string> Missing => DraftMissing.Where(item => item switch
     {
@@ -37,6 +40,7 @@ public sealed class Showcase : AggregateRoot
         "network" => _networks.Count == 0,
         "baseCity" => MunicipalityCode is null,
         "mainNiche" => MainNicheId is null,
+        "activePackage" => !_packages.Any(package => package.IsActive),
         _ => true
     }).ToArray();
 
@@ -63,8 +67,14 @@ public sealed class Showcase : AggregateRoot
         UpdatedAt = now;
     }
 
-    public bool SaveNetworks(ShowcaseNetworkList replacement, DateTimeOffset now)
+    public Result<bool> SaveNetworks(ShowcaseNetworkList replacement, DateTimeOffset now)
     {
+        if (_packages.Any(package => replacement.Networks.All(item => item.Network != package.Network)))
+        {
+            return Result.Failure<bool>(Error.BusinessRule(
+                "CREATORS_NETWORK_IN_USE", "The network is used by one or more packages."));
+        }
+
         var changed = false;
         foreach (var existing in _networks.ToArray())
         {
@@ -101,7 +111,7 @@ public sealed class Showcase : AggregateRoot
             UpdatedAt = now;
         }
 
-        return changed;
+        return Result.Success(changed);
     }
 
     public Result<bool> SavePositioning(

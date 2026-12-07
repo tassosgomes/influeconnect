@@ -14,6 +14,7 @@ public sealed record ShowcaseOutput(
     public MunicipalityOption? BaseCity { get; init; }
     public IReadOnlyList<NicheOutput> Niches { get; init; } = [];
     public string? MainNicheId { get; init; }
+    public IReadOnlyList<ShowcasePackageOutput> Packages { get; init; } = [];
 
     public ShowcaseOutput WithPositioning(MunicipalityOption? city, IReadOnlyList<Niche> niches, string? mainNicheId)
         => this with
@@ -31,6 +32,8 @@ public sealed record ShowcaseOutput(
                 .Select(network => new LinkedNetworkOutput(
                     network.Network, network.Handle, network.DeclaredFollowers, network.UpdatedAt))
                 .ToArray(),
+            Packages = showcase.Packages.OrderBy(package => package.CreationOrder)
+                .ThenBy(package => package.Id).Select(ShowcasePackageOutput.FromPackage).ToArray(),
             Size = showcase.Size,
             FollowersInRange = showcase.FollowersInRange
         };

@@ -57,7 +57,7 @@ Não há habilitadores. O projeto HTTP compartilhado nasce na 1.0, o script de t
 - [x] 2.0 Criador salva nome público e bio
 - [x] 3.0 Criador informa as redes e vê o porte
 - [x] 4.0 Criador escolhe cidade-base e nichos
-- [ ] 5.0 Criador mantém os pacotes
+- [x] 5.0 Criador mantém os pacotes
 - [ ] 6.0 Criador envia e enquadra a foto
 - [ ] 7.0 Criador monta o mídia kit
 - [ ] 8.0 Criador vê a prévia

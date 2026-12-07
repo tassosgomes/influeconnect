@@ -5,17 +5,21 @@ import type { Network } from "./vitrine/network-fields.mts";
 import type { Session } from "../session-cookie";
 import type { RegionOption } from "../region-options";
 
-export const welcomePath = "/criador/boas-vindas";
-export const showcasePath = "/criador/vitrine";
-export const profilePath = `${showcasePath}/perfil`;
-export const networksPath = `${showcasePath}/redes`;
-export const positioningPath = `${showcasePath}/cidade-nichos`;
-export const packagesPath = `${showcasePath}/pacotes`;
+export { welcomePath, showcasePath, profilePath, networksPath, positioningPath, packagesPath } from "./showcase-paths";
 export const showcaseResource = "/showcases/me";
 
 export type MissingItem = "publicName" | "photo" | "bio" | "network" | "baseCity" | "mainNiche" | "activePackage";
 
 export type LinkedNetwork = { network: Network; handle: string; declaredFollowers: number; updatedAt: string };
+
+export type ShowcasePackage = {
+  id: string;
+  title: string;
+  network: Network;
+  description: string;
+  priceInCents: number;
+  status: "active" | "paused";
+};
 
 export type Niche = { id: string; name: string };
 export type Showcase = {
@@ -29,6 +33,7 @@ export type Showcase = {
   baseCity: (RegionOption & { stateCode: string }) | null;
   niches: Niche[];
   mainNicheId: string | null;
+  packages: ShowcasePackage[];
 };
 
 type ShowcaseLoad =

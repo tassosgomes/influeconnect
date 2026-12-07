@@ -59,3 +59,25 @@
 .leave:hover {
   background: var(--border);
 }
+
+.dialogActions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .625rem 1rem;
+  border-radius: 1rem;
+  background: var(--showcase-action);
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.dialogActions a:hover { background: var(--action); }
+
+.dialogActions .danger {
+  background: #bc3026;
+  color: white;
+}
+
+.dialogActions .danger:hover { background: var(--danger); }
+.dialogActions button:disabled { opacity: .65; cursor: wait; }

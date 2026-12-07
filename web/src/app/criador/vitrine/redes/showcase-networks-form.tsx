@@ -1,12 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { LinkedNetwork, Showcase } from "../../showcase-api";
+import { packagesPath } from "../../showcase-paths";
 import {
   formatFollowers, networkLabels, networks, parseFollowers, type Network, type NetworkField, type NetworkFieldErrors,
 } from "../network-fields.mts";
+import { NetworkIcon } from "../network-icon";
+import { ShowcaseDialog } from "../showcase-dialog";
 import { UnsavedShowcaseDialog } from "../unsaved-showcase-dialog";
 import { saveShowcaseNetworks, type NetworksFormState } from "./actions";
+import dialogStyles from "../unsaved-showcase.module.css";
 import styles from "./showcase-networks.module.css";
 
 type NetworkFields = Record<NetworkField, string>;
@@ -60,6 +65,12 @@ function NetworksEditor({ showcase, error, action, pending }: {
   const [initial] = useState(() => draftFrom(showcase.networks));
   const [draft, setDraft] = useState(initial);
   const notice = useRef<HTMLParagraphElement>(null);
+  const [blockedNetwork, setBlockedNetwork] = useState<Network | null>(null);
+  const conflictDialog = useRef<HTMLDialogElement>(null);
+  const conflictTrigger = useRef<HTMLButtonElement | null>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  const linkedPackages = showcase.packages.filter((item) => item.network === blockedNetwork);
+  const packageNames = new Intl.ListFormat("pt-BR").format(linkedPackages.map((item) => `"${item.title}"`));
   const dirty = networks.some((network) => initial[network]?.handle !== draft[network]?.handle ||
     followerValue(initial[network]?.declaredFollowers) !== followerValue(draft[network]?.declaredFollowers));
   const canContinue = showcase.status === "draft" && showcase.followersInRange;
@@ -67,6 +78,23 @@ function NetworksEditor({ showcase, error, action, pending }: {
   useEffect(() => {
     if (error) notice.current?.focus();
   }, [error]);
+
+  useEffect(() => {
+    if (blockedNetwork) {
+      conflictDialog.current?.showModal();
+      back.current?.focus();
+    }
+  }, [blockedNetwork]);
+
+  function removeNetwork(network: Network, trigger: HTMLButtonElement) {
+    if (showcase.packages.some((item) => item.network === network)) {
+      conflictTrigger.current = trigger;
+      setBlockedNetwork(network);
+      return;
+    }
+
+    setDraft({ ...draft, [network]: undefined });
+  }
 
   return (
     <form action={action} aria-busy={pending} className={styles.form}>
@@ -76,7 +104,7 @@ function NetworksEditor({ showcase, error, action, pending }: {
         return fields && <NetworkCard key={network} network={network} fields={fields} errors={error?.fields?.[network]}
           pending={pending}
           change={(field, value) => setDraft({ ...draft, [network]: { ...fields, [field]: value } })}
-          remove={() => setDraft({ ...draft, [network]: undefined })} />;
+          remove={(trigger) => removeNetwork(network, trigger)} />;
       })}
       {networks.filter((network) => !draft[network]).map((network) => (
         <button key={network} type="button" className={styles.add} disabled={pending}
@@ -91,6 +119,18 @@ function NetworksEditor({ showcase, error, action, pending }: {
           </button>
         </div>
       </div>
+      <ShowcaseDialog dialog={conflictDialog}
+        title={blockedNetwork ? `O ${networkLabels[blockedNetwork]} tem ${linkedPackages.length === 1 ? "um pacote ligado" : "pacotes ligados"}` : ""}
+        description={linkedPackages.length === 1
+          ? `Mude a rede de ${packageNames} ou exclua o pacote antes de remover.`
+          : `Mude a rede dos pacotes ${packageNames} ou exclua os pacotes antes de remover.`}
+        onClose={() => { setBlockedNetwork(null); conflictTrigger.current?.focus(); }}>
+        <div className={dialogStyles.dialogActions}>
+          <button type="button" ref={back} className={dialogStyles.leave}
+            onClick={() => conflictDialog.current?.close()}>Voltar</button>
+          <Link href={packagesPath}>Ver pacotes</Link>
+        </div>
+      </ShowcaseDialog>
       <UnsavedShowcaseDialog dirty={dirty} />
     </form>
   );
@@ -117,14 +157,14 @@ function NetworkCard({ network, fields, errors, pending, change, remove }: {
   errors?: NetworkFieldErrors[Network];
   pending: boolean;
   change: (field: NetworkField, value: string) => void;
-  remove: () => void;
+  remove: (trigger: HTMLButtonElement) => void;
 }) {
   return (
     <section className={styles.card} aria-labelledby={`${network}-title`}>
       <div className={styles.cardHeader}>
         <h2 id={`${network}-title`}><NetworkIcon network={network} />{networkLabels[network]}</h2>
         <button className={styles.remove} type="button" aria-label={`Remover ${networkLabels[network]}`}
-          disabled={pending} onClick={remove}>Remover</button>
+          disabled={pending} onClick={(event) => remove(event.currentTarget)}>Remover</button>
       </div>
       <label htmlFor={`${network}-handle`}>Seu @</label>
       <input id={`${network}-handle`} name={`${network}.handle`} value={fields.handle} disabled={pending}
@@ -151,23 +191,5 @@ function NetworkCard({ network, fields, errors, pending, change, remove }: {
         Use o número que aparece hoje no seu perfil.
       </p>
     </section>
-  );
-}
-
-function NetworkIcon({ network }: { network: Network }) {
-  if (network === "instagram") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <rect x="2" y="2" width="20" height="20" rx="5" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="18" cy="6" r="1" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.9 2.9 0 1 1-2-2.75V9.4a6.34 6.34 0 1 0 5.45 6.27V8.74a8.18 8.18 0 0 0 4.77 1.52V6.82c-.33 0-.67-.04-1-.13Z" />
-    </svg>
   );
 }

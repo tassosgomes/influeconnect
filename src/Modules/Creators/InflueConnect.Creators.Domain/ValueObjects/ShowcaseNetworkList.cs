@@ -27,7 +27,7 @@ public sealed partial class ShowcaseNetworkList
         {
             var item = input[index];
             var field = $"networks[{index}]";
-            if (item?.Network is not (Instagram or TikTok))
+            if (item is null || !IsSupported(item.Network))
             {
                 return ValidationError($"{field}.network", "Escolha Instagram ou TikTok.");
             }
@@ -66,6 +66,9 @@ public sealed partial class ShowcaseNetworkList
 
         return Result.Success(new ShowcaseNetworkList(networks));
     }
+
+    internal static bool IsSupported([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] string? network)
+        => network is Instagram or TikTok;
 
     private static string? NormalizeHandle(string network, string input)
     {

@@ -3,15 +3,20 @@ import type { ReactNode } from "react";
 import { SignOutForm } from "../sign-out-form";
 import { showcasePath } from "./showcase-api";
 
-export function CreatorFrame({ panel, step, children }: { panel?: true; step?: string; children: ReactNode }) {
+export function CreatorFrame({ panel, step, back, children }: {
+  panel?: true;
+  step?: string;
+  back?: { href: string; label: string };
+  children: ReactNode;
+}) {
   const title = step ?? (panel ? "Minha vitrine" : null);
   return (
     <div className="creator-area">
       <header className="creator-header">
         {title ? (
           <div className="creator-header-title">
-            <Link className="creator-back" href={step ? showcasePath : "/"}
-              aria-label={step ? "Voltar para minha vitrine" : "Voltar para o início"}>
+            <Link className="creator-back" href={back?.href ?? (step ? showcasePath : "/")}
+              aria-label={back?.label ?? (step ? "Voltar para minha vitrine" : "Voltar para o início")}>
               <span aria-hidden="true" />
             </Link>
             <span>{title}</span>

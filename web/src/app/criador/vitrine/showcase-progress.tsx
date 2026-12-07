@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { networksPath, positioningPath, profilePath, type MissingItem, type Showcase } from "../showcase-api";
+import { networksPath, packagesPath, positioningPath, profilePath, type MissingItem, type Showcase } from "../showcase-api";
 import { networkLabels } from "./network-fields.mts";
 
 const steps: { title: string; next: string; required: MissingItem[]; pending: string; complete: string; href?: string }[] = [
   { title: "Perfil", next: "perfil", required: ["publicName", "photo", "bio"], pending: "Falta preencher", complete: "Nome, foto e bio", href: profilePath },
   { title: "Redes", next: "redes", required: ["network"], pending: "Falta vincular ao menos uma", complete: "Rede vinculada", href: networksPath },
   { title: "Cidade e nichos", next: "cidade e nichos", required: ["baseCity", "mainNiche"], pending: "Falta preencher", complete: "Cidade-base e nicho principal", href: positioningPath },
-  { title: "Pacotes", next: "pacotes", required: ["activePackage"], pending: "Falta criar ao menos um", complete: "Ao menos um pacote ativo" },
+  { title: "Pacotes", next: "pacotes", required: ["activePackage"], pending: "Falta criar ao menos um", complete: "Ao menos um pacote ativo", href: packagesPath },
 ];
 
 const statusLabels = { draft: "Rascunho", published: "Publicada", paused: "Pausada" } as const;
