@@ -33,11 +33,13 @@
     },
     {
       "id": "CAP-002",
-      "stage": "contract",
+      "stage": "tasks",
       "mvp_order": 2,
       "artifacts": {
         "prd": "work/cap-002-vitrine-criador/prd.md",
-        "contract": "work/cap-002-vitrine-criador/contracts.md"
+        "contract": "work/cap-002-vitrine-criador/contracts.md",
+        "techspec": "work/cap-002-vitrine-criador/techspec.md",
+        "tasks": "work/cap-002-vitrine-criador/tasks.md"
       }
     },
     {
@@ -112,16 +114,24 @@
   ],
   "next_actions": [
     {
-      "id": "NA22",
-      "what": "CAP-002: criar a TechSpec a partir do PRD, do contrato e das telas no Figma",
-      "skill": "tsg-flow-techspec-creator",
+      "id": "NA23",
+      "what": "Executar CAP-002: tsg-flow-orchestrator-v2 --prd-dir=work/cap-002-vitrine-criador",
+      "skill": "tsg-flow-orchestrator-v2",
       "blocked_by": []
     },
     {
-      "id": "NA16",
-      "what": "Plataforma: contratar VPS Hostinger, criar contas R2/Sentry/Resend/Stripe/Google, backup cifrado testado, habilitar job deploy-vps",
-      "skill": "fora do fluxo (Fase 0)",
+      "id": "NA24",
+      "what": "R2 da homologação: bucket privado influeconnect-homolog-files, token restrito, CORS, expiração de uploads/ e Storage__* no servidor. Bloqueia o merge da CAP-002, porque o deploy é automático",
+      "skill": "fora do fluxo (plataforma)",
       "blocked_by": []
+    },
+    {
+      "id": "NA25",
+      "what": "Antes da produção: servidor de produção (ADR-004), backup cifrado no R2 com restauração testada, Sentry, login com Google, recuperação do 2FA do admin, direitos do titular",
+      "skill": "fora do fluxo (plataforma) e PRDs próprios",
+      "blocked_by": [
+        "OD8"
+      ]
     }
   ],
   "open_decisions": [
@@ -362,6 +372,18 @@
       "id": "D28",
       "what": "Contrato HTTP CAP-002 aprovado",
       "decision": "contracts.md v1.0 / api-contract.yaml 1.0.0 (foto por URL assinada com validação num segundo passo; PUT do bloco inteiro com última gravação valendo; 409 até confirmar a pausa por sair da faixa; missing calculado pela API). Descartado: multipart na API, que a norma de contrato não aceita",
+      "decided_at": "2026-12-06"
+    },
+    {
+      "id": "D29",
+      "what": "TechSpec e plano CAP-002 aprovados",
+      "decision": "techspec.md v1.0 (V-01..V-10, TD-01..TD-07) e tasks.md v1.0 (10 tasks); testes de lógica da web com o executor do Node, sem dependência nova",
+      "decided_at": "2026-12-06"
+    },
+    {
+      "id": "D30",
+      "what": "Arquivos da aplicação",
+      "decision": "ADR-005 aceita: envio por URL assinada, conteúdo conferido e recriado pela API, bucket privado",
       "decided_at": "2026-12-06"
     }
   ],
