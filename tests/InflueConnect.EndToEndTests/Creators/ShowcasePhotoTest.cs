@@ -76,6 +76,7 @@ public sealed class ShowcasePhotoTest(RegistrationTestFixture fixture, PhotoStor
         var token = await CreateSessionAsync();
         var bytes = PhotoTestDataGenerator.Image(format, 1200, 1400);
         var photo = await SaveAsync(token, bytes, contentType, size: 1200);
+        new Uri(ReadUrl(photo)).AbsolutePath.Should().Contain("/creators/photos/");
 
         using var decoded = SKBitmap.Decode(await minio.Http.GetByteArrayAsync(ReadUrl(photo), Cancellation));
         decoded.Width.Should().Be(1080);
@@ -112,7 +113,8 @@ public sealed class ShowcasePhotoTest(RegistrationTestFixture fixture, PhotoStor
 
         using var response = await SendAsync(HttpMethod.Post, UploadPath, token, Declaration(Jpeg, 25));
         await AssertProblemAsync(response, HttpStatusCode.TooManyRequests, "CREATORS_TOO_MANY_REQUESTS");
-        response.Headers.RetryAfter?.Delta.Should().BeGreaterThan(TimeSpan.Zero);
+        response.Headers.RetryAfter.Should().NotBeNull();
+        response.Headers.RetryAfter!.Delta.Should().BeGreaterThan(TimeSpan.Zero);
         await AuthorizeAsync(other, Jpeg, 25);
     }
 
@@ -120,29 +122,32 @@ public sealed class ShowcasePhotoTest(RegistrationTestFixture fixture, PhotoStor
     [InlineData("text", "CREATORS_PHOTO_FORMAT_NOT_SUPPORTED")]
     [InlineData("small", "CREATORS_PHOTO_TOO_SMALL")]
     [InlineData("oversized", "CREATORS_PHOTO_TOO_LARGE")]
+    [InlineData("pixel-bomb", "CREATORS_PHOTO_TOO_LARGE")]
     [InlineData("crop", "CREATORS_PHOTO_CROP_INVALID")]
     public async Task RejectsInvalidBytesAndPreservesPhoto(string scenario, string code)
     {
         var token = await CreateSessionAsync();
         var initial = await SaveAsync(token, PhotoTestDataGenerator.Image(SKEncodedImageFormat.Jpeg), Jpeg);
+        var contentType = scenario == "pixel-bomb" ? Png : Jpeg;
         var bytes = scenario switch
         {
             "text" => "not an image"u8.ToArray(),
             "small" => PhotoTestDataGenerator.Image(SKEncodedImageFormat.Jpeg, 399, 400),
+            "pixel-bomb" => PhotoTestDataGenerator.SolidPng(8000, 7000),
             _ => PhotoTestDataGenerator.Image(SKEncodedImageFormat.Jpeg)
         };
-        var upload = await AuthorizeAsync(token, Jpeg, scenario == "oversized" ? bytes.Length - 1 : bytes.Length);
+        var upload = await AuthorizeAsync(token, contentType, scenario == "oversized" ? bytes.Length - 1 : bytes.Length);
         if (scenario == "oversized")
         {
-            using var rejectedPut = await BrowserPutAsync(upload, bytes, Jpeg);
+            using var rejectedPut = await BrowserPutAsync(upload, bytes, contentType);
             rejectedPut.StatusCode.Should().Be(HttpStatusCode.Forbidden);
             // Isolate the API's validation from the storage signature.
             await _factory!.Services.GetRequiredService<S3ObjectStorage>()
-                .WriteAsync($"uploads/{upload.Id:N}", Jpeg, bytes, Cancellation);
+                .WriteAsync($"uploads/{upload.Id:N}", contentType, bytes, Cancellation);
         }
         else
         {
-            await PutAsync(upload, bytes, Jpeg);
+            await PutAsync(upload, bytes, contentType);
         }
 
         using var rejected = await ApplyAsync(token, upload.Id, new PhotoCrop(scenario == "crop" ? 250 : 0, 0, 400));
@@ -151,6 +156,86 @@ public sealed class ShowcasePhotoTest(RegistrationTestFixture fixture, PhotoStor
         new Uri(ReadUrl(await ReadAsync(current))).AbsolutePath.Should().Be(new Uri(ReadUrl(initial)).AbsolutePath);
         using var stillReadable = await minio.Http.GetAsync(ReadUrl(initial), Cancellation);
         stillReadable.StatusCode.Should().Be(HttpStatusCode.OK);
+        if (scenario != "crop")
+        {
+            await IsUnavailableAsync(token, upload.Id);
+        }
+    }
+
+    [Theory(DisplayName = nameof(RejectsNegativeOrZeroCropWithBadRequest))]
+    [InlineData(-1, 0, 400)]
+    [InlineData(0, -1, 400)]
+    [InlineData(0, 0, 0)]
+    [InlineData(0, 0, -400)]
+    public async Task RejectsNegativeOrZeroCropWithBadRequest(int x, int y, int size)
+    {
+        var token = await CreateSessionAsync();
+        using var response = await ApplyAsync(token, Guid.CreateVersion7(), new PhotoCrop(x, y, size));
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "CREATORS_VALIDATION_ERROR");
+    }
+
+    [Theory(DisplayName = nameof(RejectsCropBelowMinimumSideBeforeReadingStorage))]
+    [InlineData(1)]
+    [InlineData(399)]
+    public async Task RejectsCropBelowMinimumSideBeforeReadingStorage(int size)
+    {
+        var token = await CreateSessionAsync();
+        var upload = await AuthorizeAsync(token, Jpeg, 25);
+        using var response = await ApplyAsync(token, upload.Id, new PhotoCrop(0, 0, size));
+        await AssertProblemAsync(response, HttpStatusCode.UnprocessableEntity, "CREATORS_PHOTO_CROP_INVALID");
+    }
+
+    [Fact(DisplayName = nameof(RejectsEleventhApplicationPerAccount))]
+    public async Task RejectsEleventhApplicationPerAccount()
+    {
+        var token = await CreateSessionAsync();
+        var other = await CreateSessionAsync();
+        for (var index = 0; index < 10; index++)
+        {
+            await IsUnavailableAsync(token, Guid.CreateVersion7());
+        }
+
+        using var limited = await ApplyAsync(token, Guid.CreateVersion7());
+        await AssertProblemAsync(limited, HttpStatusCode.TooManyRequests, "CREATORS_TOO_MANY_REQUESTS");
+        limited.Headers.RetryAfter.Should().NotBeNull();
+        limited.Headers.RetryAfter!.Delta.Should().BeGreaterThan(TimeSpan.Zero);
+        await IsUnavailableAsync(other, Guid.CreateVersion7());
+        await AuthorizeAsync(token, Jpeg, 25);
+    }
+
+    [Fact(DisplayName = nameof(ReturnsNoStoreCacheControlOnEveryShowcaseResponse))]
+    public async Task ReturnsNoStoreCacheControlOnEveryShowcaseResponse()
+    {
+        const string email = "photo-cache-control@example.test";
+        var token = await CreateSessionAsync(start: false, email: email);
+        await Fixture.DispatchAsync(Cancellation);
+        var confirmationEmail = Fixture.Mailbox.Messages.Single(message => message.Recipient == email);
+        var confirmationToken = Microsoft.AspNetCore.WebUtilities.QueryHelpers
+            .ParseQuery(new Uri(confirmationEmail.Text.Split('\n')[^1]).Query)["token"].ToString();
+        using var confirmed = await Fixture.Client.PostAsJsonAsync(
+            "/api/v1/accounts/email-confirmations", new { token = confirmationToken }, Cancellation);
+        confirmed.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        await AssertNoStoreAsync(HttpMethod.Post, ShowcasePath, token, HttpStatusCode.Created);
+        await AssertNoStoreAsync(HttpMethod.Get, ShowcasePath, token, HttpStatusCode.OK);
+        await AssertNoStoreAsync(HttpMethod.Put, ShowcasePath + "/profile", token, HttpStatusCode.OK,
+            JsonContent.Create(new { publicName = "Vitrine privada", bio = "Mostro o comércio e os passeios da cidade." }));
+        var bytes = PhotoTestDataGenerator.Image(SKEncodedImageFormat.Jpeg);
+        var upload = await AuthorizeAsync(token, Jpeg, bytes.Length);
+        await PutAsync(upload, bytes, Jpeg);
+        await AssertNoStoreAsync(HttpMethod.Put, PhotoPath, token, HttpStatusCode.OK,
+            Application(upload.Id, new PhotoCrop(0, 0, 400)));
+        await AssertNoStoreAsync(HttpMethod.Put, ShowcasePath + "/networks", token, HttpStatusCode.OK,
+            JsonContent.Create(new { networks = new[] { new { network = "instagram", handle = "vitrineprivada", declaredFollowers = 5000 } } }));
+        await AssertNoStoreAsync(HttpMethod.Put, ShowcasePath + "/positioning", token, HttpStatusCode.OK,
+            JsonContent.Create(new { municipalityCode = "3304557", nicheIds = new[] { "food" }, mainNicheId = "food" }));
+        await AssertNoStoreAsync(HttpMethod.Put, ShowcasePath + "/media-kit", token, HttpStatusCode.OK,
+            JsonContent.Create(new { works = Array.Empty<object>(), audience = (object?)null }));
+        using var package = await SendAsync(HttpMethod.Post, ShowcasePath + "/packages", token,
+            JsonContent.Create(new { title = "Vídeo local", network = "instagram", description = "Vídeo editado.", priceInCents = 25000 }));
+        package.StatusCode.Should().Be(HttpStatusCode.Created);
+        await AssertNoStoreAsync(HttpMethod.Post, ShowcasePath + "/publish", token, HttpStatusCode.OK);
+        await AssertNoStoreAsync(HttpMethod.Post, ShowcasePath + "/pause", token, HttpStatusCode.OK);
     }
 
     [Fact(DisplayName = nameof(UsesOrientedCoordinatesAndStripsExifAndXmp))]
@@ -332,7 +417,9 @@ public sealed class ShowcasePhotoTest(RegistrationTestFixture fixture, PhotoStor
     {
         using var authorization = await SendAsync(HttpMethod.Post, UploadPath, token, Declaration(contentType, length));
         authorization.StatusCode.Should().Be(HttpStatusCode.Created);
-        authorization.Headers.Location?.ToString().Should().EndWith(PhotoPath);
+        authorization.Headers.Location.Should().NotBeNull();
+        authorization.Headers.Location!.ToString().Should().EndWith(PhotoPath);
+        AssertNoStoreHeader(authorization);
         var json = await ReadAsync(authorization);
         json.GetProperty("headers").GetProperty("Content-Type").GetString().Should().Be(contentType);
         json.GetProperty("expiresAt").GetDateTimeOffset().Should()
@@ -360,6 +447,21 @@ public sealed class ShowcasePhotoTest(RegistrationTestFixture fixture, PhotoStor
     {
         using var response = await ApplyAsync(token, uploadId);
         await AssertProblemAsync(response, HttpStatusCode.UnprocessableEntity, "CREATORS_PHOTO_UPLOAD_NOT_AVAILABLE");
+    }
+
+    private async Task AssertNoStoreAsync(
+        HttpMethod method, string path, string token, HttpStatusCode expected, HttpContent? content = null)
+    {
+        using var response = await SendAsync(method, path, token, content);
+        response.StatusCode.Should().Be(expected);
+        AssertNoStoreHeader(response);
+    }
+
+    private static void AssertNoStoreHeader(HttpResponseMessage response)
+    {
+        response.Headers.CacheControl.Should().NotBeNull();
+        response.Headers.CacheControl!.Private.Should().BeTrue();
+        response.Headers.CacheControl.NoStore.Should().BeTrue();
     }
 
     private static string ReadUrl(JsonElement showcase) => showcase.GetProperty("photo").GetProperty("url").GetString()!;

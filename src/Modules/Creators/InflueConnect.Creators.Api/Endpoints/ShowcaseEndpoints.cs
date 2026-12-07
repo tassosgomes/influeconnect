@@ -55,18 +55,18 @@ internal static class ShowcaseEndpoints
         HttpContext context, IStartShowcase useCase, CancellationToken cancellationToken)
     {
         var result = await useCase.ExecuteAsync(AccountSubject.Read(context.User), cancellationToken);
-        return result.IsSuccess
-            ? TypedResults.CreatedAtRoute(ShowcaseResponse.FromOutput(result.Value), GetMyShowcaseRoute)
-            : result.ToProblemResult(context);
+        if (result.IsFailure)
+        {
+            return result.ToProblemResult(context);
+        }
+
+        context.Response.Headers.CacheControl = "private, no-store";
+        return TypedResults.CreatedAtRoute(ShowcaseResponse.FromOutput(result.Value), GetMyShowcaseRoute);
     }
 
     private static async Task<IResult> GetAsync(
         HttpContext context, IGetMyShowcase useCase, CancellationToken cancellationToken)
-    {
-        var result = await useCase.ExecuteAsync(AccountSubject.Read(context.User), cancellationToken);
-        context.Response.Headers.CacheControl = "private, no-store";
-        return ToShowcaseResult(result, context);
-    }
+        => ToShowcaseResult(await useCase.ExecuteAsync(AccountSubject.Read(context.User), cancellationToken), context);
 
     private static async Task<IResult> PublishAsync(
         HttpContext context, IPublishShowcase useCase, CancellationToken cancellationToken)
@@ -106,7 +106,13 @@ internal static class ShowcaseEndpoints
     }
 
     private static IResult ToShowcaseResult(Result<ShowcaseOutput> result, HttpContext context)
-        => result.IsSuccess
-            ? TypedResults.Ok(ShowcaseResponse.FromOutput(result.Value))
-            : result.ToProblemResult(context);
+    {
+        if (result.IsFailure)
+        {
+            return result.ToProblemResult(context);
+        }
+
+        context.Response.Headers.CacheControl = "private, no-store";
+        return TypedResults.Ok(ShowcaseResponse.FromOutput(result.Value));
+    }
 }

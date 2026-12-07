@@ -25,9 +25,10 @@ internal static class ShowcasePhotoEndpoints
             .ProducesProblem(400).ProducesProblem(401).ProducesProblem(403).ProducesProblem(404)
             .ProducesProblem(422).ProducesProblem(429).ProducesProblem(500);
         routes.MapPut("/photo", ApplyAsync).WithName(ApplyPhotoRoute)
+            .RequireRateLimiting(CreatorsTraffic.PhotoApplicationsPolicy)
             .Produces<ShowcaseResponse>()
             .ProducesProblem(400).ProducesProblem(401).ProducesProblem(403).ProducesProblem(404)
-            .ProducesProblem(422).ProducesProblem(500);
+            .ProducesProblem(422).ProducesProblem(429).ProducesProblem(500);
     }
 
     private static async Task<IResult> CreateAsync(
@@ -54,7 +55,7 @@ internal static class ShowcasePhotoEndpoints
         ApplyPhotoRequest request, HttpContext context, IApplyShowcasePhoto useCase,
         CancellationToken cancellationToken)
     {
-        if (request.Crop is null)
+        if (request.Crop is null || request.Crop.X < 0 || request.Crop.Y < 0 || request.Crop.Size < 1)
         {
             return BadRequest(context);
         }

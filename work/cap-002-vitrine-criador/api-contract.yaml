@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: InflueConnect — Creators API (CAP-002)
-  version: 1.0.0
+  version: 1.0.1
   description: |
     Montagem, prévia e publicação da vitrine pelo próprio criador.
 
@@ -328,6 +328,8 @@ paths:
                     status: 422
                     code: CREATORS_PHOTO_CROP_INVALID
                     traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /showcases/me/networks:
@@ -1219,7 +1221,7 @@ components:
                 code: CREATORS_PACKAGE_NOT_FOUND
                 traceId: 00-3f2b5d6c4e7a8b90123456789abcdef0-0123456789abcdef-01
     TooManyRequests:
-      description: '`CREATORS_TOO_MANY_REQUESTS`: muitos envios de foto em pouco tempo.'
+      description: '`CREATORS_TOO_MANY_REQUESTS`: muitos envios ou aplicações de foto em pouco tempo.'
       content:
         application/problem+json:
           schema:

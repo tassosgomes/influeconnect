@@ -15,6 +15,12 @@ public sealed class ApplyShowcasePhoto(
     public async Task<Result<ShowcaseOutput>> ExecuteAsync(
         ApplyShowcasePhotoInput input, CancellationToken cancellationToken)
     {
+        if (input.Crop.X < 0 || input.Crop.Y < 0 || input.Crop.Size < 1)
+        {
+            return Result.Failure<ShowcaseOutput>(
+                Error.Validation("CREATORS_VALIDATION_ERROR", "The photo crop is invalid."));
+        }
+
         var showcase = await showcases.FindByAccountIdAsync(input.AccountId, cancellationToken);
         if (showcase is null)
         {
@@ -27,9 +33,19 @@ public sealed class ApplyShowcasePhoto(
             return Result.Failure<ShowcaseOutput>(ShowcasePhotoRules.Unavailable);
         }
 
+        if (input.Crop.Size < ShowcasePhotoRules.MinimumSide)
+        {
+            return Result.Failure<ShowcaseOutput>(ShowcasePhotoRules.InvalidCrop);
+        }
+
         var photo = await ProcessAsync(upload, input.Crop, cancellationToken);
         if (photo.IsFailure)
         {
+            if (IsDefinitiveFileError(photo.Error))
+            {
+                await ConsumeFailedUploadAsync(showcase.Id, upload.Id, cancellationToken);
+            }
+
             return Result.Failure<ShowcaseOutput>(photo.Error);
         }
 
@@ -48,6 +64,25 @@ public sealed class ApplyShowcasePhoto(
         }
 
         return Result.Success(await outputReader.ReadAsync(applied.Value, cancellationToken));
+    }
+
+    private static bool IsDefinitiveFileError(Error error) =>
+        error == ShowcasePhotoRules.Unsupported
+        || error == ShowcasePhotoRules.TooLarge
+        || error == ShowcasePhotoRules.TooSmall;
+
+    private async Task ConsumeFailedUploadAsync(
+        Guid showcaseId, Guid uploadId, CancellationToken cancellationToken)
+    {
+        var tracked = await uploads.FindForUpdateAsync(showcaseId, uploadId, cancellationToken);
+        var now = clock.GetShowcaseTimestamp();
+        if (tracked is null || !tracked.IsAvailable(now))
+        {
+            return;
+        }
+
+        tracked.MarkUsed(now);
+        await unitOfWork.CommitAsync(cancellationToken);
     }
 
     private async Task<Result<byte[]>> ProcessAsync(

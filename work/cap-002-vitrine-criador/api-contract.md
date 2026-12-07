@@ -1,9 +1,9 @@
 # API Contract — CAP-002 Vitrine do criador
 
 > **Gerado a partir de:** `work/cap-002-vitrine-criador/prd.md` (v1.0) e `api-contract.yaml`
-> **Data:** 2026-12-06
+> **Data:** 2026-12-07
 > **Status:** Aprovado
-> **Versão do contrato:** 1.0.0
+> **Versão do contrato:** 1.0.1
 
 Este documento deriva do YAML, que é a fonte de verdade dos schemas e dos exemplos.
 
@@ -17,7 +17,7 @@ Toda operação autenticada também pode responder `401`, e todas podem responde
 | `GET` | `/showcases/me` | `getMyShowcase` | Obter a própria vitrine | 200 · 403 · 404 |
 | `PUT` | `/showcases/me/profile` | `saveShowcaseProfile` | Salvar nome público e bio | 200 · 400 · 403 · 404 · 422 |
 | `POST` | `/showcases/me/photo-uploads` | `createPhotoUpload` | Autorizar o envio da foto | 201 · 400 · 403 · 404 · 422 · 429 |
-| `PUT` | `/showcases/me/photo` | `applyShowcasePhoto` | Aplicar a foto enviada | 200 · 400 · 403 · 404 · 422 |
+| `PUT` | `/showcases/me/photo` | `applyShowcasePhoto` | Aplicar a foto enviada | 200 · 400 · 403 · 404 · 422 · 429 |
 | `PUT` | `/showcases/me/networks` | `saveShowcaseNetworks` | Salvar as redes | 200 · 400 · 403 · 404 · 409 · 422 |
 | `PUT` | `/showcases/me/positioning` | `saveShowcasePositioning` | Salvar cidade-base e nichos | 200 · 400 · 403 · 404 · 422 |
 | `POST` | `/showcases/me/packages` | `createPackage` | Criar pacote | 201 · 400 · 403 · 404 · 422 |
@@ -77,5 +77,5 @@ O cliente trata o `code`, nunca o texto.
 | `CREATORS_SHOWCASE_INCOMPLETE` | 422 | Faltam itens para publicar | `publishShowcase` |
 | `CREATORS_SHOWCASE_NOT_PUBLISHED` | 422 | A vitrine ainda não foi publicada | `pauseShowcase` |
 | `CREATORS_WORK_URL_NOT_SUPPORTED` | 422 | O link não é de uma publicação aceita | `saveShowcaseMediaKit` |
-| `CREATORS_TOO_MANY_REQUESTS` | 429 | Muitos envios | `createPhotoUpload` |
+| `CREATORS_TOO_MANY_REQUESTS` | 429 | Muitos envios | `createPhotoUpload`, `applyShowcasePhoto` |
 | `CREATORS_INTERNAL_ERROR` | 500 | Erro inesperado | todas as autenticadas |

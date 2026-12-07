@@ -415,6 +415,51 @@
       "event": "intervention",
       "task": "6.0",
       "note": "reaberta pela full (B-01, B-03, B-04)"
+    },
+    {
+      "event": "intervention",
+      "task": "6.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_rejected",
+      "task": "6.0",
+      "run_id": "run.YQxfisOl",
+      "attempt": 2
+    },
+    {
+      "event": "routing_change",
+      "note": "codex sem limite; por decisao do usuario agy implementa e claude-sonnet revisa. Fix 3/3 da 6.0 iniciado com claude-sonnet foi interrompido e segue com agy na mesma tentativa"
+    },
+    {
+      "event": "intervention",
+      "task": "6.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "infra",
+      "task": "6.0",
+      "run_id": "run.xSnEnwry",
+      "attempt": 3,
+      "reason": "gate_error: Ryuk encerrou containers durante a suite completa",
+      "note": "gate focalizado e demais checks passaram no worker; coordinator repetiu a suite completa na mesma arvore: 508/508, exit 0 (coordinator-full-test.log). Segue para revalidacao sem nova correcao"
+    },
+    {
+      "event": "intervention",
+      "task": "6.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "6.0",
+      "run_id": "run.HdMAhHnw",
+      "attempt": 3
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "6.0",
+      "run_id": "run.ZJgQV6xR",
+      "attempt": 3
     }
   ]
 }

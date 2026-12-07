@@ -6,7 +6,7 @@ public sealed class PhotoAttempt
 
     public Guid Id { get; private set; }
     public Guid UploadId { get; private set; }
-    public string Key => $"photos/{UploadId:N}/{Id:N}.webp";
+    public string Key => $"creators/photos/{UploadId:N}/{Id:N}.webp";
 
     public static PhotoAttempt Create(Guid uploadId) => new()
     {

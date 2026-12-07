@@ -2,9 +2,9 @@
 tsg_artifact: contract
 product: influeconnect
 capability: CAP-002
-version: 1.0
+version: 1.1
 status: approved
-updated: 2026-12-06
+updated: 2026-12-07
 sources: work/cap-002-vitrine-criador/prd.md@1.0
 ---
 
@@ -29,8 +29,8 @@ afirma qual contrato está em produção.
 
 | Documento | Modalidade/versão do padrão | Versão do contrato | Escopo | Status |
 |---|---|---|---|---|
-| [api-contract.yaml](api-contract.yaml) | OpenAPI 3.1.0 | 1.0.0 | Recorte da CAP-002, módulo `Creators` | Aprovado · lint sem erros |
-| [api-contract.md](api-contract.md) | Derivado do YAML | 1.0.0 | Igual ao YAML | Aprovado |
+| [api-contract.yaml](api-contract.yaml) | OpenAPI 3.1.0 | 1.0.1 | Recorte da CAP-002, módulo `Creators` | Aprovado · lint sem erros |
+| [api-contract.md](api-contract.md) | Derivado do YAML | 1.0.1 | Igual ao YAML | Aprovado |
 
 ## Participantes e interfaces
 
@@ -62,6 +62,13 @@ barrada com `ACCOUNTS_ACCOUNT_SUSPENDED`.
 
 ## Evolução e compatibilidade
 
+**1.0.1 (2026-12-07):** emenda da revisão da CAP-002 (B-03). `PUT /showcases/me/photo` (`applyShowcasePhoto`)
+passa a documentar `429 CREATORS_TOO_MANY_REQUESTS` com cabeçalho `Retry-After` (reutilizando
+`#/components/responses/TooManyRequests`), alinhando o contrato ao limite por conta aplicado ao processamento
+de foto. Não quebra consumidores: acrescenta apenas a resposta de contenção já aplicada no runtime.
+
+**1.0.0:**
+
 Primeira versão das operações de vitrine. Acrescenta operações ao módulo `Creators` e **não altera** o
 contrato da CAP-001. Não há consumidor existente. CAP-003 e CAP-004 leem a vitrine dentro do monólito, pela
 fachada do módulo, e não por estas operações.
@@ -70,7 +77,7 @@ fachada do módulo, e não por estas operações.
 
 | Documento | Comando e versão da ferramenta | Ruleset | Resultado |
 |---|---|---|---|
-| [api-contract.yaml](api-contract.yaml) | `npx @stoplight/spectral-cli lint work/cap-002-vitrine-criador/api-contract.yaml --ruleset .claude/skills/tsg-flow-contract-creator/rulesets/openapi.yaml --fail-severity=error` (Spectral 6.17.1) | `rulesets/openapi.yaml` (spectral:oas + regras TSG) | Executado em 2026-12-06: **0 erros, 0 avisos** |
+| [api-contract.yaml](api-contract.yaml) | `npx @stoplight/spectral-cli lint work/cap-002-vitrine-criador/api-contract.yaml --ruleset .claude/skills/tsg-flow-contract-creator/rulesets/openapi.yaml --fail-severity=error` (Spectral 6.17.1) | `rulesets/openapi.yaml` (spectral:oas + regras TSG) | Executado em 2026-12-06 (1.0.0) e em 2026-12-07 (1.0.1): **0 erros, 0 avisos** |
 
 **Exceções de paginação** (http-conventions §7): `/creator-niches` tem teto de 100. Redes (2), nichos (3),
 pacotes (10) e trabalhos (6) vêm dentro da vitrine, com os limites do PRD.
