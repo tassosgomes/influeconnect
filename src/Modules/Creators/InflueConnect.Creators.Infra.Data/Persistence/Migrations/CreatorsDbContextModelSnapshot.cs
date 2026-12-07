@@ -59,9 +59,17 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("account_id");
 
+                    b.Property<string>("Bio")
+                        .HasColumnType("text")
+                        .HasColumnName("bio");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<string>("PublicName")
+                        .HasColumnType("text")
+                        .HasColumnName("public_name");
 
                     b.Property<string>("Status")
                         .IsRequired()

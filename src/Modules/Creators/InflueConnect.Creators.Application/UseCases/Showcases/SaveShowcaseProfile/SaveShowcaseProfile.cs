@@ -1,0 +1,32 @@
+using InflueConnect.Creators.Application.UseCases.Showcases.Common;
+using InflueConnect.Creators.Domain.Repositories;
+using InflueConnect.Creators.Domain.SeedWork;
+using InflueConnect.Creators.Domain.ValueObjects;
+using InflueConnect.SharedKernel.Results;
+
+namespace InflueConnect.Creators.Application.UseCases.Showcases.SaveShowcaseProfile;
+
+public sealed class SaveShowcaseProfile(
+    IShowcaseRepository showcases, ICreatorsUnitOfWork unitOfWork, TimeProvider clock) : ISaveShowcaseProfile
+{
+    public async Task<Result<ShowcaseOutput>> ExecuteAsync(
+        SaveShowcaseProfileInput input, CancellationToken cancellationToken)
+    {
+        var showcase = await showcases.FindForUpdateAsync(input.AccountId, cancellationToken);
+        if (showcase is null)
+        {
+            return Result.Failure<ShowcaseOutput>(ShowcaseErrors.NotFound);
+        }
+
+        var profile = ShowcaseProfile.Create(input.PublicName, input.Bio);
+        if (profile.IsFailure)
+        {
+            return Result.Failure<ShowcaseOutput>(profile.Error);
+        }
+
+        showcase.SaveProfile(profile.Value, clock.GetShowcaseTimestamp());
+        showcases.MarkProfileUpdated(showcase);
+        await unitOfWork.CommitAsync(cancellationToken);
+        return Result.Success(ShowcaseOutput.FromShowcase(showcase));
+    }
+}

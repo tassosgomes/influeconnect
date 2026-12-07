@@ -2,6 +2,7 @@ using InflueConnect.Accounts.Api.Extensions;
 using InflueConnect.Accounts.Application.Interfaces;
 using InflueConnect.Accounts.Infra.Data.Persistence;
 using InflueConnect.Creators.Infra.Data.Persistence;
+using InflueConnect.EndToEndTests.Creators;
 using InflueConnect.Infra.Persistence.Outbox;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -10,6 +11,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using OpenTelemetry.Trace;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -24,6 +27,7 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
     internal RegistrationMailbox Mailbox { get; } = new();
     internal RegistrationClock Clock { get; } = new();
     internal GoogleTestTokenVerifier Google { get; } = new();
+    internal ProfileTelemetryRecorder ProfileTelemetry { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -47,12 +51,16 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
                 builder.UseSetting("ConnectionStrings:DefaultConnection", connection);
                 builder.UseSetting("Auth:Jwt:SigningKey", "test-only-signing-key-for-accounts-end-to-end");
                 builder.UseSetting("Auth:PublicRequestsPerMinute", "1000");
+                builder.ConfigureLogging(logging => logging
+                    .AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Information)
+                    .AddProvider(ProfileTelemetry.LoggerProvider));
                 builder.ConfigureTestServices(services =>
                 {
                     services.AddAccountsEmailDelivery(new ConfigurationBuilder().Build());
                     services.Replace(ServiceDescriptor.Singleton<IAccountEmailSender>(Mailbox));
                     services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
                     services.Replace(ServiceDescriptor.Singleton<IGoogleIdTokenVerifier>(Google));
+                    services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddProcessor(ProfileTelemetry.TraceProcessor));
                 });
             });
 

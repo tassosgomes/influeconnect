@@ -520,6 +520,17 @@ body:has(.creator-area) > .site-footer {
 
 .creator-step + .creator-step { border-top: 1px solid var(--showcase-border); }
 
+.creator-step-link {
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  min-height: 2.75rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.creator-step-link:hover strong { text-decoration: underline; }
+
 .creator-step-mark {
   display: grid;
   place-items: center;

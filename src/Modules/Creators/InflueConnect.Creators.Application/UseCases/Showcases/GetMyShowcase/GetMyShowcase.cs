@@ -10,8 +10,7 @@ public sealed class GetMyShowcase(IShowcaseRepository showcases) : IGetMyShowcas
     {
         var showcase = await showcases.FindByAccountIdAsync(accountId, cancellationToken);
         return showcase is null
-            ? Result.Failure<ShowcaseOutput>(Error.NotFound(
-                "CREATORS_SHOWCASE_NOT_FOUND", "This account has not started a showcase."))
+            ? Result.Failure<ShowcaseOutput>(ShowcaseErrors.NotFound)
             : Result.Success(ShowcaseOutput.FromShowcase(showcase));
     }
 }

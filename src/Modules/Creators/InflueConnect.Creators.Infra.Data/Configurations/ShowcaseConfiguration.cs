@@ -15,6 +15,8 @@ internal sealed class ShowcaseConfiguration : IEntityTypeConfiguration<Showcase>
         builder.Property(showcase => showcase.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(showcase => showcase.AccountId).HasColumnName("account_id").IsRequired();
         builder.Property(showcase => showcase.Status).HasColumnName("status").IsRequired();
+        builder.Property(showcase => showcase.PublicName).HasColumnName("public_name");
+        builder.Property(showcase => showcase.Bio).HasColumnName("bio");
         builder.Property(showcase => showcase.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(showcase => showcase.UpdatedAt).HasColumnName("updated_at").IsRequired();
         builder.HasIndex(showcase => showcase.AccountId).IsUnique().HasDatabaseName(AccountIndex);

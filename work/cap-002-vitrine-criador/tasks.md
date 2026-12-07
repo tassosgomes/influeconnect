@@ -54,7 +54,7 @@ Não há habilitadores. O projeto HTTP compartilhado nasce na 1.0, o script de t
 ## Tasks
 
 - [x] 1.0 Criador começa e retoma a vitrine
-- [ ] 2.0 Criador salva nome público e bio
+- [x] 2.0 Criador salva nome público e bio
 - [ ] 3.0 Criador informa as redes e vê o porte
 - [ ] 4.0 Criador escolhe cidade-base e nichos
 - [ ] 5.0 Criador mantém os pacotes

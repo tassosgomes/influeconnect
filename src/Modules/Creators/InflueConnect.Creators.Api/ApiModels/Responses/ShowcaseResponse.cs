@@ -19,7 +19,11 @@ internal sealed record ShowcaseResponse(
     public DateTimeOffset? PublishedAt { get; init; }
 
     public static ShowcaseResponse FromOutput(ShowcaseOutput output)
-        => new(output.Id, output.Status, output.Missing, output.CreatedAt, output.UpdatedAt);
+        => new(output.Id, output.Status, output.Missing, output.CreatedAt, output.UpdatedAt)
+        {
+            PublicName = output.PublicName,
+            Bio = output.Bio
+        };
 
     internal sealed record MediaKitResponse(IReadOnlyList<object> Works, object? Audience);
 }

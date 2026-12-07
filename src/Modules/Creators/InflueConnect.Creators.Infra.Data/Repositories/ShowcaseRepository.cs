@@ -12,4 +12,17 @@ public sealed class ShowcaseRepository(CreatorsDbContext dbContext) : IShowcaseR
     public Task<Showcase?> FindByAccountIdAsync(Guid accountId, CancellationToken cancellationToken)
         => dbContext.Set<Showcase>().AsNoTracking()
             .SingleOrDefaultAsync(showcase => showcase.AccountId == accountId, cancellationToken);
+
+    public Task<Showcase?> FindForUpdateAsync(Guid accountId, CancellationToken cancellationToken)
+        => dbContext.Set<Showcase>()
+            .SingleOrDefaultAsync(showcase => showcase.AccountId == accountId, cancellationToken);
+
+    public void MarkProfileUpdated(Showcase showcase)
+    {
+        var entry = dbContext.Entry(showcase);
+        // Each PUT replaces both fields even when one equals the value originally read.
+        entry.Property(item => item.PublicName).IsModified = true;
+        entry.Property(item => item.Bio).IsModified = true;
+        entry.Property(item => item.UpdatedAt).IsModified = true;
+    }
 }

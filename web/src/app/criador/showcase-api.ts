@@ -5,12 +5,16 @@ import type { Session } from "../session-cookie";
 
 export const welcomePath = "/criador/boas-vindas";
 export const showcasePath = "/criador/vitrine";
+export const profilePath = `${showcasePath}/perfil`;
+export const networksPath = `${showcasePath}/redes`;
 export const showcaseResource = "/showcases/me";
 
 export type MissingItem = "publicName" | "photo" | "bio" | "network" | "baseCity" | "mainNiche" | "activePackage";
 
 export type Showcase = {
   status: "draft" | "published" | "paused";
+  publicName: string | null;
+  bio: string | null;
   missing: MissingItem[];
   networks: { network: "instagram" | "tiktok" }[];
   size: "nano" | "micro" | null;

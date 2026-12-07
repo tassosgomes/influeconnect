@@ -1,24 +1,27 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SignOutForm } from "../sign-out-form";
+import { showcasePath } from "./showcase-api";
 
-export function CreatorFrame({ panel, children }: { panel?: true; children: ReactNode }) {
+export function CreatorFrame({ panel, step, children }: { panel?: true; step?: string; children: ReactNode }) {
+  const title = step ?? (panel ? "Minha vitrine" : null);
   return (
     <div className="creator-area">
       <header className="creator-header">
-        {panel ? (
+        {title ? (
           <div className="creator-header-title">
-            <Link className="creator-back" href="/" aria-label="Voltar para o início">
+            <Link className="creator-back" href={step ? showcasePath : "/"}
+              aria-label={step ? "Voltar para minha vitrine" : "Voltar para o início"}>
               <span aria-hidden="true" />
             </Link>
-            <span>Minha vitrine</span>
+            <span>{title}</span>
           </div>
         ) : (
           <Link className="wordmark" href="/">InflueConnect</Link>
         )}
-        <SignOutForm />
+        {!step && <SignOutForm />}
       </header>
-      <main className={panel ? "creator-content creator-panel" : "creator-content"}>{children}</main>
+      <main className={title ? "creator-content creator-panel" : "creator-content"}>{children}</main>
     </div>
   );
 }

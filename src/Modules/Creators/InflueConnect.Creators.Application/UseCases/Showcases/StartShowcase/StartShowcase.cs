@@ -16,9 +16,7 @@ public sealed class StartShowcase(
 
     public async Task<Result<ShowcaseOutput>> ExecuteAsync(Guid accountId, CancellationToken cancellationToken)
     {
-        var now = clock.GetUtcNow();
-        // Match PostgreSQL's microsecond precision in both the create and read responses.
-        var showcase = Showcase.Start(accountId, now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMicrosecond)));
+        var showcase = Showcase.Start(accountId, clock.GetShowcaseTimestamp());
         showcases.Add(showcase);
 
         if (!await unitOfWork.TryCommitShowcaseCreationAsync(cancellationToken))
