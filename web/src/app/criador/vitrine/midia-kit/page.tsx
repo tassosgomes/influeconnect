@@ -18,6 +18,6 @@ export default function MediaKitPage() {
     }
 
     const states = await loadCatalog<RegionOption>("/regions/states");
-    return <MediaKitEditor initial={result.showcase.mediaKit} states={states} />;
+    return <MediaKitEditor initial={result.showcase.mediaKit} states={states} draftMode={result.showcase.status === "draft"} />;
   }} />;
 }

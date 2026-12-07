@@ -10,7 +10,7 @@ import { saveShowcasePackage, type PackageFormState } from "./actions";
 import { formatPackagePrice } from "./package-price.mts";
 import styles from "./showcase-packages.module.css";
 
-export function ShowcasePackageForm({ networks, item }: { networks: LinkedNetwork[]; item?: ShowcasePackage }) {
+export function ShowcasePackageForm({ networks, item, draft }: { networks: LinkedNetwork[]; item?: ShowcasePackage; draft: boolean }) {
   const [state, action, pending] = useActionState(saveShowcasePackage.bind(null, item?.id ?? null), {} as PackageFormState);
   const [title, setTitle] = useState(item?.title ?? "");
   const [network, setNetwork] = useState<string>(item?.network ?? networks[0]?.network ?? "");
@@ -91,7 +91,7 @@ export function ShowcasePackageForm({ networks, item }: { networks: LinkedNetwor
         )}
         <div className="creator-action">
           <div className="creator-action-inner">
-            <button type="submit" className="button" disabled={pending}>{pending ? "Salvando…" : "Salvar pacote"}</button>
+            <button type="submit" className="button" disabled={pending}>{pending ? "Salvando…" : draft ? "Salvar pacote" : "Salvar"}</button>
           </div>
         </div>
       </form>

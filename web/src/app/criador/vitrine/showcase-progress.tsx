@@ -1,70 +1,120 @@
 import Link from "next/link";
+import { EmailConfirmationBanner } from "../../email-confirmation-banner";
 import type { Showcase } from "../showcase-api";
-import { mediaKitPath, previewPath } from "../showcase-paths";
-import { ShowcasePhoto } from "../showcase-photo";
+import { mediaKitPath, networksPath, packagesPath, positioningPath, previewPath, profilePath } from "../showcase-paths";
 import { networkLabels } from "./network-fields.mts";
-import { pendingShowcaseSteps, showcaseSteps } from "./showcase-steps";
+import { PauseShowcaseButton, PublishShowcaseButton, ShowcaseBottomLink } from "./publication-controls";
+import styles from "./publication.module.css";
+import { followerRangeHelp, missingShowcaseItems, showcaseSteps } from "./showcase-steps";
 
-const statusLabels = { draft: "Rascunho", published: "Publicada", paused: "Pausada" } as const;
 const joinNetworks = new Intl.ListFormat("pt-BR");
 
-export function ShowcaseProgress({ showcase }: { showcase: Showcase }) {
-  const pendingSteps = pendingShowcaseSteps(showcase.missing);
-  const nextStep = pendingSteps[0];
-  const title = showcase.status !== "draft" ? `Vitrine ${statusLabels[showcase.status].toLowerCase()}` :
-    pendingSteps.length === 1 ? "Falta 1 etapa para publicar" :
-    pendingSteps.length > 1 ? `Faltam ${pendingSteps.length} etapas para publicar` :
-    showcase.followersInRange ? "Sua vitrine está pronta para publicar" : "Sua vitrine está fora da faixa de seguidores";
+function panelCopy(showcase: Showcase, unconfirmedEmail?: string) {
+  if (showcase.status === "published") {
+    return ["Publicada", "Anunciantes ainda não veem as vitrines. Mudanças valem assim que você salva."];
+  }
+  if (showcase.status === "paused") {
+    return ["Pausada", showcase.followersInRange ? "Nada foi apagado. Publique de novo quando quiser." : followerRangeHelp];
+  }
+  if (showcase.missing.length) {
+    const count = showcase.missing.length;
+    return [count === 1 ? "Falta 1 item para publicar" : `Faltam ${count} itens para publicar`,
+      "Toque em cada um para completar."];
+  }
+  if (unconfirmedEmail) {
+    return ["Falta confirmar o e-mail", "A vitrine está completa e salva como rascunho."];
+  }
+  if (!showcase.followersInRange) {
+    return ["Sua vitrine está fora da faixa de seguidores", followerRangeHelp];
+  }
+  return ["Tudo pronto para publicar", "Dê uma última olhada na prévia, se quiser."];
+}
+
+export function ShowcaseProgress({ showcase, unconfirmedEmail }: { showcase: Showcase; unconfirmedEmail?: string }) {
+  const items = missingShowcaseItems(showcase.missing);
+  const next = items[0];
+  const [title, description] = panelCopy(showcase, unconfirmedEmail);
+  const published = showcase.status === "published";
 
   return (
     <>
-      {showcase.photo && <ShowcasePhoto photo={showcase.photo} size={72} />}
       <h1>{title}</h1>
       {showcase.status === "draft" && <p className="creator-sr-only">Situação: Rascunho.</p>}
-      <p>Está salvo. Você pode sair e continuar depois, em qualquer aparelho.</p>
+      <p>{description}</p>
+      {!published && next && (
+        <ul className="creator-card creator-steps" aria-label="Itens que faltam para publicar">
+          {items.map(item => <StepRow key={item.field} title={item.title} description={item.detail}
+            state="pending" href={item.href} />)}
+        </ul>
+      )}
+      {unconfirmedEmail && <EmailConfirmationBanner publicationEmail={unconfirmedEmail} />}
       <ul className="creator-card creator-steps" aria-label="Etapas da vitrine">
         {showcaseSteps.map((step) => {
-          const pending = pendingSteps.includes(step);
-          const description = pending ? step.pending : step.title === "Redes" ? networkSummary(showcase) : step.complete;
-          return <StepRow key={step.title} title={step.title} description={description}
-            state={pending ? "pending" : "complete"} href={step.href} />;
+          const done = step.required.filter(field => !showcase.missing.includes(field));
+          if (!published && !done.length) return null;
+          const detail = stepDetails(showcase, step.href);
+          return <StepRow key={step.href} title={step.title}
+            description={detail ?? (done.length ? step.complete : step.pending)}
+            state={done.length ? "complete" : "pending"} href={step.href} />;
         })}
-        <StepRow title="Mídia kit" description="Opcional, ajuda a convencer" state="optional" href={mediaKitPath} />
+        <StepRow title="Mídia kit" description={showcase.mediaKit.works.length ? worksSummary(showcase) : "Opcional, ajuda a convencer"}
+          state={showcase.mediaKit.works.length || showcase.mediaKit.audience ? "complete" : "optional"} href={mediaKitPath} />
       </ul>
-      <div className="creator-panel-preview">
-        <Link className="text-action auth-link" href={previewPath}>Ver prévia</Link>
-      </div>
-      {nextStep && (
-        <div className="creator-action">
-          <div className="creator-action-inner">
-            <Link className="button" href={nextStep.href}>Continuar: {nextStep.next}</Link>
-          </div>
+      {published ? <PauseShowcaseButton /> : !unconfirmedEmail && (
+        <div className="creator-panel-preview">
+          <Link className="text-action auth-link" href={previewPath}>Ver prévia</Link>
         </div>
       )}
+      {published || unconfirmedEmail ? <ShowcaseBottomLink href={previewPath} label="Ver prévia" />
+        : next ? <ShowcaseBottomLink href={next.href} label={next.action} />
+        : !showcase.followersInRange ? <ShowcaseBottomLink href={networksPath} label="Revisar redes" />
+        : <PublishShowcaseButton paused={showcase.status === "paused"} />}
     </>
   );
 }
 
-function networkSummary({ networks, size, followersInRange }: Showcase) {
-  const names = joinNetworks.format(networks.map(({ network }) => networkLabels[network]));
-  if (!followersInRange) return `${names} · fora da faixa de seguidores`;
-  return size ? `${names} · porte ${size}` : names;
+function worksSummary({ mediaKit }: Showcase) {
+  const count = mediaKit.works.length;
+  return count === 1 ? "1 trabalho" : `${count} trabalhos`;
+}
+
+function stepDetails(showcase: Showcase, href: string) {
+  switch (href) {
+    case profilePath: {
+      const profile = [showcase.publicName && "Nome", showcase.photo && "foto", showcase.bio && "bio"]
+        .filter((part): part is string => Boolean(part));
+      return profile.length ? joinNetworks.format(profile) : undefined;
+    }
+    case networksPath: {
+      const names = joinNetworks.format(showcase.networks.toSorted((a, b) => b.declaredFollowers - a.declaredFollowers)
+        .map(({ network }) => networkLabels[network]));
+      return names && (showcase.size ? `${names} · porte ${showcase.size}` : `${names} · fora da faixa de seguidores`);
+    }
+    case positioningPath:
+      return [showcase.baseCity?.name, showcase.niches.find(({ id }) => id === showcase.mainNicheId)?.name]
+        .filter(Boolean).join(" · ");
+    case packagesPath: {
+      const active = showcase.packages.filter(({ status }) => status === "active").length;
+      const paused = showcase.packages.length - active;
+      return [
+        active ? `${active} ${active === 1 ? "ativo" : "ativos"}` : "",
+        paused ? `${paused} ${paused === 1 ? "pausado" : "pausados"}` : "",
+      ].filter(Boolean).join(", ");
+    }
+  }
 }
 
 function StepRow({ title, description, state, href }: {
-  title: string; description: string; state: "complete" | "pending" | "optional"; href?: string;
+  title: string; description: string; state: "complete" | "pending" | "optional"; href: string;
 }) {
-  const label = (
-    <>
-      <strong>{title}</strong>
-      {state === "complete" && <span className="creator-sr-only">, concluída.</span>}
-      <span className="creator-step-detail">{description}</span>
-    </>
-  );
   return (
     <li className="creator-step">
       <span className={`creator-step-mark ${state}`} aria-hidden="true" />
-      {href ? <Link className="creator-step-link" href={href}>{label}</Link> : <div>{label}</div>}
+      <Link className={`creator-step-link ${styles.listLink}`} href={href}>
+        <strong>{title}</strong>
+        {state === "complete" && <span className="creator-sr-only">, concluída.</span>}
+        <span className="creator-step-detail">{description}</span>
+      </Link>
     </li>
   );
 }

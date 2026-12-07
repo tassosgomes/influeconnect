@@ -5,13 +5,14 @@ import styles from "./media-kit.module.css";
 
 export type WorkErrors = { url?: string; title?: string };
 
-export function WorkEditor({ isNew, initial, pending, error, fields, audienceDirty, onSubmit }: {
+export function WorkEditor({ isNew, initial, pending, error, fields, audienceDirty, draftMode, onSubmit }: {
   isNew: boolean;
   initial: WorkInput;
   pending: boolean;
   error: string;
   fields: WorkErrors;
   audienceDirty: boolean;
+  draftMode: boolean;
   onSubmit: (work: WorkInput) => void;
 }) {
   const [work, setWork] = useState(initial);
@@ -54,7 +55,7 @@ export function WorkEditor({ isNew, initial, pending, error, fields, audienceDir
         <div className="creator-action">
           <div className="creator-action-inner">
             <button className="button" type="submit" disabled={pending}>
-              {pending ? "Salvando…" : isNew ? "Adicionar trabalho" : "Salvar trabalho"}
+              {pending ? "Salvando…" : !draftMode ? "Salvar" : isNew ? "Adicionar trabalho" : "Salvar trabalho"}
             </button>
           </div>
         </div>

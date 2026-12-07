@@ -3,9 +3,10 @@ import type { ReactNode } from "react";
 import { SignOutForm } from "../sign-out-form";
 import { showcasePath } from "./showcase-paths";
 
-export function CreatorFrame({ panel, step, back, children }: {
+export function CreatorFrame({ panel, step, back, hideSignOut, children }: {
   panel?: true;
   step?: string;
+  hideSignOut?: boolean;
   back?: { href: string; label: string } | { onClick: () => void; label: string };
   children: ReactNode;
 }) {
@@ -30,7 +31,7 @@ export function CreatorFrame({ panel, step, back, children }: {
         ) : (
           <Link className="wordmark" href="/">InflueConnect</Link>
         )}
-        {!step && <SignOutForm />}
+        {!step && !hideSignOut && <SignOutForm />}
       </header>
       <main className={title ? "creator-content creator-panel" : "creator-content"}>{children}</main>
     </div>

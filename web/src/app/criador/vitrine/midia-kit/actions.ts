@@ -8,7 +8,7 @@ import { readShowcaseProblem, showcasePath, showcaseResource, welcomePath, type 
 import type { Audience, MediaKit, WorkInput } from "./media-kit";
 
 type Failure = { error: string; fields?: Record<string, string[]>; unsupportedLink?: true };
-type Result = Failure | { value: MediaKit };
+type Result = Failure | { value: MediaKit; returnToPanel: boolean };
 
 const unavailable = "Não foi possível salvar o mídia kit. Tente novamente.";
 
@@ -34,7 +34,7 @@ export async function saveShowcaseMediaKit(works: WorkInput[], audience: Audienc
     const saved = await response.json().catch(() => null) as Showcase | null;
     if (!saved?.mediaKit) return { error: unavailable };
     revalidatePath(showcasePath);
-    return { value: saved.mediaKit };
+    return { value: saved.mediaKit, returnToPanel: saved.status !== "draft" };
   }
 
   const problem = await readShowcaseProblem(response);

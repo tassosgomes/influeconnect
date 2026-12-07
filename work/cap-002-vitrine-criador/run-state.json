@@ -4,9 +4,9 @@
   "original_base_ref": "55342d8aeea6f55dc73005a5e0b93f143740f194",
   "base_ref": "55342d8aeea6f55dc73005a5e0b93f143740f194",
   "target_ref": null,
-  "last_checkpoint": "pending",
+  "last_checkpoint": "6c49562",
   "phase": "implement",
-  "active_task": null,
+  "active_task": "9.0",
   "attempt": 1,
   "max_attempts": 3,
   "full_attempt": 0,
@@ -20,7 +20,12 @@
   "validated_commit": null,
   "validated_tree": null,
   "last_result": "checkpoint_ok",
-  "pending_delegation": null,
+  "pending_delegation": {
+    "role": "implementer",
+    "mode": "implement",
+    "task": "9.0",
+    "attempt": "1/3"
+  },
   "history": [
     {
       "event": "init",
@@ -258,6 +263,24 @@
       "run_id": "run.SZJGWrbq",
       "commit": "pending",
       "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "8.0",
+      "commit": "6c49562",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "9.0",
+      "run_id": "run.ndhe7M1W",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "9.0",
+      "run_id": "run.tRxZ7yil",
+      "attempt": 1
     }
   ]
 }

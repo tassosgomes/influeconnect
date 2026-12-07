@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AccountArea } from "../../account-area";
-import { EmailConfirmationBanner } from "../../email-confirmation-banner";
 import { CreatorFrame, ShowcaseLoadError } from "../creator-frame";
 import { getMyShowcase, welcomePath } from "../showcase-api";
 import { ShowcaseProgress } from "./showcase-progress";
@@ -14,12 +13,10 @@ export default function CreatorShowcasePage() {
     if (result.kind === "missing") redirect(welcomePath);
 
     return (
-      <CreatorFrame panel>
+      <CreatorFrame panel hideSignOut={result.kind === "found"}>
         {result.kind === "failed" ? <ShowcaseLoadError message={result.message} /> : (
-          <>
-            <ShowcaseProgress showcase={result.showcase} />
-            {!account.emailConfirmed && <EmailConfirmationBanner />}
-          </>
+          <ShowcaseProgress showcase={result.showcase}
+            unconfirmedEmail={account.emailConfirmed ? undefined : account.email} />
         )}
       </CreatorFrame>
     );

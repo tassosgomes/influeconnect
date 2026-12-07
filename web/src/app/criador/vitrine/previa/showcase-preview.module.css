@@ -152,3 +152,12 @@
 .work:hover small { text-decoration: underline; }
 
 .audience .pair { grid-template-columns: minmax(0, 1fr) fit-content(8rem); }
+
+.missingLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  margin: .25rem 0 0;
+  padding: 0;
+  list-style: none;
+}

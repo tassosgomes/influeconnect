@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountArea } from "../../../account-area";
+import { EmailConfirmationBanner } from "../../../email-confirmation-banner";
 import { CreatorFrame, ShowcaseLoadError } from "../../creator-frame";
 import { getMyShowcase, welcomePath } from "../../showcase-api";
+import { networksPath, showcasePath } from "../../showcase-paths";
+import { PublishShowcaseButton, ShowcaseBottomLink } from "../publication-controls";
+import { followerRangeHelp, missingShowcaseItems } from "../showcase-steps";
 import { buildShowcasePreview } from "./preview";
 import { ShowcasePreview } from "./showcase-preview";
 import styles from "./showcase-preview.module.css";
@@ -13,14 +17,17 @@ export const metadata: Metadata = { title: "Prévia da vitrine" };
 const missingList = new Intl.ListFormat("pt-BR");
 
 export default function CreatorShowcasePreviewPage() {
-  return <AccountArea role="creator" renderAccount={async (_account, session) => {
+  return <AccountArea role="creator" renderAccount={async (account, session) => {
     const result = await getMyShowcase(session);
     if (result.kind === "missing") redirect(welcomePath);
     if (result.kind === "failed") {
       return <CreatorFrame step="Prévia"><ShowcaseLoadError message={result.message} /></CreatorFrame>;
     }
 
-    const { content, missing } = buildShowcasePreview(result.showcase);
+    const showcase = result.showcase;
+    const { content, missing } = buildShowcasePreview(showcase);
+    const items = missingShowcaseItems(showcase.missing);
+    const next = items[0];
     return (
       <CreatorFrame step="Prévia">
         <div className={styles.page}>
@@ -29,9 +36,13 @@ export default function CreatorShowcasePreviewPage() {
             <NoticeIcon warning={Boolean(missing)} />
             {missing ? (
               <div>
-                <strong>{missing.count === 1 ? "Falta 1 item" : `Faltam ${missing.count} itens`} para publicar</strong>
-                <p>Ainda falta {missingList.format(missing.labels)}.</p>
-                <Link className="text-action auth-link" href={missing.next.href}>Completar agora</Link>
+                <strong>{items.length === 1 ? "Falta 1 item" : `Faltam ${items.length} itens`} para publicar</strong>
+                <p>Ainda {items.length === 1 ? "falta" : "faltam"} {missingList.format(missing.labels)}.</p>
+                <ul className={styles.missingLinks}>
+                  {items.map(item => <li key={item.field}>
+                    <Link className="text-action auth-link" href={item.href}>{item.action}</Link>
+                  </li>)}
+                </ul>
               </div>
             ) : (
               <div>
@@ -40,14 +51,22 @@ export default function CreatorShowcasePreviewPage() {
               </div>
             )}
           </div>
-          <ShowcasePreview content={content} />
-          {missing && (
-            <div className="creator-action">
-              <div className="creator-action-inner">
-                <Link className="button" href={missing.next.href}>Continuar: {missing.next.next}</Link>
+          {!account.emailConfirmed && <EmailConfirmationBanner publicationEmail={account.email} />}
+          {showcase.status !== "published" && !missing && !showcase.followersInRange && (
+            <div className={`${styles.notice} ${styles.warning}`}>
+              <NoticeIcon warning />
+              <div>
+                <strong>Seus seguidores estão fora da faixa</strong>
+                <p>{followerRangeHelp}</p>
               </div>
             </div>
           )}
+          <ShowcasePreview content={content} />
+          {showcase.status === "published" ? <ShowcaseBottomLink href={showcasePath} label="Editar vitrine" />
+            : next ? <ShowcaseBottomLink href={next.href} label={next.action} />
+            : !account.emailConfirmed ? <ShowcaseBottomLink href={showcasePath} label="Voltar à minha vitrine" />
+            : showcase.followersInRange ? <PublishShowcaseButton paused={showcase.status === "paused"} />
+            : <ShowcaseBottomLink href={networksPath} label="Revisar redes" />}
         </div>
       </CreatorFrame>
     );

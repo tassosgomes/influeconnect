@@ -1,6 +1,9 @@
 using InflueConnect.Creators.Api.ApiModels.Requests;
 using InflueConnect.Creators.Api.ApiModels.Responses;
+using InflueConnect.Creators.Application.UseCases.Showcases.Common;
 using InflueConnect.Creators.Application.UseCases.Showcases.GetMyShowcase;
+using InflueConnect.Creators.Application.UseCases.Showcases.PauseShowcase;
+using InflueConnect.Creators.Application.UseCases.Showcases.PublishShowcase;
 using InflueConnect.Creators.Application.UseCases.Showcases.SaveShowcaseNetworks;
 using InflueConnect.Creators.Application.UseCases.Showcases.SaveShowcasePositioning;
 using InflueConnect.Creators.Application.UseCases.Showcases.SaveShowcaseProfile;
@@ -8,6 +11,7 @@ using InflueConnect.Creators.Application.UseCases.Showcases.StartShowcase;
 using InflueConnect.Creators.Domain.ValueObjects;
 using InflueConnect.Infra.Http.Authorization;
 using InflueConnect.Infra.Http.Responses;
+using InflueConnect.SharedKernel.Results;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -27,6 +31,12 @@ internal static class ShowcaseEndpoints
         showcase.MapGet("", GetAsync).WithName(GetMyShowcaseRoute)
             .Produces<ShowcaseResponse>()
             .ProducesProblem(401).ProducesProblem(403).ProducesProblem(404).ProducesProblem(500);
+        showcase.MapPost("/publish", PublishAsync).WithName("publishShowcase")
+            .Produces<ShowcaseResponse>()
+            .ProducesProblem(401).ProducesProblem(403).ProducesProblem(404).ProducesProblem(422).ProducesProblem(500);
+        showcase.MapPost("/pause", PauseAsync).WithName("pauseShowcase")
+            .Produces<ShowcaseResponse>()
+            .ProducesProblem(401).ProducesProblem(403).ProducesProblem(404).ProducesProblem(422).ProducesProblem(500);
         showcase.MapPut("/networks", SaveNetworksAsync).WithName("saveShowcaseNetworks")
             .Produces<ShowcaseResponse>()
             .ProducesProblem(400).ProducesProblem(401).ProducesProblem(403).ProducesProblem(404)
@@ -55,10 +65,16 @@ internal static class ShowcaseEndpoints
     {
         var result = await useCase.ExecuteAsync(AccountSubject.Read(context.User), cancellationToken);
         context.Response.Headers.CacheControl = "private, no-store";
-        return result.IsSuccess
-            ? TypedResults.Ok(ShowcaseResponse.FromOutput(result.Value))
-            : result.ToProblemResult(context);
+        return ToShowcaseResult(result, context);
     }
+
+    private static async Task<IResult> PublishAsync(
+        HttpContext context, IPublishShowcase useCase, CancellationToken cancellationToken)
+        => ToShowcaseResult(await useCase.ExecuteAsync(AccountSubject.Read(context.User), cancellationToken), context);
+
+    private static async Task<IResult> PauseAsync(
+        HttpContext context, IPauseShowcase useCase, CancellationToken cancellationToken)
+        => ToShowcaseResult(await useCase.ExecuteAsync(AccountSubject.Read(context.User), cancellationToken), context);
 
     private static async Task<IResult> SaveNetworksAsync(
         ShowcaseNetworksRequest request, HttpContext context, ISaveShowcaseNetworks useCase,
@@ -67,9 +83,7 @@ internal static class ShowcaseEndpoints
         var networks = request.Networks?.Select(item => item is null
             ? null : new ShowcaseNetworkInput(item.Network, item.Handle, item.DeclaredFollowers)).ToArray();
         var result = await useCase.ExecuteAsync(new(AccountSubject.Read(context.User), networks), cancellationToken);
-        return result.IsSuccess
-            ? TypedResults.Ok(ShowcaseResponse.FromOutput(result.Value))
-            : result.ToProblemResult(context);
+        return ToShowcaseResult(result, context);
     }
 
     private static async Task<IResult> SavePositioningAsync(
@@ -79,9 +93,7 @@ internal static class ShowcaseEndpoints
         var result = await useCase.ExecuteAsync(
             new(AccountSubject.Read(context.User), request.MunicipalityCode, request.NicheIds, request.MainNicheId),
             cancellationToken);
-        return result.IsSuccess
-            ? TypedResults.Ok(ShowcaseResponse.FromOutput(result.Value))
-            : result.ToProblemResult(context);
+        return ToShowcaseResult(result, context);
     }
 
     private static async Task<IResult> SaveProfileAsync(
@@ -90,8 +102,11 @@ internal static class ShowcaseEndpoints
     {
         var result = await useCase.ExecuteAsync(
             new(AccountSubject.Read(context.User), request.PublicName, request.Bio), cancellationToken);
-        return result.IsSuccess
+        return ToShowcaseResult(result, context);
+    }
+
+    private static IResult ToShowcaseResult(Result<ShowcaseOutput> result, HttpContext context)
+        => result.IsSuccess
             ? TypedResults.Ok(ShowcaseResponse.FromOutput(result.Value))
             : result.ToProblemResult(context);
-    }
 }

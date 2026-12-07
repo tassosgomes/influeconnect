@@ -68,15 +68,20 @@ public sealed partial class Showcase : AggregateRoot
         RaiseEvent(new ShowcasePhotoReplaced(PhotoKey, upload.Key));
         PhotoKey = attempt.Key;
         PhotoUpdatedAt = now;
-        UpdatedAt = now;
+        RecordEdit(now);
         upload.MarkUsed(now);
     }
 
     public void SaveProfile(ShowcaseProfile profile, DateTimeOffset now)
     {
+        if (Status == Published && PublicName == profile.PublicName && Bio == profile.Bio)
+        {
+            return;
+        }
+
         PublicName = profile.PublicName;
         Bio = profile.Bio;
-        UpdatedAt = now;
+        RecordEdit(now);
     }
 
     public Result<bool> SaveNetworks(ShowcaseNetworkList replacement, DateTimeOffset now)
@@ -120,7 +125,7 @@ public sealed partial class Showcase : AggregateRoot
 
         if (changed)
         {
-            UpdatedAt = now;
+            RecordEdit(now);
         }
 
         return Result.Success(changed);
@@ -148,7 +153,7 @@ public sealed partial class Showcase : AggregateRoot
         _niches.AddRange(positioning.NicheIds.Where(id => !existingIds.Contains(id)).Select(ShowcaseNiche.Create));
         MunicipalityCode = positioning.MunicipalityCode;
         MainNicheId = positioning.MainNicheId;
-        UpdatedAt = now;
+        RecordEdit(now);
         return Result.Success(true);
     }
 

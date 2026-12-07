@@ -1,3 +1,4 @@
+using InflueConnect.Accounts.Contracts;
 using InflueConnect.Api.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 
@@ -7,7 +8,7 @@ internal sealed record ErrorCodeMetadata(string Prefix)
 {
     public static string For(HttpContext context, string code)
     {
-        if (code is AccountGate.SuspendedCode or AccountGate.TermsRequiredCode)
+        if (code is AccountGate.SuspendedCode or AccountGate.TermsRequiredCode or AccountAccessState.EmailNotConfirmedCode)
         {
             return code;
         }

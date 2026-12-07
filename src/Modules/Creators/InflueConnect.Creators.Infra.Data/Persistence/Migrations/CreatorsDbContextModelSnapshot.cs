@@ -146,6 +146,10 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<DateTimeOffset?>("FirstPublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_published_at");
+
                     b.Property<string>("MainNicheId")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
@@ -171,6 +175,10 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                     b.Property<string>("PublicName")
                         .HasColumnType("text")
                         .HasColumnName("public_name");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
 
                     b.Property<string>("Status")
                         .IsRequired()

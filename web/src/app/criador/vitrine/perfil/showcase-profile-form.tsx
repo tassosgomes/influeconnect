@@ -32,6 +32,7 @@ export function ShowcaseProfileForm({ showcase }: { showcase: Showcase }) {
   const bioErrors = state.kind === "error" ? state.fields?.bio : undefined;
   const contact = state.kind === "error" && state.contact;
   const errorCount = Number(Boolean(nameErrors)) + Number(Boolean(bioErrors));
+  const published = showcase.status === "published";
 
   useEffect(() => {
     if (state.kind === "error") notice.current?.focus();
@@ -95,12 +96,16 @@ export function ShowcaseProfileForm({ showcase }: { showcase: Showcase }) {
             <p>{state.message}</p>
           </div>
         </div>
-      ) : <p className={styles.intro}>É a primeira coisa que o anunciante vê.</p>}
+      ) : (
+        <p className={styles.intro}>{published
+          ? "Sua vitrine está publicada. A mudança vale assim que você salvar."
+          : "É a primeira coisa que o anunciante vê."}</p>
+      )}
 
       <form action={action} aria-busy={pending}>
         <div className={`creator-card ${styles.fields}`}>
-          <div className={photoStyles.picker}>
-            {photo ? <ShowcasePhoto photo={photo} size={72} /> : (
+          <div className={published ? styles.publishedPicker : photoStyles.picker}>
+            {photo ? <ShowcasePhoto photo={photo} size={published ? 96 : 72} /> : (
               <div className={photoStyles.placeholder} aria-hidden="true">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -114,7 +119,7 @@ export function ShowcaseProfileForm({ showcase }: { showcase: Showcase }) {
                 onClick={() => fileInput.current?.click()}>
                 {preparing ? "Abrindo foto…" : photo ? "Trocar foto" : "Escolher foto"}
               </button>
-              <p className={styles.hint}>JPG, PNG ou WebP de até 5 MB.</p>
+              <p className={styles.hint}>JPG, PNG ou WebP, até 5 MB e com 400 × 400 ou mais.</p>
             </div>
             <input ref={fileInput} type="file" accept={formats} hidden onChange={(event) => {
               const file = event.currentTarget.files?.[0];

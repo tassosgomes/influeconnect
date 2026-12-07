@@ -27,7 +27,7 @@ public sealed partial class Showcase
         var creationOrder = _packages.Count == 0 ? 1 : _packages.Max(item => item.CreationOrder) + 1;
         var package = ShowcasePackage.Create(details, creationOrder);
         _packages.Add(package);
-        UpdatedAt = now;
+        RecordEdit(now);
         return Result.Success(package);
     }
 
@@ -46,7 +46,7 @@ public sealed partial class Showcase
 
         if (package.Update(details))
         {
-            UpdatedAt = now;
+            RecordEdit(now);
         }
 
         return Result.Success(package);
@@ -63,7 +63,7 @@ public sealed partial class Showcase
         if (package.IsActive)
         {
             package.Pause();
-            UpdatedAt = now;
+            RecordEdit(now);
         }
 
         return Result.Success(package);
@@ -80,7 +80,7 @@ public sealed partial class Showcase
         if (!package.IsActive)
         {
             package.Reactivate();
-            UpdatedAt = now;
+            RecordEdit(now);
         }
 
         return Result.Success(package);
@@ -95,7 +95,7 @@ public sealed partial class Showcase
         }
 
         _packages.Remove(package);
-        UpdatedAt = now;
+        RecordEdit(now);
         return Result.Success(package);
     }
 }

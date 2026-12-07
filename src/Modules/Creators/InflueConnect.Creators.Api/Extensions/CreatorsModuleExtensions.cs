@@ -49,6 +49,7 @@ public static class CreatorsModuleExtensions
         services.AddScoped<INicheQueries, NicheQueries>();
         services.AddScoped<ShowcaseOutputReader>();
         services.AddScoped<ShowcasePackageMutation>();
+        services.AddScoped<ShowcasePublication>();
         services.AddScoped<ICreatorsModuleContract, RegionLabels>();
         services.AddScoped<IListStates, ListStates>();
         services.AddScoped<IListCreatorNiches, ListCreatorNiches>();
@@ -68,6 +69,9 @@ public static class CreatorsModuleExtensions
     {
         registry.Register<ShowcaseNetworkChanged>(ShowcaseNetworkChanged.Type);
         registry.Register<ShowcasePhotoReplaced>(ShowcasePhotoReplaced.Type);
+        registry.Register<ShowcasePublished>(ShowcasePublished.Type);
+        registry.Register<ShowcasePaused>(ShowcasePaused.Type);
+        registry.Register<ShowcaseUpdated>(ShowcaseUpdated.Type);
     }
 
     public static IEndpointRouteBuilder MapCreatorsModule(this IEndpointRouteBuilder endpoints, string creatorPolicy)

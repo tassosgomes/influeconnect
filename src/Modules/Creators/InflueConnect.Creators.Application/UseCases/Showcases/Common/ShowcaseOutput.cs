@@ -8,6 +8,7 @@ public sealed record ShowcaseOutput(
     Guid Id, string Status, string? PublicName, string? Bio, IReadOnlyList<string> Missing,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt)
 {
+    public DateTimeOffset? PublishedAt { get; init; }
     public ShowcasePhotoOutput? Photo { get; init; }
     public IReadOnlyList<LinkedNetworkOutput> Networks { get; init; } = [];
     public string? Size { get; init; }
@@ -37,6 +38,7 @@ public sealed record ShowcaseOutput(
                 .ToArray(),
             Packages = showcase.Packages.OrderBy(package => package.CreationOrder)
                 .ThenBy(package => package.Id).Select(ShowcasePackageOutput.FromPackage).ToArray(),
+            PublishedAt = showcase.PublishedAt,
             Size = showcase.Size,
             FollowersInRange = showcase.FollowersInRange
         };

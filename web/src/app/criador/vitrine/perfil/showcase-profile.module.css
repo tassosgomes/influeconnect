@@ -17,6 +17,30 @@
   padding-block: 1.25rem;
 }
 
+.publishedPicker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.publishedPicker img { border-radius: 50%; }
+
+.publishedPicker button:global(.auth-link) {
+  max-width: 100%;
+  margin-bottom: .375rem;
+  padding-inline: 1rem;
+  border-radius: 1rem;
+  background: #f4e3d0;
+  color: var(--ink);
+  font-size: .9375rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.publishedPicker button:global(.auth-link):hover { background: var(--border); }
+.publishedPicker button:global(.auth-link):disabled { opacity: .65; }
+
 .field {
   display: grid;
   gap: .375rem;

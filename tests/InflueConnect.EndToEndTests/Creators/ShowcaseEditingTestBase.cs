@@ -14,6 +14,7 @@ namespace InflueConnect.EndToEndTests.Creators;
 
 public abstract class ShowcaseEditingTestBase(RegistrationTestFixture fixture) : IAsyncLifetime
 {
+    private const string ShowcasePassword = "Showcase-edit-test-password";
     protected const string ShowcasePath = "/api/v1/showcases/me";
     protected static CancellationToken Cancellation => TestContext.Current.CancellationToken;
     protected RegistrationTestFixture Fixture { get; } = fixture;
@@ -30,18 +31,15 @@ public abstract class ShowcaseEditingTestBase(RegistrationTestFixture fixture) :
 
     public virtual ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    protected async Task<string> CreateSessionAsync(bool start = true, string role = "creator")
+    protected async Task<string> CreateSessionAsync(bool start = true, string role = "creator", string? email = null)
     {
-        var email = $"showcase-{Guid.CreateVersion7():N}@example.test";
-        const string password = "Showcase-edit-test-password";
+        email ??= $"showcase-{Guid.CreateVersion7():N}@example.test";
         using var registration = await Fixture.Client.PostAsJsonAsync("/api/v1/accounts",
-            new { email, password, role, name = "Conta de teste", isAdult = true, acceptedTermsVersion = "2026-12-01" },
+            new { email, password = ShowcasePassword, role, name = "Conta de teste", isAdult = true, acceptedTermsVersion = "2026-12-01" },
             Cancellation);
         registration.StatusCode.Should().Be(HttpStatusCode.Accepted);
 
-        using var login = await Fixture.Client.PostAsJsonAsync("/api/v1/auth/login", new { email, password }, Cancellation);
-        login.StatusCode.Should().Be(HttpStatusCode.OK);
-        var token = (await login.Content.ReadFromJsonAsync<LoginOutput>(Cancellation))!.Session!.AccessToken;
+        var token = await SignInShowcaseAsync(email);
         if (start)
         {
             using var draft = await SendAsync(HttpMethod.Post, ShowcasePath, token);
@@ -49,6 +47,14 @@ public abstract class ShowcaseEditingTestBase(RegistrationTestFixture fixture) :
         }
 
         return token;
+    }
+
+    protected async Task<string> SignInShowcaseAsync(string email)
+    {
+        using var login = await Fixture.Client.PostAsJsonAsync("/api/v1/auth/login",
+            new { email, password = ShowcasePassword }, Cancellation);
+        login.StatusCode.Should().Be(HttpStatusCode.OK);
+        return (await login.Content.ReadFromJsonAsync<LoginOutput>(Cancellation))!.Session!.AccessToken;
     }
 
     protected async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, string? token, HttpContent? content = null)

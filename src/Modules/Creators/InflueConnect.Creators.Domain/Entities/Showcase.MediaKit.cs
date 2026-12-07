@@ -23,7 +23,7 @@ public sealed partial class Showcase
         }
 
         MediaKit = replacement;
-        UpdatedAt = now;
+        RecordEdit(now);
         return Result.Success(true);
     }
 }

@@ -33,6 +33,7 @@ internal sealed record ShowcaseResponse(
             Niches = output.Niches,
             Packages = output.Packages,
             MediaKit = output.MediaKit,
-            MainNicheId = output.MainNicheId
+            MainNicheId = output.MainNicheId,
+            PublishedAt = output.PublishedAt
         };
 }

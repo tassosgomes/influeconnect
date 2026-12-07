@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountsApi, type AccountProblem } from "../../../accounts-api";
 import { clearSession, readSession } from "../../../current-session";
-import { networksPath, packagesPath, readShowcaseProblem, showcasePath, showcaseResource, welcomePath } from "../../showcase-api";
+import { getMyShowcase, networksPath, packagesPath, readShowcaseProblem, showcasePath, showcaseResource, welcomePath } from "../../showcase-api";
 import { parsePackagePrice } from "./package-price.mts";
 
 const resource = `${showcaseResource}/packages`;
@@ -30,7 +30,10 @@ export async function saveShowcasePackage(id: string | null, _previous: PackageF
   });
 
   if (problem) return { error: packageError(problem), fields: problem.errors };
-  redirect(packagesPath);
+  const session = await readSession();
+  if (!session) redirect("/entrar");
+  const current = await getMyShowcase(session);
+  redirect(current.kind === "found" && current.showcase.status !== "draft" ? showcasePath : packagesPath);
 }
 
 export async function changeShowcasePackage(_previous: PackageActionState, form: FormData): Promise<PackageActionState> {

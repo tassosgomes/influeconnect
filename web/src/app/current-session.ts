@@ -10,6 +10,7 @@ export type CurrentAccount = {
   id: string;
   role: "advertiser" | "creator" | "admin";
   name: string;
+  email: string;
   emailConfirmed: boolean;
   terms: { upToDate: boolean };
   advertiserProfile?: AdvertiserProfile | null;

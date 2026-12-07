@@ -32,6 +32,8 @@ internal sealed class ShowcaseConfiguration : IEntityTypeConfiguration<Showcase>
             .OnDelete(DeleteBehavior.Restrict);
         builder.Property(showcase => showcase.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(showcase => showcase.UpdatedAt).HasColumnName("updated_at").IsRequired();
+        builder.Property(showcase => showcase.FirstPublishedAt).HasColumnName("first_published_at");
+        builder.Property(showcase => showcase.PublishedAt).HasColumnName("published_at");
         builder.HasIndex(showcase => showcase.AccountId).IsUnique().HasDatabaseName(AccountIndex);
         builder.OwnsMany(showcase => showcase.Networks, network =>
         {

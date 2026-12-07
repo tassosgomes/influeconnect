@@ -595,7 +595,10 @@ body:has(.creator-area) > .site-footer {
 
 .creator-panel-preview a {
   padding-inline: .75rem;
+  text-decoration: none;
 }
+
+.creator-panel-preview a:hover { text-decoration: underline; }
 
 .creator-action {
   position: fixed;
@@ -627,3 +630,43 @@ body:has(.creator-area) > .site-footer {
 }
 
 form .creator-action .button:disabled { cursor: wait; }
+
+.creator-confirm-email {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: .75rem;
+  padding-bottom: .5rem;
+  border-radius: 1rem;
+  background: #fff4d6;
+}
+
+.creator-confirm-email form { margin-bottom: -.5rem; }
+
+.creator-confirm-email h2 {
+  margin: 0;
+  font-size: .9375rem;
+}
+
+.creator-confirm-email p {
+  margin: .25rem 0 0;
+  font-size: .875rem;
+  line-height: 1.25rem;
+}
+
+.creator-confirm-email .auth-link {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: .8125rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.creator-confirm-email .auth-link:hover { text-decoration: underline; }
+
+.creator-confirm-email-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%238a5a00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M10.3 4.7 2.7 18a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.7a2 2 0 0 0-3.4 0ZM12 9v4m0 4h.01'/%3E%3C/svg%3E");
+}

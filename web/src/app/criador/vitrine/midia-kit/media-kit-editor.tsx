@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { RegionOption } from "../../../region-options";
 import { CreatorFrame } from "../../creator-frame";
@@ -16,7 +17,10 @@ import styles from "./media-kit.module.css";
 type Candidate = WorkInput & { key: number };
 type Editing = { key: number; initial: WorkInput; isNew: boolean };
 
-export function MediaKitEditor({ initial, states }: { initial: MediaKit; states: RegionOption[] | null }) {
+export function MediaKitEditor({ initial, states, draftMode }: {
+  initial: MediaKit; states: RegionOption[] | null; draftMode: boolean;
+}) {
+  const router = useRouter();
   const [saved, setSaved] = useState(() => ({
     rows: initial.works.map((work, key) => ({ ...work, key })),
     audience: initial.audience,
@@ -66,6 +70,7 @@ export function MediaKitEditor({ initial, states }: { initial: MediaKit; states:
           audience: result.value.audience,
         });
         onSaved(result.value);
+        if (result.returnToPanel) router.push(showcasePath);
         return;
       }
 
@@ -146,7 +151,7 @@ export function MediaKitEditor({ initial, states }: { initial: MediaKit; states:
   if (editing) {
     return <CreatorFrame step={editing.isNew ? "Novo trabalho" : "Editar trabalho"}
       back={{ label: "Voltar ao mídia kit", onClick: () => closeEditor(editing.isNew ? "add" : editing.key) }}>
-      <WorkEditor isNew={editing.isNew} initial={editing.initial} pending={pending} error={error}
+      <WorkEditor draftMode={draftMode} isNew={editing.isNew} initial={editing.initial} pending={pending} error={error}
         fields={workErrors} audienceDirty={audienceDirty} onSubmit={submitWork} />
     </CreatorFrame>;
   }
@@ -197,7 +202,7 @@ export function MediaKitEditor({ initial, states }: { initial: MediaKit; states:
         <div className="creator-action-inner">
           {showAudienceFields
             ? <button className="button" type="button" onClick={saveAudience} disabled={pending}>
-              {pending ? "Salvando…" : "Salvar público"}
+              {pending ? "Salvando…" : draftMode ? "Salvar público" : "Salvar"}
             </button>
             : <button type="button" className="button" ref={add} onClick={() => openEditor()}>Adicionar trabalho</button>}
         </div>

@@ -9,7 +9,7 @@ export default async function EditShowcasePackagePage({ params }: { params: Prom
   return <PackagesArea step="Editar pacote" renderShowcase={(showcase) => {
     const item = showcase.packages.find((entry) => entry.id === id.toLowerCase());
     return item
-      ? <ShowcasePackageForm networks={showcase.networks} item={item} />
+      ? <ShowcasePackageForm networks={showcase.networks} draft={showcase.status === "draft"} item={item} />
       : <><h1>Pacote indisponível</h1><p>Este pacote não está mais disponível na sua vitrine.</p></>;
   }} />;
 }
