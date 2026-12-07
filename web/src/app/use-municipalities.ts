@@ -13,9 +13,13 @@ export function useMunicipalities(stateCode: string, initialCatalog: Municipalit
     if (!stateCode || stateCode === loadedState) return;
 
     let ignore = false;
-    loadMunicipalities(stateCode).catch(() => null).then((data) => {
-      if (!ignore) setCatalog({ stateCode, data });
-    });
+    loadMunicipalities(stateCode)
+      .then((data) => {
+        if (!ignore) setCatalog({ stateCode, data });
+      })
+      .catch(() => {
+        if (!ignore) setCatalog({ stateCode, data: null });
+      });
 
     return () => { ignore = true; };
   }, [stateCode, loadedState]);

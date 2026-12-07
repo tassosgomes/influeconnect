@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { ShowcasePhoto } from "../../showcase-api";
 import { applyShowcasePhoto, authorizeShowcasePhoto } from "./photo-actions";
 import { fitCrop, initialCrop, minimumSide, zoomCrop, type PhotoCrop } from "./photo-crop.mts";
@@ -32,6 +32,13 @@ export function PhotoEditor({ photo, onBack, onSaved }: {
       const step = Math.max(1, Math.round(current.size / 30));
       return fitCrop(photo, { ...current, x: current.x + x * step, y: current.y + y * step });
     });
+  }
+
+  function moveByKey(event: KeyboardEvent<HTMLButtonElement>) {
+    const direction = directions.find(({ key }) => key === event.key);
+    if (!direction || progress) return;
+    event.preventDefault();
+    move(direction.x, direction.y);
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
@@ -88,14 +95,8 @@ export function PhotoEditor({ photo, onBack, onSaved }: {
       <main className={`creator-content creator-panel ${styles.editor}`}>
         <h1 ref={title} tabIndex={-1}>Deixe o rosto no centro</h1>
         <p className={styles.intro}>O quadrado inteiro aparece na vitrine. O círculo é a miniatura.</p>
-        <div className={styles.canvas} role="group" aria-label="Enquadramento da foto"
-          aria-describedby="crop-help" tabIndex={0} onPointerDown={startDrag} onPointerMove={dragPhoto}
-          onLostPointerCapture={() => { drag.current = null; }} onKeyDown={(event) => {
-            const direction = directions.find(({ key }) => key === event.key);
-            if (!direction || progress) return;
-            event.preventDefault();
-            move(direction.x, direction.y);
-          }}>
+        <div className={styles.canvas} onPointerDown={startDrag} onPointerMove={dragPhoto}
+          onLostPointerCapture={() => { drag.current = null; }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={photo.url} alt="" draggable={false} style={{
             width: `${photo.width * scale}%`, height: `${photo.height * scale}%`,
@@ -103,18 +104,23 @@ export function PhotoEditor({ photo, onBack, onSaved }: {
           }} />
           <div className={styles.circle} aria-hidden="true" />
         </div>
-        <div className={styles.controls}>
-          {directions.map(({ key, label, x, y }) => <button key={key} type="button" data-direction={key}
-            aria-label={label} onClick={() => move(x, y)} disabled={Boolean(progress)}>
-            <span aria-hidden="true" />
-          </button>)}
-        </div>
-        <div className={styles.controls}>
-          <button type="button" onClick={() => setCrop((current) => zoomCrop(photo, current, current.size * .1))}
-            disabled={Boolean(progress) || crop.size === Math.min(photo.width, photo.height)}>Diminuir</button>
-          <button type="button" onClick={() => setCrop((current) => zoomCrop(photo, current, -current.size * .1))}
-            disabled={Boolean(progress) || crop.size === minimumSide}>Aumentar</button>
-        </div>
+        <fieldset className={styles.cropGroup} aria-describedby="crop-help">
+          <legend className="creator-sr-only">Enquadramento da foto</legend>
+          <div className={styles.controls}>
+            {directions.map(({ key, label, x, y }) => <button key={key} type="button" data-direction={key}
+              aria-label={label} onClick={() => move(x, y)} onKeyDown={moveByKey} disabled={Boolean(progress)}>
+              <span aria-hidden="true" />
+            </button>)}
+          </div>
+          <div className={styles.controls}>
+            <button type="button" onClick={() => setCrop((current) => zoomCrop(photo, current, current.size * .1))}
+              onKeyDown={moveByKey}
+              disabled={Boolean(progress) || crop.size === Math.min(photo.width, photo.height)}>Diminuir</button>
+            <button type="button" onClick={() => setCrop((current) => zoomCrop(photo, current, -current.size * .1))}
+              onKeyDown={moveByKey}
+              disabled={Boolean(progress) || crop.size === minimumSide}>Aumentar</button>
+          </div>
+        </fieldset>
         <p id="crop-help" className={styles.hint}>Arraste a foto, use os botões ou as setas do teclado.</p>
         {error && <p className={styles.error} role="alert">{error}</p>}
         <div className="creator-action">

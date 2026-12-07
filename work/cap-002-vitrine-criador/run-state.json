@@ -529,6 +529,23 @@
       "check": "SonarCloud",
       "metric": "new_reliability_rating",
       "note": "3 apontamentos web (S6845 photo-editor.tsx, S9383 use-municipalities.ts, S8786 profile-text.mts), corrigidos juntos pela reabertura da 6.0"
+    },
+    {
+      "event": "intervention",
+      "task": "6.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "6.0",
+      "run_id": "run.j5OatLGz",
+      "attempt": 2
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "6.0",
+      "run_id": "run.YjqL6sQ2",
+      "attempt": 1
     }
   ]
 }
