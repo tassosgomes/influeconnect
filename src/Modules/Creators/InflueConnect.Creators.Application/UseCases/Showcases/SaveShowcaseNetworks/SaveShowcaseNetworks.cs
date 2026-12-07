@@ -1,3 +1,4 @@
+using InflueConnect.Creators.Application.Common;
 using InflueConnect.Creators.Application.UseCases.Showcases.Common;
 using InflueConnect.Creators.Domain.Repositories;
 using InflueConnect.Creators.Domain.SeedWork;
@@ -26,6 +27,7 @@ public sealed class SaveShowcaseNetworks(
             return Result.Failure<ShowcaseOutput>(networks.Error);
         }
 
+        var wasPublished = string.Equals(showcase.Status, "published", StringComparison.Ordinal);
         var saved = showcase.SaveNetworks(networks.Value, clock.GetShowcaseTimestamp(), input.ConfirmPause);
         if (saved.IsFailure)
         {
@@ -38,6 +40,11 @@ public sealed class SaveShowcaseNetworks(
         }
 
         await transaction.CommitAsync(cancellationToken);
+        if (wasPublished && string.Equals(showcase.Status, "paused", StringComparison.Ordinal))
+        {
+            CreatorsTelemetry.RecordShowcasePaused(CreatorsTelemetry.FollowersOutOfRangePauseReason);
+        }
+
         return Result.Success(await outputReader.ReadAsync(showcase, cancellationToken));
     }
 }

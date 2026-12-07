@@ -1,4 +1,3 @@
-using System.Diagnostics.Metrics;
 using InflueConnect.Creators.Domain.Entities;
 using InflueConnect.Creators.Domain.Repositories;
 using InflueConnect.Creators.Domain.SeedWork;
@@ -10,7 +9,7 @@ public sealed class ShowcasePublication(
     IShowcaseRepository showcases, ICreatorsUnitOfWork unitOfWork, TimeProvider clock, ShowcaseOutputReader outputReader)
 {
     public async Task<Result<ShowcaseOutput>> ExecuteAsync(
-        Guid accountId, Func<Showcase, DateTimeOffset, Result<bool>> transition, Counter<long> counter,
+        Guid accountId, Func<Showcase, DateTimeOffset, Result<Action?>> transition,
         CancellationToken cancellationToken)
     {
         Showcase showcase;
@@ -29,11 +28,11 @@ public sealed class ShowcasePublication(
                 return Result.Failure<ShowcaseOutput>(changed.Error);
             }
 
-            if (changed.Value)
+            if (changed.Value is { } recordMetric)
             {
                 await unitOfWork.CommitAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
-                counter.Add(1);
+                recordMetric();
             }
         }
 

@@ -1,3 +1,4 @@
+using InflueConnect.Creators.Application.Common;
 using InflueConnect.Creators.Application.Interfaces;
 using InflueConnect.Creators.Application.UseCases.Showcases.Common;
 using InflueConnect.Creators.Domain.Entities;
@@ -16,26 +17,43 @@ public sealed class CreatePhotoUpload(
     {
         if (!ShowcasePhotoRules.Supports(input.ContentType))
         {
-            return Result.Failure<PhotoUploadOutput>(ShowcasePhotoRules.Unsupported);
+            return Reject(ShowcasePhotoRules.Unsupported);
         }
 
         if (input.SizeInBytes is < 1 or > ShowcasePhotoRules.MaxBytes)
         {
-            return Result.Failure<PhotoUploadOutput>(ShowcasePhotoRules.TooLarge);
+            return Reject(ShowcasePhotoRules.TooLarge);
         }
 
         var showcase = await showcases.FindByAccountIdAsync(input.AccountId, cancellationToken);
         if (showcase is null)
         {
-            return Result.Failure<PhotoUploadOutput>(ShowcaseErrors.NotFound);
+            return Reject(ShowcaseErrors.NotFound);
         }
 
         var upload = PhotoUpload.Create(showcase.Id, input.ContentType, input.SizeInBytes, clock.GetShowcaseTimestamp());
-        var url = storage.CreateUploadUrl(upload.Key, upload.ContentType, upload.SizeInBytes, upload.ExpiresAt);
+        string url;
+        try
+        {
+            url = storage.CreateUploadUrl(upload.Key, upload.ContentType, upload.SizeInBytes, upload.ExpiresAt);
+        }
+        catch (PhotoStorageException)
+        {
+            CreatorsTelemetry.RecordPhotoUpload(CreatorsTelemetry.AuthorizeStage, CreatorsTelemetry.StorageErrorResult);
+            throw;
+        }
+
         uploads.Add(upload);
         await unitOfWork.CommitAsync(cancellationToken);
+        CreatorsTelemetry.RecordPhotoUpload(CreatorsTelemetry.AuthorizeStage, CreatorsTelemetry.SuccessResult);
         return Result.Success(new PhotoUploadOutput(upload.Id, url,
             new Dictionary<string, string>(StringComparer.Ordinal) { ["Content-Type"] = input.ContentType },
             upload.ExpiresAt));
+    }
+
+    private static Result<PhotoUploadOutput> Reject(Error error)
+    {
+        CreatorsTelemetry.RecordPhotoUploadError(CreatorsTelemetry.AuthorizeStage, error);
+        return Result.Failure<PhotoUploadOutput>(error);
     }
 }

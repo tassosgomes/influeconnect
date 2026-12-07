@@ -1,3 +1,4 @@
+using InflueConnect.Creators.Application.Common;
 using InflueConnect.Creators.Application.Interfaces;
 using InflueConnect.Creators.Application.UseCases.Showcases.Common;
 using InflueConnect.Creators.Domain.Entities;
@@ -17,25 +18,24 @@ public sealed class ApplyShowcasePhoto(
     {
         if (input.Crop.X < 0 || input.Crop.Y < 0 || input.Crop.Size < 1)
         {
-            return Result.Failure<ShowcaseOutput>(
-                Error.Validation("CREATORS_VALIDATION_ERROR", "The photo crop is invalid."));
+            return Reject(Error.Validation("CREATORS_VALIDATION_ERROR", "The photo crop is invalid."));
         }
 
         var showcase = await showcases.FindByAccountIdAsync(input.AccountId, cancellationToken);
         if (showcase is null)
         {
-            return Result.Failure<ShowcaseOutput>(ShowcaseErrors.NotFound);
+            return Reject(ShowcaseErrors.NotFound);
         }
 
         var upload = await uploads.FindAsync(showcase.Id, input.UploadId, cancellationToken);
         if (upload is null || !upload.IsAvailable(clock.GetShowcaseTimestamp()))
         {
-            return Result.Failure<ShowcaseOutput>(ShowcasePhotoRules.Unavailable);
+            return Reject(ShowcasePhotoRules.Unavailable);
         }
 
         if (input.Crop.Size < ShowcasePhotoRules.MinimumSide)
         {
-            return Result.Failure<ShowcaseOutput>(ShowcasePhotoRules.InvalidCrop);
+            return Reject(ShowcasePhotoRules.InvalidCrop);
         }
 
         var photo = await ProcessAsync(upload, input.Crop, cancellationToken);
@@ -46,13 +46,13 @@ public sealed class ApplyShowcasePhoto(
                 await ConsumeFailedUploadAsync(showcase.Id, upload.Id, cancellationToken);
             }
 
-            return Result.Failure<ShowcaseOutput>(photo.Error);
+            return Reject(photo.Error);
         }
 
         var attempt = PhotoAttempt.Create(upload.Id);
         uploads.AddAttempt(attempt);
         await unitOfWork.CommitAsync(cancellationToken);
-        await storage.WriteAsync(attempt.Key, photo.Value, cancellationToken);
+        await WriteAttemptAsync(attempt, photo.Value, cancellationToken);
 
         // If the commit outcome is uncertain, the durable attempt lets the sweeper reconcile it
         // against the active photo. Deleting it here could remove a photo that was committed.
@@ -60,10 +60,17 @@ public sealed class ApplyShowcasePhoto(
         if (applied.IsFailure)
         {
             await DeleteRejectedAttemptAsync(attempt);
-            return Result.Failure<ShowcaseOutput>(applied.Error);
+            return Reject(applied.Error);
         }
 
+        CreatorsTelemetry.RecordPhotoUpload(CreatorsTelemetry.ApplyStage, CreatorsTelemetry.SuccessResult);
         return Result.Success(await outputReader.ReadAsync(applied.Value, cancellationToken));
+    }
+
+    private static Result<ShowcaseOutput> Reject(Error error)
+    {
+        CreatorsTelemetry.RecordPhotoUploadError(CreatorsTelemetry.ApplyStage, error);
+        return Result.Failure<ShowcaseOutput>(error);
     }
 
     private static bool IsDefinitiveFileError(Error error) =>
@@ -88,7 +95,17 @@ public sealed class ApplyShowcasePhoto(
     private async Task<Result<byte[]>> ProcessAsync(
         PhotoUpload upload, PhotoCrop crop, CancellationToken cancellationToken)
     {
-        var data = await storage.ReadAsync(upload.Key, ShowcasePhotoRules.MaxBytes + 1, cancellationToken);
+        byte[]? data;
+        try
+        {
+            data = await storage.ReadAsync(upload.Key, ShowcasePhotoRules.MaxBytes + 1, cancellationToken);
+        }
+        catch (PhotoStorageException)
+        {
+            CreatorsTelemetry.RecordPhotoUpload(CreatorsTelemetry.ApplyStage, CreatorsTelemetry.StorageErrorResult);
+            throw;
+        }
+
         if (data is null)
         {
             return Result.Failure<byte[]>(ShowcasePhotoRules.Unavailable);
@@ -97,6 +114,19 @@ public sealed class ApplyShowcasePhoto(
         return data.Length > upload.SizeInBytes
             ? Result.Failure<byte[]>(ShowcasePhotoRules.TooLarge)
             : await processor.ProcessAsync(data, crop, cancellationToken);
+    }
+
+    private async Task WriteAttemptAsync(PhotoAttempt attempt, byte[] photo, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await storage.WriteAsync(attempt.Key, photo, cancellationToken);
+        }
+        catch (PhotoStorageException)
+        {
+            CreatorsTelemetry.RecordPhotoUpload(CreatorsTelemetry.ApplyStage, CreatorsTelemetry.StorageErrorResult);
+            throw;
+        }
     }
 
     private async Task DeleteRejectedAttemptAsync(PhotoAttempt attempt)

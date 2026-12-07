@@ -1,7 +1,7 @@
-using System.Diagnostics.Metrics;
 using InflueConnect.Accounts.Contracts;
+using InflueConnect.Creators.Application.Common;
 using InflueConnect.Creators.Application.UseCases.Showcases.Common;
-using InflueConnect.SharedKernel.Observability;
+using InflueConnect.Creators.Domain.Entities;
 using InflueConnect.SharedKernel.Results;
 
 namespace InflueConnect.Creators.Application.UseCases.Showcases.PublishShowcase;
@@ -9,9 +9,6 @@ namespace InflueConnect.Creators.Application.UseCases.Showcases.PublishShowcase;
 public sealed class PublishShowcase(ShowcasePublication publication,
     IAccountsModuleContract accounts) : IPublishShowcase
 {
-    private static readonly Counter<long> Transitions =
-        InflueConnectTelemetry.Meter.CreateCounter<long>("creators.showcases_published", "{showcase}");
-
     public async Task<Result<ShowcaseOutput>> ExecuteAsync(Guid accountId, CancellationToken cancellationToken)
     {
         var state = await accounts.GetAccessStateAsync(accountId, cancellationToken);
@@ -21,7 +18,21 @@ public sealed class PublishShowcase(ShowcasePublication publication,
                 AccountAccessState.EmailNotConfirmedCode, "Confirm your email before publishing."));
         }
 
-        return await publication.ExecuteAsync(accountId, static (showcase, now) => showcase.Publish(now),
-            Transitions, cancellationToken);
+        return await publication.ExecuteAsync(accountId, PublishAndCreateMetric, cancellationToken);
+    }
+
+    private static Result<Action?> PublishAndCreateMetric(Showcase showcase, DateTimeOffset now)
+    {
+        var isFirstPublication = showcase.FirstPublishedAt is null;
+        var changed = showcase.Publish(now);
+        if (changed.IsFailure)
+        {
+            return Result.Failure<Action?>(changed.Error);
+        }
+
+        Action? recordMetric = changed.Value
+            ? () => CreatorsTelemetry.RecordShowcasePublished(isFirstPublication)
+            : null;
+        return Result.Success(recordMetric);
     }
 }

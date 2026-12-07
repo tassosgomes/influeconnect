@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
@@ -327,17 +326,8 @@ public sealed partial class ShowcasePublishingTest(RegistrationTestFixture fixtu
 
     private async Task SavePhotoAsync(string token)
     {
-        const string mediaType = "image/jpeg";
-        var image = PhotoTestDataGenerator.Image(SKEncodedImageFormat.Jpeg);
-        using var authorization = await SendAsync(HttpMethod.Post, ShowcasePath + "/photo-uploads", token,
-            JsonContent.Create(new { contentType = mediaType, sizeInBytes = image.Length }));
-        authorization.StatusCode.Should().Be(HttpStatusCode.Created);
-        var upload = await ReadAsync(authorization);
-        using var bytes = new ByteArrayContent(image);
-        bytes.Headers.ContentType = new MediaTypeHeaderValue(mediaType);
-        using var sent = await minio.Http.PutAsync(upload.GetProperty("uploadUrl").GetString(), bytes, Cancellation);
-        sent.StatusCode.Should().Be(HttpStatusCode.OK);
-        await SaveAsync("photo", token, new { uploadId = upload.GetProperty("uploadId").GetGuid(), crop = new { x = 0, y = 0, size = 400 } });
+        var upload = await UploadBytesAsync(token, PhotoTestDataGenerator.Image(SKEncodedImageFormat.Jpeg), "image/jpeg");
+        await SaveAsync("photo", token, new { uploadId = upload.Id, crop = new { x = 0, y = 0, size = 400 } });
     }
 
     private async Task SaveAsync(string step, string token, object data)

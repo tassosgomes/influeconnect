@@ -493,6 +493,23 @@
       "event": "intervention",
       "task": "9.0",
       "note": "reaberta pela full (B-05)"
+    },
+    {
+      "event": "intervention",
+      "task": "9.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "9.0",
+      "run_id": "run.gCGoJqbD",
+      "attempt": 2
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "9.0",
+      "run_id": "run.KBVni8zE",
+      "attempt": 2
     }
   ]
 }
