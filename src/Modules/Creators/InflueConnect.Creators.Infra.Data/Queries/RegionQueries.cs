@@ -17,6 +17,11 @@ public sealed class RegionQueries(CreatorsDbContext dbContext) : IRegionQueries
             .OrderBy(municipality => municipality.Name).ThenBy(municipality => municipality.Code)
             .Select(municipality => new RegionOption(municipality.Code, municipality.Name)).ToListAsync(cancellationToken);
 
+    public Task<MunicipalityOption?> FindMunicipalityAsync(string municipalityCode, CancellationToken cancellationToken)
+        => dbContext.Set<Municipality>().Where(municipality => municipality.Code == municipalityCode)
+            .Select(municipality => new MunicipalityOption(municipality.Code, municipality.Name, municipality.StateCode))
+            .SingleOrDefaultAsync(cancellationToken);
+
     public Task<string?> FindStateNameAsync(string stateCode, CancellationToken cancellationToken)
         => dbContext.Set<State>().Where(state => state.Code == stateCode)
             .Select(state => state.Name).SingleOrDefaultAsync(cancellationToken);

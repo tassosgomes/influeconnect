@@ -17,6 +17,10 @@ internal sealed class ShowcaseConfiguration : IEntityTypeConfiguration<Showcase>
         builder.Property(showcase => showcase.Status).HasColumnName("status").IsRequired();
         builder.Property(showcase => showcase.PublicName).HasColumnName("public_name");
         builder.Property(showcase => showcase.Bio).HasColumnName("bio");
+        builder.Property(showcase => showcase.MunicipalityCode).HasColumnName("municipality_code").HasMaxLength(7);
+        builder.Property(showcase => showcase.MainNicheId).HasColumnName("main_niche_id").HasMaxLength(64);
+        builder.HasOne<Municipality>().WithMany().HasForeignKey(showcase => showcase.MunicipalityCode)
+            .OnDelete(DeleteBehavior.Restrict);
         builder.Property(showcase => showcase.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(showcase => showcase.UpdatedAt).HasColumnName("updated_at").IsRequired();
         builder.HasIndex(showcase => showcase.AccountId).IsUnique().HasDatabaseName(AccountIndex);
@@ -32,6 +36,16 @@ internal sealed class ShowcaseConfiguration : IEntityTypeConfiguration<Showcase>
             network.HasKey("ShowcaseId", nameof(ShowcaseNetwork.Network));
         });
         builder.Navigation(showcase => showcase.Networks).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.OwnsMany(showcase => showcase.Niches, niche =>
+        {
+            niche.ToTable("showcase_niches");
+            niche.WithOwner().HasForeignKey("ShowcaseId");
+            niche.Property<Guid>("ShowcaseId").HasColumnName("showcase_id");
+            niche.Property(item => item.NicheId).HasColumnName("niche_id").HasMaxLength(64);
+            niche.HasKey("ShowcaseId", nameof(ShowcaseNiche.NicheId));
+            niche.HasOne<Niche>().WithMany().HasForeignKey(item => item.NicheId).OnDelete(DeleteBehavior.Restrict);
+        });
+        builder.Navigation(showcase => showcase.Niches).UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.Ignore(showcase => showcase.Size);
         builder.Ignore(showcase => showcase.FollowersInRange);
         builder.Ignore(showcase => showcase.Missing);

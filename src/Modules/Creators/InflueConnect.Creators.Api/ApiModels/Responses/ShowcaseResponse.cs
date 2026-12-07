@@ -1,3 +1,5 @@
+using InflueConnect.Creators.Application.Interfaces;
+using InflueConnect.Creators.Application.UseCases.Niches.Common;
 using InflueConnect.Creators.Application.UseCases.Showcases.Common;
 
 namespace InflueConnect.Creators.Api.ApiModels.Responses;
@@ -11,8 +13,8 @@ internal sealed record ShowcaseResponse(
     public IReadOnlyList<LinkedNetworkOutput> Networks { get; init; } = [];
     public string? Size { get; init; }
     public bool FollowersInRange { get; init; }
-    public object? BaseCity { get; init; }
-    public IReadOnlyList<object> Niches { get; init; } = [];
+    public MunicipalityOption? BaseCity { get; init; }
+    public IReadOnlyList<NicheOutput> Niches { get; init; } = [];
     public string? MainNicheId { get; init; }
     public IReadOnlyList<object> Packages { get; init; } = [];
     public MediaKitResponse MediaKit { get; init; } = new([], null);
@@ -25,7 +27,10 @@ internal sealed record ShowcaseResponse(
             Bio = output.Bio,
             Networks = output.Networks,
             Size = output.Size,
-            FollowersInRange = output.FollowersInRange
+            FollowersInRange = output.FollowersInRange,
+            BaseCity = output.BaseCity,
+            Niches = output.Niches,
+            MainNicheId = output.MainNicheId
         };
 
     internal sealed record MediaKitResponse(IReadOnlyList<object> Works, object? Audience);

@@ -2,6 +2,7 @@ using InflueConnect.Creators.Api.ApiModels.Requests;
 using InflueConnect.Creators.Api.ApiModels.Responses;
 using InflueConnect.Creators.Application.UseCases.Showcases.GetMyShowcase;
 using InflueConnect.Creators.Application.UseCases.Showcases.SaveShowcaseNetworks;
+using InflueConnect.Creators.Application.UseCases.Showcases.SaveShowcasePositioning;
 using InflueConnect.Creators.Application.UseCases.Showcases.SaveShowcaseProfile;
 using InflueConnect.Creators.Application.UseCases.Showcases.StartShowcase;
 using InflueConnect.Creators.Domain.ValueObjects;
@@ -27,6 +28,10 @@ internal static class ShowcaseEndpoints
             .Produces<ShowcaseResponse>()
             .ProducesProblem(401).ProducesProblem(403).ProducesProblem(404).ProducesProblem(500);
         showcase.MapPut("/networks", SaveNetworksAsync).WithName("saveShowcaseNetworks")
+            .Produces<ShowcaseResponse>()
+            .ProducesProblem(400).ProducesProblem(401).ProducesProblem(403).ProducesProblem(404)
+            .ProducesProblem(422).ProducesProblem(500);
+        showcase.MapPut("/positioning", SavePositioningAsync).WithName("saveShowcasePositioning")
             .Produces<ShowcaseResponse>()
             .ProducesProblem(400).ProducesProblem(401).ProducesProblem(403).ProducesProblem(404)
             .ProducesProblem(422).ProducesProblem(500);
@@ -61,6 +66,18 @@ internal static class ShowcaseEndpoints
         var networks = request.Networks?.Select(item => item is null
             ? null : new ShowcaseNetworkInput(item.Network, item.Handle, item.DeclaredFollowers)).ToArray();
         var result = await useCase.ExecuteAsync(new(AccountSubject.Read(context.User), networks), cancellationToken);
+        return result.IsSuccess
+            ? TypedResults.Ok(ShowcaseResponse.FromOutput(result.Value))
+            : result.ToProblemResult(context);
+    }
+
+    private static async Task<IResult> SavePositioningAsync(
+        ShowcasePositioningRequest request, HttpContext context, ISaveShowcasePositioning useCase,
+        CancellationToken cancellationToken)
+    {
+        var result = await useCase.ExecuteAsync(
+            new(AccountSubject.Read(context.User), request.MunicipalityCode, request.NicheIds, request.MainNicheId),
+            cancellationToken);
         return result.IsSuccess
             ? TypedResults.Ok(ShowcaseResponse.FromOutput(result.Value))
             : result.ToProblemResult(context);

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { AccountArea } from "../../account-area";
-import { loadMunicipalities } from "./actions";
-import type { AdvertiserProfile, AdvertiserSegment, RegionOption } from "./advertiser-profile";
+import { loadCatalog } from "../../catalog";
+import { loadMunicipalities } from "../../region-actions";
+import type { RegionOption } from "../../region-options";
+import type { AdvertiserProfile, AdvertiserSegment } from "./advertiser-profile";
 import { AdvertiserProfileForm } from "./advertiser-profile-form";
-import { loadCatalog } from "./profile-catalog";
 
 export const metadata: Metadata = { title: "Seu perfil de anunciante" };
 

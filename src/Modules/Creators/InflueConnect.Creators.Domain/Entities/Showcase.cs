@@ -1,5 +1,6 @@
 using InflueConnect.Creators.Contracts.Events;
 using InflueConnect.Creators.Domain.ValueObjects;
+using InflueConnect.SharedKernel.Results;
 using InflueConnect.SharedKernel.SeedWork;
 
 namespace InflueConnect.Creators.Domain.Entities;
@@ -11,6 +12,7 @@ public sealed class Showcase : AggregateRoot
     private static readonly IReadOnlyList<string> DraftMissing = Array.AsReadOnly(
         new[] { "publicName", "photo", "bio", "network", "baseCity", "mainNiche", "activePackage" });
     private readonly List<ShowcaseNetwork> _networks = [];
+    private readonly List<ShowcaseNiche> _niches = [];
 
     private const int MinFollowers = 1_000;
     private const int MicroFollowers = 10_000;
@@ -22,6 +24,9 @@ public sealed class Showcase : AggregateRoot
     public string Status { get; private set; } = Draft;
     public string? PublicName { get; private set; }
     public string? Bio { get; private set; }
+    public string? MunicipalityCode { get; private set; }
+    public string? MainNicheId { get; private set; }
+    public IReadOnlyList<ShowcaseNiche> Niches => _niches.AsReadOnly();
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
     public IReadOnlyList<ShowcaseNetwork> Networks => _networks.AsReadOnly();
@@ -30,6 +35,8 @@ public sealed class Showcase : AggregateRoot
         "publicName" => PublicName is null,
         "bio" => Bio is null,
         "network" => _networks.Count == 0,
+        "baseCity" => MunicipalityCode is null,
+        "mainNiche" => MainNicheId is null,
         _ => true
     }).ToArray();
 
@@ -95,6 +102,32 @@ public sealed class Showcase : AggregateRoot
         }
 
         return changed;
+    }
+
+    public Result<bool> SavePositioning(
+        ShowcasePositioning positioning, IReadOnlyList<Niche> catalog, DateTimeOffset now)
+    {
+        var existingIds = _niches.Select(niche => niche.NicheId).ToHashSet(StringComparer.Ordinal);
+        var usableIds = catalog.Where(niche => niche.IsActive || existingIds.Contains(niche.Id))
+            .Select(niche => niche.Id).ToHashSet(StringComparer.Ordinal);
+        if (positioning.NicheIds.Any(id => !usableIds.Contains(id)))
+        {
+            return Result.Failure<bool>(
+                Error.BusinessRule("CREATORS_NICHE_NOT_AVAILABLE", "The niche is not available."));
+        }
+
+        if (MunicipalityCode == positioning.MunicipalityCode && MainNicheId == positioning.MainNicheId
+            && existingIds.SetEquals(positioning.NicheIds))
+        {
+            return Result.Success(false);
+        }
+
+        _niches.RemoveAll(niche => !positioning.NicheIds.Contains(niche.NicheId, StringComparer.Ordinal));
+        _niches.AddRange(positioning.NicheIds.Where(id => !existingIds.Contains(id)).Select(ShowcaseNiche.Create));
+        MunicipalityCode = positioning.MunicipalityCode;
+        MainNicheId = positioning.MainNicheId;
+        UpdatedAt = now;
+        return Result.Success(true);
     }
 
     public static Showcase Start(Guid accountId, DateTimeOffset now) => new()

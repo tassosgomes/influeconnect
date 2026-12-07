@@ -10,11 +10,11 @@ public sealed class ShowcaseRepository(CreatorsDbContext dbContext) : IShowcaseR
     public void Add(Showcase showcase) => dbContext.Set<Showcase>().Add(showcase);
 
     public Task<Showcase?> FindByAccountIdAsync(Guid accountId, CancellationToken cancellationToken)
-        => dbContext.Set<Showcase>().AsNoTracking()
+        => dbContext.Set<Showcase>().AsNoTracking().AsSingleQuery()
             .SingleOrDefaultAsync(showcase => showcase.AccountId == accountId, cancellationToken);
 
     public Task<Showcase?> FindForUpdateAsync(Guid accountId, CancellationToken cancellationToken)
-        => dbContext.Set<Showcase>()
+        => dbContext.Set<Showcase>().AsSingleQuery()
             .SingleOrDefaultAsync(showcase => showcase.AccountId == accountId, cancellationToken);
 
     public void MarkProfileUpdated(Showcase showcase)

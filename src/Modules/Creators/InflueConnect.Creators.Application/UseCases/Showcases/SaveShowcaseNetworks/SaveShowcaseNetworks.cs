@@ -7,7 +7,8 @@ using InflueConnect.SharedKernel.Results;
 namespace InflueConnect.Creators.Application.UseCases.Showcases.SaveShowcaseNetworks;
 
 public sealed class SaveShowcaseNetworks(
-    IShowcaseRepository showcases, ICreatorsUnitOfWork unitOfWork, TimeProvider clock) : ISaveShowcaseNetworks
+    IShowcaseRepository showcases, ICreatorsUnitOfWork unitOfWork, TimeProvider clock,
+    ShowcaseOutputReader outputReader) : ISaveShowcaseNetworks
 {
     public async Task<Result<ShowcaseOutput>> ExecuteAsync(
         SaveShowcaseNetworksInput input, CancellationToken cancellationToken)
@@ -31,6 +32,6 @@ public sealed class SaveShowcaseNetworks(
         }
 
         await transaction.CommitAsync(cancellationToken);
-        return Result.Success(ShowcaseOutput.FromShowcase(showcase));
+        return Result.Success(await outputReader.ReadAsync(showcase, cancellationToken));
     }
 }

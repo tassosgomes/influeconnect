@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { loadMunicipalities, saveAdvertiserProfile } from "./actions";
-import type { AdvertiserProfile, AdvertiserSegment, RegionOption, RegionScope } from "./advertiser-profile";
+import type { MunicipalityCatalog, RegionOption } from "../../region-options";
+import { useMunicipalities } from "../../use-municipalities";
+import { saveAdvertiserProfile } from "./actions";
+import type { AdvertiserProfile, AdvertiserSegment, RegionScope } from "./advertiser-profile";
 
-type MunicipalityCatalog = { stateCode: string; data: RegionOption[] | null };
 
 type ProfileFormProps = {
   profile?: AdvertiserProfile | null;
@@ -19,25 +20,11 @@ export function AdvertiserProfileForm({ profile, segments, states, initialMunici
   const [scope, setScope] = useState<RegionScope>(initialRegion?.scope ?? "national");
   const [stateCode, setStateCode] = useState(initialRegion?.stateCode ?? "");
   const [municipalityCode, setMunicipalityCode] = useState(initialRegion?.municipalityCode ?? "");
-  const [municipalities, setMunicipalities] = useState(initialMunicipalities);
   const [result, submit, saving] = useActionState(saveAdvertiserProfile, { kind: "idle" });
   const feedback = useRef<HTMLDivElement>(null);
   const municipalityState = scope === "municipality" ? stateCode : "";
-  const loadedState = municipalities?.stateCode;
-  const currentCatalog = loadedState === municipalityState ? municipalities : null;
-  const loadingMunicipalities = Boolean(municipalityState && !currentCatalog);
-  const municipalityError = Boolean(currentCatalog && !currentCatalog.data);
-
-  useEffect(() => {
-    if (!municipalityState || municipalityState === loadedState) return;
-
-    let ignore = false;
-    loadMunicipalities(municipalityState).catch(() => null).then((data) => {
-      if (!ignore) setMunicipalities({ stateCode: municipalityState, data });
-    });
-
-    return () => { ignore = true; };
-  }, [municipalityState, loadedState]);
+  const { data: municipalities, loading: loadingMunicipalities, error: municipalityError, retry } =
+    useMunicipalities(municipalityState, initialMunicipalities);
 
   useEffect(() => {
     if (result.kind === "error") feedback.current?.focus();
@@ -45,7 +32,7 @@ export function AdvertiserProfileForm({ profile, segments, states, initialMunici
 
   const saved = result.kind === "saved" ? result.profile : profile;
   const validSegment = segments.some((segment) => segment.id === segmentId);
-  const validMunicipality = currentCatalog?.data?.some((municipality) => municipality.code === municipalityCode);
+  const validMunicipality = municipalities?.some((municipality) => municipality.code === municipalityCode);
 
   return (
     <form action={submit} aria-busy={saving}>
@@ -103,10 +90,10 @@ export function AdvertiserProfileForm({ profile, segments, states, initialMunici
           <label className="field">
             Município
             <select name="municipalityCode" value={municipalityCode} required
-              disabled={saving || !currentCatalog?.data?.length}
+              disabled={saving || !municipalities?.length}
               onChange={(event) => setMunicipalityCode(event.target.value)}>
               <option value="" disabled>Selecione o município</option>
-              {currentCatalog?.data?.map((municipality) => (
+              {municipalities?.map((municipality) => (
                 <option key={municipality.code} value={municipality.code}>{municipality.name}</option>
               ))}
             </select>
@@ -116,7 +103,7 @@ export function AdvertiserProfileForm({ profile, segments, states, initialMunici
         {municipalityError && (
           <div className="error-summary" role="alert">
             Não foi possível carregar os municípios.
-            {" "}<button type="button" className="text-action auth-link" onClick={() => setMunicipalities(null)}>
+            {" "}<button type="button" className="text-action auth-link" onClick={retry}>
               Tentar novamente
             </button>
           </div>

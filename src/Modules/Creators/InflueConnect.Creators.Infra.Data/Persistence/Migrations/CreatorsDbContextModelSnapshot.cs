@@ -49,6 +49,31 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                     b.ToTable("municipalities", "creators");
                 });
 
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.Niche", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("id");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("niches", "creators");
+                });
+
             modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.Showcase", b =>
                 {
                     b.Property<Guid>("Id")
@@ -66,6 +91,16 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<string>("MainNicheId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("main_niche_id");
+
+                    b.Property<string>("MunicipalityCode")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("municipality_code");
 
                     b.Property<string>("PublicName")
                         .HasColumnType("text")
@@ -85,6 +120,8 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                     b.HasIndex("AccountId")
                         .IsUnique()
                         .HasDatabaseName("ux_showcases_account_id");
+
+                    b.HasIndex("MunicipalityCode");
 
                     b.ToTable("showcases", "creators");
                 });
@@ -165,6 +202,11 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
 
             modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.Showcase", b =>
                 {
+                    b.HasOne("InflueConnect.Creators.Domain.Entities.Municipality", null)
+                        .WithMany()
+                        .HasForeignKey("MunicipalityCode")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.OwnsMany("InflueConnect.Creators.Domain.Entities.ShowcaseNetwork", "Networks", b1 =>
                         {
                             b1.Property<Guid>("ShowcaseId")
@@ -198,7 +240,36 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                                 .HasForeignKey("ShowcaseId");
                         });
 
+                    b.OwnsMany("InflueConnect.Creators.Domain.Entities.ShowcaseNiche", "Niches", b1 =>
+                        {
+                            b1.Property<Guid>("ShowcaseId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("showcase_id");
+
+                            b1.Property<string>("NicheId")
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("niche_id");
+
+                            b1.HasKey("ShowcaseId", "NicheId");
+
+                            b1.HasIndex("NicheId");
+
+                            b1.ToTable("showcase_niches", "creators");
+
+                            b1.HasOne("InflueConnect.Creators.Domain.Entities.Niche", null)
+                                .WithMany()
+                                .HasForeignKey("NicheId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired();
+
+                            b1.WithOwner()
+                                .HasForeignKey("ShowcaseId");
+                        });
+
                     b.Navigation("Networks");
+
+                    b.Navigation("Niches");
                 });
 #pragma warning restore 612, 618
         }

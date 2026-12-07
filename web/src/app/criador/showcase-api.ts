@@ -3,18 +3,21 @@ import { accountsApi, termsAcceptanceRequired, type AccountProblem } from "../ac
 import { redirectExpiredSession, termsAcceptancePath } from "../current-session";
 import type { Network } from "./vitrine/network-fields.mts";
 import type { Session } from "../session-cookie";
+import type { RegionOption } from "../region-options";
 
 export const welcomePath = "/criador/boas-vindas";
 export const showcasePath = "/criador/vitrine";
 export const profilePath = `${showcasePath}/perfil`;
 export const networksPath = `${showcasePath}/redes`;
 export const positioningPath = `${showcasePath}/cidade-nichos`;
+export const packagesPath = `${showcasePath}/pacotes`;
 export const showcaseResource = "/showcases/me";
 
 export type MissingItem = "publicName" | "photo" | "bio" | "network" | "baseCity" | "mainNiche" | "activePackage";
 
 export type LinkedNetwork = { network: Network; handle: string; declaredFollowers: number; updatedAt: string };
 
+export type Niche = { id: string; name: string };
 export type Showcase = {
   status: "draft" | "published" | "paused";
   publicName: string | null;
@@ -23,6 +26,9 @@ export type Showcase = {
   networks: LinkedNetwork[];
   size: "nano" | "micro" | null;
   followersInRange: boolean;
+  baseCity: (RegionOption & { stateCode: string }) | null;
+  niches: Niche[];
+  mainNicheId: string | null;
 };
 
 type ShowcaseLoad =

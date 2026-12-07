@@ -2,7 +2,9 @@ using FluentValidation;
 using InflueConnect.Creators.Api.Endpoints;
 using InflueConnect.Creators.Application;
 using InflueConnect.Creators.Application.Interfaces;
+using InflueConnect.Creators.Application.UseCases.Niches.ListCreatorNiches;
 using InflueConnect.Creators.Application.UseCases.Regions.ListStates;
+using InflueConnect.Creators.Application.UseCases.Showcases.Common;
 using InflueConnect.Creators.Contracts;
 using InflueConnect.Creators.Contracts.Events;
 using InflueConnect.Creators.Domain.Repositories;
@@ -38,8 +40,11 @@ public static class CreatorsModuleExtensions
         services.AddScoped<ICreatorsUnitOfWork, CreatorsUnitOfWork>();
         services.AddScoped<IShowcaseRepository, ShowcaseRepository>();
         services.AddScoped<IRegionQueries, RegionQueries>();
+        services.AddScoped<INicheQueries, NicheQueries>();
+        services.AddScoped<ShowcaseOutputReader>();
         services.AddScoped<ICreatorsModuleContract, RegionLabels>();
         services.AddScoped<IListStates, ListStates>();
+        services.AddScoped<IListCreatorNiches, ListCreatorNiches>();
 
         services.Scan(scan => scan
             .FromAssemblyOf<CreatorsApplicationAssembly>()
@@ -59,6 +64,7 @@ public static class CreatorsModuleExtensions
     {
         ArgumentNullException.ThrowIfNull(endpoints);
         endpoints.MapRegionEndpoints();
+        endpoints.MapNicheEndpoints();
         endpoints.MapShowcaseEndpoints(creatorPolicy);
         return endpoints;
     }

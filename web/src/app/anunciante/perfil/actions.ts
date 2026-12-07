@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { accountsApi, termsAcceptanceRequired, type AccountProblem } from "../../accounts-api";
 import { clearSession, readSession, termsAcceptancePath } from "../../current-session";
-import type { AdvertiserProfile, RegionOption } from "./advertiser-profile";
-import { loadCatalog } from "./profile-catalog";
+import type { AdvertiserProfile } from "./advertiser-profile";
 
 export type ProfileFormState =
   | { kind: "idle" }
@@ -13,12 +12,6 @@ export type ProfileFormState =
   | { kind: "error"; message: string };
 
 const unavailable = "Não foi possível salvar seu perfil agora. Tente novamente.";
-
-export async function loadMunicipalities(stateCode: string) {
-  return typeof stateCode === "string" && /^[A-Z]{2}$/.test(stateCode)
-    ? loadCatalog<RegionOption>(`/regions/states/${stateCode}/municipalities`)
-    : null;
-}
 
 export async function saveAdvertiserProfile(_previous: ProfileFormState, form: FormData): Promise<ProfileFormState> {
   const session = await readSession();

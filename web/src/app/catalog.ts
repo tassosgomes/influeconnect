@@ -1,6 +1,6 @@
 import "server-only";
 
-import { accountsApi } from "../../accounts-api";
+import { accountsApi } from "./accounts-api";
 
 export async function loadCatalog<T>(path: string): Promise<T[] | null> {
   try {

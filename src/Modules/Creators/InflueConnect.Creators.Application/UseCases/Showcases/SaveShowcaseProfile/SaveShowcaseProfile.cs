@@ -7,7 +7,8 @@ using InflueConnect.SharedKernel.Results;
 namespace InflueConnect.Creators.Application.UseCases.Showcases.SaveShowcaseProfile;
 
 public sealed class SaveShowcaseProfile(
-    IShowcaseRepository showcases, ICreatorsUnitOfWork unitOfWork, TimeProvider clock) : ISaveShowcaseProfile
+    IShowcaseRepository showcases, ICreatorsUnitOfWork unitOfWork, TimeProvider clock,
+    ShowcaseOutputReader outputReader) : ISaveShowcaseProfile
 {
     public async Task<Result<ShowcaseOutput>> ExecuteAsync(
         SaveShowcaseProfileInput input, CancellationToken cancellationToken)
@@ -29,6 +30,6 @@ public sealed class SaveShowcaseProfile(
         showcases.MarkProfileUpdated(showcase);
         await unitOfWork.CommitAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return Result.Success(ShowcaseOutput.FromShowcase(showcase));
+        return Result.Success(await outputReader.ReadAsync(showcase, cancellationToken));
     }
 }

@@ -1,3 +1,5 @@
+using InflueConnect.Creators.Application.Interfaces;
+using InflueConnect.Creators.Application.UseCases.Niches.Common;
 using InflueConnect.Creators.Domain.Entities;
 
 namespace InflueConnect.Creators.Application.UseCases.Showcases.Common;
@@ -9,6 +11,17 @@ public sealed record ShowcaseOutput(
     public IReadOnlyList<LinkedNetworkOutput> Networks { get; init; } = [];
     public string? Size { get; init; }
     public bool FollowersInRange { get; init; }
+    public MunicipalityOption? BaseCity { get; init; }
+    public IReadOnlyList<NicheOutput> Niches { get; init; } = [];
+    public string? MainNicheId { get; init; }
+
+    public ShowcaseOutput WithPositioning(MunicipalityOption? city, IReadOnlyList<Niche> niches, string? mainNicheId)
+        => this with
+        {
+            BaseCity = city,
+            Niches = niches.Select(NicheOutput.FromNiche).ToArray(),
+            MainNicheId = mainNicheId
+        };
 
     public static ShowcaseOutput FromShowcase(Showcase showcase)
         => new(showcase.Id, showcase.Status, showcase.PublicName, showcase.Bio, showcase.Missing,

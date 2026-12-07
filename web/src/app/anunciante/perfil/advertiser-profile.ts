@@ -1,7 +1,6 @@
 export type RegionScope = "national" | "state" | "municipality";
 
 export type AdvertiserSegment = { id: string; name: string };
-export type RegionOption = { code: string; name: string };
 
 export type AdvertiserProfile = {
   segment: AdvertiserSegment;
