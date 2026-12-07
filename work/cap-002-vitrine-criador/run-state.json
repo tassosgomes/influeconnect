@@ -471,6 +471,17 @@
       "event": "intervention",
       "task": "7.0",
       "note": "reaberta pela full (B-08)"
+    },
+    {
+      "event": "intervention",
+      "task": "7.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "7.0",
+      "run_id": "run.Xq00XG8j",
+      "attempt": 2
     }
   ]
 }

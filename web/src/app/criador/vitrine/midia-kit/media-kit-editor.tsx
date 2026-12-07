@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { RegionOption } from "../../../region-options";
 import { CreatorFrame } from "../../creator-frame";
-import { showcasePath } from "../../showcase-paths";
+import { previewPath, showcasePath } from "../../showcase-paths";
 import { UnsavedShowcaseDialog } from "../unsaved-showcase-dialog";
 import { saveShowcaseMediaKit } from "./actions";
 import { AudienceEditor } from "./audience-editor";
@@ -54,7 +54,13 @@ export function MediaKitEditor({ initial, states, draftMode }: {
     (hit === "add" ? add.current : triggers.current.get(hit))?.focus();
   }, [editing, pending, rows]);
 
-  async function persist(works: Candidate[], audience: Audience | null, onSaved: (value: MediaKit) => void, index?: number) {
+  async function persist(
+    works: Candidate[],
+    audience: Audience | null,
+    onSaved: (value: MediaKit) => void,
+    index?: number,
+    nextPath?: string,
+  ) {
     if (inFlight.current) return;
     inFlight.current = true;
     setPending(true);
@@ -71,6 +77,7 @@ export function MediaKitEditor({ initial, states, draftMode }: {
         });
         onSaved(result.value);
         if (result.returnToPanel) router.push(showcasePath);
+        else if (nextPath) router.push(nextPath);
         return;
       }
 
@@ -145,7 +152,7 @@ export function MediaKitEditor({ initial, states, draftMode }: {
     void persist(rows, draft, value => {
       setDraft(value.audience ?? emptyAudience);
       setAnnouncement("Público salvo.");
-    });
+    }, undefined, draftMode ? previewPath : undefined);
   }
 
   if (editing) {
@@ -202,7 +209,7 @@ export function MediaKitEditor({ initial, states, draftMode }: {
         <div className="creator-action-inner">
           {showAudienceFields
             ? <button className="button" type="button" onClick={saveAudience} disabled={pending}>
-              {pending ? "Salvando…" : draftMode ? "Salvar público" : "Salvar"}
+              {pending ? "Salvando…" : draftMode ? "Salvar e ver prévia" : "Salvar"}
             </button>
             : <button type="button" className="button" ref={add} onClick={() => openEditor()}>Adicionar trabalho</button>}
         </div>
