@@ -5,8 +5,8 @@
   "base_ref": "74e79074324af28eccc675cd3daa3b25b3f49e5c",
   "target_ref": "74e79074324af28eccc675cd3daa3b25b3f49e5c",
   "last_checkpoint": "7f209d8",
-  "phase": "complete",
-  "active_task": null,
+  "phase": "implement",
+  "active_task": "6.0",
   "attempt": 1,
   "max_attempts": 3,
   "full_attempt": 2,
@@ -19,7 +19,7 @@
   "worktree": "/home/tsgomes/.herdr/worktrees/influeconnect/cap-001",
   "validated_commit": "7f209d814dc98757aacdc0d10050c3ef41633d2c",
   "validated_tree": "33c2941ae2728cdb6222e8f6de6fc7b687a1caf5",
-  "last_result": "approved",
+  "last_result": "sonar_failed",
   "pending_delegation": null,
   "history": [
     {
@@ -522,6 +522,13 @@
       "run_id": "run.WC7LLUhM",
       "full_attempt": 2,
       "validated_commit": "7f209d814dc98757aacdc0d10050c3ef41633d2c"
+    },
+    {
+      "event": "pr_check_failed",
+      "pr": 18,
+      "check": "SonarCloud",
+      "metric": "new_reliability_rating",
+      "note": "3 apontamentos web (S6845 photo-editor.tsx, S9383 use-municipalities.ts, S8786 profile-text.mts), corrigidos juntos pela reabertura da 6.0"
     }
   ]
 }
