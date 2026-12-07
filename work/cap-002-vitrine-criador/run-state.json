@@ -4,9 +4,9 @@
   "original_base_ref": "55342d8aeea6f55dc73005a5e0b93f143740f194",
   "base_ref": "74e79074324af28eccc675cd3daa3b25b3f49e5c",
   "target_ref": "74e79074324af28eccc675cd3daa3b25b3f49e5c",
-  "last_checkpoint": "7629b83",
+  "last_checkpoint": "134c65f",
   "phase": "full_fix",
-  "active_task": "7.0",
+  "active_task": "9.0",
   "attempt": 1,
   "max_attempts": 3,
   "full_attempt": 1,
@@ -482,6 +482,17 @@
       "task": "7.0",
       "run_id": "run.Xq00XG8j",
       "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "7.0",
+      "commit": "134c65f",
+      "after": "full"
+    },
+    {
+      "event": "intervention",
+      "task": "9.0",
+      "note": "reaberta pela full (B-05)"
     }
   ]
 }
