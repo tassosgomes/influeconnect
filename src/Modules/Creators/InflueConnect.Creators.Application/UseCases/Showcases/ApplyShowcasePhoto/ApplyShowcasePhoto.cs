@@ -1,0 +1,101 @@
+using InflueConnect.Creators.Application.Interfaces;
+using InflueConnect.Creators.Application.UseCases.Showcases.Common;
+using InflueConnect.Creators.Domain.Entities;
+using InflueConnect.Creators.Domain.Repositories;
+using InflueConnect.Creators.Domain.SeedWork;
+using InflueConnect.SharedKernel.Results;
+
+namespace InflueConnect.Creators.Application.UseCases.Showcases.ApplyShowcasePhoto;
+
+public sealed class ApplyShowcasePhoto(
+    IShowcaseRepository showcases, IPhotoUploadRepository uploads, ICreatorsUnitOfWork unitOfWork,
+    IShowcasePhotoStorage storage, IShowcasePhotoProcessor processor, TimeProvider clock,
+    ShowcaseOutputReader outputReader) : IApplyShowcasePhoto
+{
+    public async Task<Result<ShowcaseOutput>> ExecuteAsync(
+        ApplyShowcasePhotoInput input, CancellationToken cancellationToken)
+    {
+        var showcase = await showcases.FindByAccountIdAsync(input.AccountId, cancellationToken);
+        if (showcase is null)
+        {
+            return Result.Failure<ShowcaseOutput>(ShowcaseErrors.NotFound);
+        }
+
+        var upload = await uploads.FindAsync(showcase.Id, input.UploadId, cancellationToken);
+        if (upload is null || !upload.IsAvailable(clock.GetShowcaseTimestamp()))
+        {
+            return Result.Failure<ShowcaseOutput>(ShowcasePhotoRules.Unavailable);
+        }
+
+        var photo = await ProcessAsync(upload, input.Crop, cancellationToken);
+        if (photo.IsFailure)
+        {
+            return Result.Failure<ShowcaseOutput>(photo.Error);
+        }
+
+        var attempt = PhotoAttempt.Create(upload.Id);
+        uploads.AddAttempt(attempt);
+        await unitOfWork.CommitAsync(cancellationToken);
+        await storage.WriteAsync(attempt.Key, photo.Value, cancellationToken);
+
+        // If the commit outcome is uncertain, the durable attempt lets the sweeper reconcile it
+        // against the active photo. Deleting it here could remove a photo that was committed.
+        var applied = await ApplyAsync(input, attempt, cancellationToken);
+        if (applied is null)
+        {
+            await DeleteRejectedAttemptAsync(attempt);
+            return Result.Failure<ShowcaseOutput>(ShowcasePhotoRules.Unavailable);
+        }
+
+        return Result.Success(await outputReader.ReadAsync(applied, cancellationToken));
+    }
+
+    private async Task<Result<byte[]>> ProcessAsync(
+        PhotoUpload upload, PhotoCrop crop, CancellationToken cancellationToken)
+    {
+        var data = await storage.ReadAsync(upload.Key, ShowcasePhotoRules.MaxBytes + 1, cancellationToken);
+        if (data is null)
+        {
+            return Result.Failure<byte[]>(ShowcasePhotoRules.Unavailable);
+        }
+
+        return data.Length > upload.SizeInBytes
+            ? Result.Failure<byte[]>(ShowcasePhotoRules.TooLarge)
+            : await processor.ProcessAsync(data, crop, cancellationToken);
+    }
+
+    private async Task DeleteRejectedAttemptAsync(PhotoAttempt attempt)
+    {
+        try
+        {
+            await storage.DeleteAsync(attempt.Key, CancellationToken.None);
+        }
+        catch (PhotoStorageException)
+        {
+            // The sweeper can retry using the registered key.
+        }
+    }
+
+    private async Task<Showcase?> ApplyAsync(
+        ApplyShowcasePhotoInput input, PhotoAttempt attempt, CancellationToken cancellationToken)
+    {
+        await using var transaction = await unitOfWork.LockShowcaseAsync(input.AccountId, cancellationToken);
+        var showcase = await showcases.FindForUpdateAsync(input.AccountId, cancellationToken);
+        if (showcase is null)
+        {
+            return null;
+        }
+
+        var upload = await uploads.FindForUpdateAsync(showcase.Id, input.UploadId, cancellationToken);
+        var now = clock.GetShowcaseTimestamp();
+        if (upload is null || !upload.IsAvailable(now))
+        {
+            return null;
+        }
+
+        showcase.ApplyPhoto(attempt, upload, now);
+        await unitOfWork.CommitAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return showcase;
+    }
+}

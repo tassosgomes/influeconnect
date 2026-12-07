@@ -9,7 +9,7 @@ namespace InflueConnect.Creators.Application.UseCases.Showcases.SaveShowcasePosi
 
 public sealed class SaveShowcasePositioning(
     IShowcaseRepository showcases, ICreatorsUnitOfWork unitOfWork, TimeProvider clock,
-    IRegionQueries regions, INicheQueries niches) : ISaveShowcasePositioning
+    IRegionQueries regions, INicheQueries niches, ShowcaseOutputReader outputReader) : ISaveShowcasePositioning
 {
     public async Task<Result<ShowcaseOutput>> ExecuteAsync(
         SaveShowcasePositioningInput input, CancellationToken cancellationToken)
@@ -47,6 +47,6 @@ public sealed class SaveShowcasePositioning(
         }
 
         await transaction.CommitAsync(cancellationToken);
-        return Result.Success(ShowcaseOutput.FromShowcase(showcase).WithPositioning(city, catalog, showcase.MainNicheId));
+        return Result.Success(outputReader.ReadBase(showcase).WithPositioning(city, catalog, showcase.MainNicheId));
     }
 }

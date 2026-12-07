@@ -74,6 +74,60 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                     b.ToTable("niches", "creators");
                 });
 
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.PhotoAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("UploadId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("upload_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UploadId");
+
+                    b.ToTable("photo_attempts", "creators");
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.PhotoUpload", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("ShowcaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("showcase_id");
+
+                    b.Property<int>("SizeInBytes")
+                        .HasColumnType("integer")
+                        .HasColumnName("size_in_bytes");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAt");
+
+                    b.HasIndex("ShowcaseId");
+
+                    b.ToTable("photo_uploads", "creators");
+                });
+
             modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.Showcase", b =>
                 {
                     b.Property<Guid>("Id")
@@ -102,6 +156,14 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                         .HasColumnType("character varying(7)")
                         .HasColumnName("municipality_code");
 
+                    b.Property<string>("PhotoKey")
+                        .HasColumnType("text")
+                        .HasColumnName("photo_key");
+
+                    b.Property<DateTimeOffset?>("PhotoUpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("photo_updated_at");
+
                     b.Property<string>("PublicName")
                         .HasColumnType("text")
                         .HasColumnName("public_name");
@@ -123,6 +185,8 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
 
                     b.HasIndex("MunicipalityCode");
 
+                    b.HasIndex("PhotoKey");
+
                     b.ToTable("showcases", "creators");
                 });
 
@@ -141,6 +205,17 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                     b.HasKey("Code");
 
                     b.ToTable("states", "creators");
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Infra.Data.Photos.PhotoDeletion", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasColumnType("text")
+                        .HasColumnName("object_key");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("photo_deletions", "creators");
                 });
 
             modelBuilder.Entity("InflueConnect.Infra.Persistence.Outbox.OutboxMessage", b =>
@@ -196,6 +271,24 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                     b.HasOne("InflueConnect.Creators.Domain.Entities.State", null)
                         .WithMany()
                         .HasForeignKey("StateCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.PhotoAttempt", b =>
+                {
+                    b.HasOne("InflueConnect.Creators.Domain.Entities.PhotoUpload", null)
+                        .WithMany()
+                        .HasForeignKey("UploadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.PhotoUpload", b =>
+                {
+                    b.HasOne("InflueConnect.Creators.Domain.Entities.Showcase", null)
+                        .WithMany()
+                        .HasForeignKey("ShowcaseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

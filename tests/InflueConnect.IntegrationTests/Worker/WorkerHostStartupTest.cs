@@ -13,6 +13,7 @@ using InflueConnect.Infra.Persistence.Outbox;
 using InflueConnect.SharedKernel.Application;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using InflueConnect.Tests.Common;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -117,6 +118,18 @@ public sealed class WorkerHostStartupTest
         }, "Email:Mode");
     }
 
+    [Fact(DisplayName = nameof(FailsValidateOnStartWhenStorageEndpointIsInvalid))]
+    [Trait("Integration", "Worker - Startup")]
+    public async Task FailsValidateOnStartWhenStorageEndpointIsInvalid()
+    {
+        await AssertStartupValidationFailsAsync(new Dictionary<string, string?>
+        {
+            ["Email:Mode"] = "file",
+            ["Email:From"] = "InflueConnect <dev@influeconnect.test>",
+            ["Storage:Endpoint"] = "not-an-origin"
+        }, "Storage:Endpoint");
+    }
+
     private static async Task AssertStartupValidationFailsAsync(
         IReadOnlyDictionary<string, string?> settings,
         string expectedMessage)
@@ -141,6 +154,7 @@ public sealed class WorkerHostStartupTest
             .WithWebHostBuilder(builder =>
             {
                 builder.UseEnvironment("EndToEndTest");
+                builder.UseTestStorage();
                 builder.UseSetting("ConnectionStrings:DefaultConnection", DummyConnectionString);
                 builder.UseSetting("Outbox:PollingIntervalSeconds", "3600");
                 foreach (var (key, value) in overrides)

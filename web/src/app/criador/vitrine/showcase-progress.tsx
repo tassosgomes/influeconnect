@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { networksPath, packagesPath, positioningPath, profilePath, type MissingItem, type Showcase } from "../showcase-api";
+import { ShowcasePhoto } from "../showcase-photo";
 import { networkLabels } from "./network-fields.mts";
 
 const steps: { title: string; next: string; required: MissingItem[]; pending: string; complete: string; href?: string }[] = [
@@ -22,6 +23,7 @@ export function ShowcaseProgress({ showcase }: { showcase: Showcase }) {
 
   return (
     <>
+      {showcase.photo && <ShowcasePhoto photo={showcase.photo} size={72} />}
       <h1>{title}</h1>
       {showcase.status === "draft" && <p className="creator-sr-only">Situação: Rascunho.</p>}
       <p>Está salvo. Você pode sair e continuar depois, em qualquer aparelho.</p>

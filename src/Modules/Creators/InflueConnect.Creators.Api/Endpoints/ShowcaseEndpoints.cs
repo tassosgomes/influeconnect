@@ -54,6 +54,7 @@ internal static class ShowcaseEndpoints
         HttpContext context, IGetMyShowcase useCase, CancellationToken cancellationToken)
     {
         var result = await useCase.ExecuteAsync(AccountSubject.Read(context.User), cancellationToken);
+        context.Response.Headers.CacheControl = "private, no-store";
         return result.IsSuccess
             ? TypedResults.Ok(ShowcaseResponse.FromOutput(result.Value))
             : result.ToProblemResult(context);

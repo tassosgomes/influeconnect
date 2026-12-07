@@ -26,6 +26,8 @@ public sealed partial class Showcase : AggregateRoot
     public string Status { get; private set; } = Draft;
     public string? PublicName { get; private set; }
     public string? Bio { get; private set; }
+    public string? PhotoKey { get; private set; }
+    public DateTimeOffset? PhotoUpdatedAt { get; private set; }
     public string? MunicipalityCode { get; private set; }
     public string? MainNicheId { get; private set; }
     public IReadOnlyList<ShowcaseNiche> Niches => _niches.AsReadOnly();
@@ -37,6 +39,7 @@ public sealed partial class Showcase : AggregateRoot
     {
         "publicName" => PublicName is null,
         "bio" => Bio is null,
+        "photo" => PhotoKey is null,
         "network" => _networks.Count == 0,
         "baseCity" => MunicipalityCode is null,
         "mainNiche" => MainNicheId is null,
@@ -59,6 +62,15 @@ public sealed partial class Showcase : AggregateRoot
     }
 
     public bool FollowersInRange => Size is not null;
+
+    public void ApplyPhoto(PhotoAttempt attempt, PhotoUpload upload, DateTimeOffset now)
+    {
+        RaiseEvent(new ShowcasePhotoReplaced(PhotoKey, upload.Key));
+        PhotoKey = attempt.Key;
+        PhotoUpdatedAt = now;
+        UpdatedAt = now;
+        upload.MarkUsed(now);
+    }
 
     public void SaveProfile(ShowcaseProfile profile, DateTimeOffset now)
     {

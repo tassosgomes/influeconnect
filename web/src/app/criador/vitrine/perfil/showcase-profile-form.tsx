@@ -1,7 +1,13 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import type { Showcase } from "../../showcase-api";
+import Link from "next/link";
+import { showcasePath } from "../../showcase-paths";
+import type { Showcase, ShowcasePhoto as Photo } from "../../showcase-api";
+import { ShowcasePhoto } from "../../showcase-photo";
+import { PhotoEditor } from "./photo-editor";
+import { formats, preparePhoto, type SelectedPhoto } from "./photo-file";
+import photoStyles from "./photo-editor.module.css";
 import { saveShowcaseProfile, type ProfileFormState } from "./actions";
 import { countProfileCharacters } from "./profile-text.mts";
 import { UnsavedShowcaseDialog } from "../unsaved-showcase-dialog";
@@ -13,6 +19,13 @@ export function ShowcaseProfileForm({ showcase }: { showcase: Showcase }) {
   const [publicName, setPublicName] = useState(showcase.publicName ?? "");
   const [bio, setBio] = useState(showcase.bio ?? "");
   const [state, action, pending] = useActionState(saveShowcaseProfile, initialState);
+  const [selected, setSelected] = useState<SelectedPhoto | null>(null);
+  const [photo, setPhoto] = useState(showcase.photo);
+  const [photoError, setPhotoError] = useState("");
+  const [preparing, setPreparing] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const chooser = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
   const notice = useRef<HTMLDivElement>(null);
   const dirty = publicName !== (showcase.publicName ?? "") || bio !== (showcase.bio ?? "");
   const nameErrors = state.kind === "error" ? state.fields?.publicName : undefined;
@@ -24,7 +37,54 @@ export function ShowcaseProfileForm({ showcase }: { showcase: Showcase }) {
     if (state.kind === "error") notice.current?.focus();
   }, [state]);
 
+  useEffect(() => {
+    if (selected) return () => URL.revokeObjectURL(selected.url);
+    if (restoreFocus.current) {
+      chooser.current?.focus();
+      restoreFocus.current = false;
+    }
+  }, [selected]);
+
+  async function selectPhoto(file: File) {
+    setPhotoError("");
+    setPreparing(true);
+    try {
+      setSelected(await preparePhoto(file));
+    } catch (error) {
+      setPhotoError(error instanceof Error ? error.message : "Não foi possível abrir a foto.");
+    } finally {
+      setPreparing(false);
+    }
+  }
+
+  function closeEditor() {
+    restoreFocus.current = true;
+    setSelected(null);
+  }
+
+  function savePhoto(next: Photo) {
+    setPhoto(next);
+    closeEditor();
+  }
+
+  if (selected) {
+    return <>
+      <PhotoEditor photo={selected} onBack={closeEditor} onSaved={savePhoto} />
+      <UnsavedShowcaseDialog dirty />
+    </>;
+  }
+
   return (
+    <div className="creator-area">
+      <header className="creator-header">
+        <div className="creator-header-title">
+          <Link className="creator-back" href={showcasePath} aria-label="Voltar para minha vitrine">
+            <span aria-hidden="true" />
+          </Link>
+          <span>Perfil</span>
+        </div>
+      </header>
+      <main className="creator-content creator-panel">
     <section className={styles.profile}>
       <h1>Como você quer aparecer?</h1>
       {state.kind === "error" ? (
@@ -39,6 +99,30 @@ export function ShowcaseProfileForm({ showcase }: { showcase: Showcase }) {
 
       <form action={action} aria-busy={pending}>
         <div className={`creator-card ${styles.fields}`}>
+          <div className={photoStyles.picker}>
+            {photo ? <ShowcasePhoto photo={photo} size={72} /> : (
+              <div className={photoStyles.placeholder} aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 4h-4L8 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z" />
+                  <circle cx="12" cy="13" r="3" />
+                </svg>
+              </div>
+            )}
+            <div>
+              <button ref={chooser} type="button" className="auth-link" disabled={pending || preparing}
+                onClick={() => fileInput.current?.click()}>
+                {preparing ? "Abrindo foto…" : photo ? "Trocar foto" : "Escolher foto"}
+              </button>
+              <p className={styles.hint}>JPG, PNG ou WebP de até 5 MB.</p>
+            </div>
+            <input ref={fileInput} type="file" accept={formats} hidden onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (file) void selectPhoto(file);
+            }} />
+          </div>
+          {photoError && <p className={styles.fieldError} role="alert">{photoError}</p>}
           <div className={styles.field}>
             <label htmlFor="publicName">Nome público</label>
             <input id="publicName" name="publicName" value={publicName} disabled={pending}
@@ -71,6 +155,8 @@ export function ShowcaseProfileForm({ showcase }: { showcase: Showcase }) {
       </form>
       <UnsavedShowcaseDialog dirty={dirty} />
     </section>
+      </main>
+    </div>
   );
 }
 

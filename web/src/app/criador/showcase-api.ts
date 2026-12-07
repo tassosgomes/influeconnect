@@ -21,11 +21,14 @@ export type ShowcasePackage = {
   status: "active" | "paused";
 };
 
+export type ShowcasePhoto = { url: string; updatedAt: string };
+
 export type Niche = { id: string; name: string };
 export type Showcase = {
   status: "draft" | "published" | "paused";
   publicName: string | null;
   bio: string | null;
+  photo: ShowcasePhoto | null;
   missing: MissingItem[];
   networks: LinkedNetwork[];
   size: "nano" | "micro" | null;

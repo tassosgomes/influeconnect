@@ -17,6 +17,9 @@ internal sealed class ShowcaseConfiguration : IEntityTypeConfiguration<Showcase>
         builder.Property(showcase => showcase.Status).HasColumnName("status").IsRequired();
         builder.Property(showcase => showcase.PublicName).HasColumnName("public_name");
         builder.Property(showcase => showcase.Bio).HasColumnName("bio");
+        builder.Property(showcase => showcase.PhotoKey).HasColumnName("photo_key");
+        builder.Property(showcase => showcase.PhotoUpdatedAt).HasColumnName("photo_updated_at");
+        builder.HasIndex(showcase => showcase.PhotoKey);
         builder.Property(showcase => showcase.MunicipalityCode).HasColumnName("municipality_code").HasMaxLength(7);
         builder.Property(showcase => showcase.MainNicheId).HasColumnName("main_niche_id").HasMaxLength(64);
         builder.HasOne<Municipality>().WithMany().HasForeignKey(showcase => showcase.MunicipalityCode)

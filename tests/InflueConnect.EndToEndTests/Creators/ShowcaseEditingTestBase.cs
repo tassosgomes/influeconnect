@@ -17,17 +17,18 @@ public abstract class ShowcaseEditingTestBase(RegistrationTestFixture fixture) :
     protected const string ShowcasePath = "/api/v1/showcases/me";
     protected static CancellationToken Cancellation => TestContext.Current.CancellationToken;
     protected RegistrationTestFixture Fixture { get; } = fixture;
+    protected virtual HttpClient ShowcaseClient => Fixture.Client;
 
-    public async ValueTask InitializeAsync()
+    public virtual async ValueTask InitializeAsync()
     {
         await Fixture.ResetAsync(Cancellation);
         await using var scope = Fixture.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CreatorsDbContext>();
         await db.Database.ExecuteSqlRawAsync(
-            "TRUNCATE creators.showcases, creators.showcase_networks, creators.showcase_niches, creators.showcase_packages, creators.outbox_messages", Cancellation);
+            "TRUNCATE creators.showcases, creators.outbox_messages, creators.photo_deletions CASCADE", Cancellation);
     }
 
-    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    public virtual ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     protected async Task<string> CreateSessionAsync(bool start = true, string role = "creator")
     {
@@ -58,7 +59,7 @@ public abstract class ShowcaseEditingTestBase(RegistrationTestFixture fixture) :
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
-        return await Fixture.Client.SendAsync(request, Cancellation);
+        return await ShowcaseClient.SendAsync(request, Cancellation);
     }
 
     protected static Task<JsonElement> ReadAsync(HttpResponseMessage response)

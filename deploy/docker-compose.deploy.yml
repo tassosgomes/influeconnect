@@ -66,11 +66,12 @@ services:
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       Sentry__Dsn: ${SENTRY_DSN:-}
-      Storage__AccountId: ${R2_ACCOUNT_ID:-}
-      Storage__Endpoint: ${R2_ENDPOINT:-}
-      Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
-      Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
-      Storage__FilesBucket: ${R2_BUCKET_FILES:-}
+      Storage__Endpoint: ${Storage__Endpoint:?Storage__Endpoint must be set}
+      Storage__PublicEndpoint: ${Storage__PublicEndpoint:?Storage__PublicEndpoint must be set}
+      Storage__AccessKey: ${Storage__AccessKey:?Storage__AccessKey must be set}
+      Storage__SecretKey: ${Storage__SecretKey:?Storage__SecretKey must be set}
+      Storage__Bucket: ${Storage__Bucket:?Storage__Bucket must be set}
+      Storage__Region: ${Storage__Region:?Storage__Region must be set}
       Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
       Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
       # CAP-001 (Accounts): sessão, links públicos e login com Google
@@ -107,11 +108,12 @@ services:
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       Sentry__Dsn: ${SENTRY_DSN:-}
-      Storage__AccountId: ${R2_ACCOUNT_ID:-}
-      Storage__Endpoint: ${R2_ENDPOINT:-}
-      Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
-      Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
-      Storage__FilesBucket: ${R2_BUCKET_FILES:-}
+      Storage__Endpoint: ${Storage__Endpoint:?Storage__Endpoint must be set}
+      Storage__PublicEndpoint: ${Storage__PublicEndpoint:?Storage__PublicEndpoint must be set}
+      Storage__AccessKey: ${Storage__AccessKey:?Storage__AccessKey must be set}
+      Storage__SecretKey: ${Storage__SecretKey:?Storage__SecretKey must be set}
+      Storage__Bucket: ${Storage__Bucket:?Storage__Bucket must be set}
+      Storage__Region: ${Storage__Region:?Storage__Region must be set}
       Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
       Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
       # CAP-001 (Accounts): envio de e-mail transacional e links públicos

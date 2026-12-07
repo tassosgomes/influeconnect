@@ -12,7 +12,8 @@ internal static class SensitiveQuery
         }
 
         var parameters = QueryHelpers.ParseQuery(query);
-        return parameters.ContainsKey("token") || parameters.ContainsKey("email");
+        return parameters.ContainsKey("token") || parameters.ContainsKey("email")
+            || parameters.ContainsKey("X-Amz-Signature") || parameters.ContainsKey("X-Amz-Credential");
     }
 
     public static string? ScrubUrl(string? url)

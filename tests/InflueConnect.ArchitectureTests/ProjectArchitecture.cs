@@ -23,6 +23,8 @@ using InflueConnect.Creators.Application;
 using InflueConnect.Creators.Contracts;
 using InflueConnect.Creators.Domain;
 using InflueConnect.Creators.Infra.Data.Persistence;
+using InflueConnect.Creators.Infra.Photos;
+using InflueConnect.Infra.Storage;
 using InflueConnect.Discovery.Api.Extensions;
 using InflueConnect.Discovery.Application;
 using InflueConnect.Discovery.Contracts;
@@ -95,6 +97,7 @@ internal static class ProjectArchitecture
         typeof(CreatorsDomainAssembly).Assembly,
         typeof(CreatorsApplicationAssembly).Assembly,
         typeof(CreatorsDbContext).Assembly,
+        typeof(ShowcasePhotoProcessor).Assembly,
         typeof(CreatorsModuleExtensions).Assembly,
         // Verification
         typeof(IVerificationModuleContract).Assembly,
@@ -145,6 +148,7 @@ internal static class ProjectArchitecture
             [
                 SharedKernelAssembly,
                 InfraHttpAssembly,
+                typeof(S3ObjectStorage).Assembly,
                 InfraPersistenceAssembly,
                 InfraObservabilityAssembly,
                 ApiHostAssembly,

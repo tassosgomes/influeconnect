@@ -8,6 +8,7 @@ public sealed record ShowcaseOutput(
     Guid Id, string Status, string? PublicName, string? Bio, IReadOnlyList<string> Missing,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt)
 {
+    public ShowcasePhotoOutput? Photo { get; init; }
     public IReadOnlyList<LinkedNetworkOutput> Networks { get; init; } = [];
     public string? Size { get; init; }
     public bool FollowersInRange { get; init; }

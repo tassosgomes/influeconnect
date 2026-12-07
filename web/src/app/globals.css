@@ -465,6 +465,13 @@ body:has(.creator-area) > .site-footer {
 .creator-content { padding-block: 1.5rem calc(7rem + env(safe-area-inset-bottom)); }
 .creator-panel { padding-top: .5rem; }
 
+.creator-photo {
+  display: block;
+  border-radius: .875rem;
+  object-fit: cover;
+}
+
+
 .creator-content h1 {
   margin-bottom: .375rem;
   text-wrap: wrap;

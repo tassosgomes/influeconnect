@@ -31,7 +31,7 @@ public sealed class ShowcaseTest(RegistrationTestFixture fixture) : IAsyncLifeti
         await fixture.ResetAsync(Cancellation);
         await using var scope = fixture.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CreatorsDbContext>();
-        await db.Database.ExecuteSqlRawAsync("TRUNCATE creators.showcases, creators.showcase_networks, creators.showcase_niches, creators.showcase_packages", Cancellation);
+        await db.Database.ExecuteSqlRawAsync("TRUNCATE creators.showcases CASCADE", Cancellation);
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;

@@ -12,12 +12,8 @@ export default function ShowcaseProfilePage() {
     const result = await getMyShowcase(session);
     if (result.kind === "missing") redirect(welcomePath);
 
-    return (
-      <CreatorFrame step="Perfil">
-        {result.kind === "failed"
-          ? <ShowcaseLoadError message={result.message} />
-          : <ShowcaseProfileForm showcase={result.showcase} />}
-      </CreatorFrame>
-    );
+    return result.kind === "failed"
+      ? <CreatorFrame step="Perfil"><ShowcaseLoadError message={result.message} /></CreatorFrame>
+      : <ShowcaseProfileForm showcase={result.showcase} />;
   }} />;
 }

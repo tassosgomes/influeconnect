@@ -5,7 +5,7 @@ import { BatchSpanProcessor, type ReadableSpan } from "@opentelemetry/sdk-trace"
 const urlAttributes = ["http.target", "http.url", "url.full", "url.path", "url.query"];
 
 function containsSensitiveValue(query: string) {
-  return Array.from(new URLSearchParams(query).keys()).some((key) => ["token", "email"].includes(key.toLowerCase()));
+  return Array.from(new URLSearchParams(query).keys()).some((key) => ["token", "email", "x-amz-signature", "x-amz-credential"].includes(key.toLowerCase()));
 }
 
 class SensitiveQueryProcessor extends BatchSpanProcessor {

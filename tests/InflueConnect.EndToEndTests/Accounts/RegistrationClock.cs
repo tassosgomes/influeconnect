@@ -9,5 +9,7 @@ internal sealed class RegistrationClock : TimeProvider
 
     public void Advance(TimeSpan duration) => _currentTime += duration;
 
+    public void UseCurrentTime() => _currentTime = DateTimeOffset.UtcNow;
+
     public void Reset() => _currentTime = InitialTime;
 }

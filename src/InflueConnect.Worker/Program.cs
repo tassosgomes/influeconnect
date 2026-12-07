@@ -12,6 +12,7 @@ builder.Services
     .AddModulesConfiguration(builder.Configuration, builder.Environment)
     .AddAccountsEmailDelivery(builder.Configuration)
     .AddWorkerConfiguration()
+    .AddCreatorsPhotoCleanup()
     .AddHealthChecksConfiguration(builder.Configuration);
 
 await using var app = builder.Build();

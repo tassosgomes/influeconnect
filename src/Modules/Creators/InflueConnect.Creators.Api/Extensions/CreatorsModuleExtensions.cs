@@ -12,6 +12,8 @@ using InflueConnect.Creators.Domain.SeedWork;
 using InflueConnect.Creators.Infra.Data.Persistence;
 using InflueConnect.Creators.Infra.Data.Queries;
 using InflueConnect.Creators.Infra.Data.Repositories;
+using InflueConnect.Creators.Infra.Photos;
+using InflueConnect.Infra.Storage;
 using InflueConnect.Infra.Persistence.Extensions;
 using InflueConnect.Infra.Persistence.Outbox;
 using InflueConnect.SharedKernel.Application;
@@ -39,6 +41,10 @@ public static class CreatorsModuleExtensions
 
         services.AddScoped<ICreatorsUnitOfWork, CreatorsUnitOfWork>();
         services.AddScoped<IShowcaseRepository, ShowcaseRepository>();
+        services.AddScoped<IPhotoUploadRepository, PhotoUploadRepository>();
+        services.AddObjectStorage(configuration);
+        services.AddSingleton<IShowcasePhotoStorage, ShowcasePhotoStorage>();
+        services.AddSingleton<IShowcasePhotoProcessor, ShowcasePhotoProcessor>();
         services.AddScoped<IRegionQueries, RegionQueries>();
         services.AddScoped<INicheQueries, NicheQueries>();
         services.AddScoped<ShowcaseOutputReader>();
@@ -59,7 +65,10 @@ public static class CreatorsModuleExtensions
     }
 
     public static void RegisterCreatorsEvents(this IntegrationEventRegistry registry)
-        => registry.Register<ShowcaseNetworkChanged>(ShowcaseNetworkChanged.Type);
+    {
+        registry.Register<ShowcaseNetworkChanged>(ShowcaseNetworkChanged.Type);
+        registry.Register<ShowcasePhotoReplaced>(ShowcasePhotoReplaced.Type);
+    }
 
     public static IEndpointRouteBuilder MapCreatorsModule(this IEndpointRouteBuilder endpoints, string creatorPolicy)
     {
@@ -67,6 +76,7 @@ public static class CreatorsModuleExtensions
         endpoints.MapRegionEndpoints();
         endpoints.MapNicheEndpoints();
         endpoints.MapShowcaseEndpoints(creatorPolicy);
+        endpoints.MapShowcasePhotoEndpoints(creatorPolicy);
         endpoints.MapShowcasePackageEndpoints(creatorPolicy);
         return endpoints;
     }

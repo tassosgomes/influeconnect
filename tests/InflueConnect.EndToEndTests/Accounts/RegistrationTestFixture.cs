@@ -5,6 +5,7 @@ using InflueConnect.Creators.Infra.Data.Persistence;
 using InflueConnect.EndToEndTests.Creators;
 using InflueConnect.Infra.Persistence.Outbox;
 using Microsoft.AspNetCore.Hosting;
+using InflueConnect.Tests.Common;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -48,6 +49,7 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
             .WithWebHostBuilder(builder =>
             {
                 builder.UseEnvironment("EndToEndTest");
+                builder.UseTestStorage();
                 builder.UseSetting("ConnectionStrings:DefaultConnection", connection);
                 builder.UseSetting("Auth:Jwt:SigningKey", "test-only-signing-key-for-accounts-end-to-end");
                 builder.UseSetting("Auth:PublicRequestsPerMinute", "1000");
@@ -74,6 +76,13 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
     internal WebApplicationFactory<Program> WithRateLimit(int limit)
         => _factory!.WithWebHostBuilder(builder =>
             builder.UseSetting("Auth:PublicRequestsPerMinute", limit.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+
+    internal WebApplicationFactory<Program> WithPhotoStorage(string endpoint, Action<IServiceCollection> configure)
+        => _factory!.WithWebHostBuilder(builder =>
+        {
+            builder.UseTestStorage(endpoint);
+            builder.ConfigureTestServices(configure);
+        });
 
     internal AsyncServiceScope CreateScope() => _factory!.Services.CreateAsyncScope();
 
