@@ -1,20 +1,15 @@
 import Link from "next/link";
-import { mediaKitPath, networksPath, packagesPath, positioningPath, profilePath, type MissingItem, type Showcase } from "../showcase-api";
+import type { Showcase } from "../showcase-api";
+import { mediaKitPath, previewPath } from "../showcase-paths";
 import { ShowcasePhoto } from "../showcase-photo";
 import { networkLabels } from "./network-fields.mts";
-
-const steps: { title: string; next: string; required: MissingItem[]; pending: string; complete: string; href?: string }[] = [
-  { title: "Perfil", next: "perfil", required: ["publicName", "photo", "bio"], pending: "Falta preencher", complete: "Nome, foto e bio", href: profilePath },
-  { title: "Redes", next: "redes", required: ["network"], pending: "Falta vincular ao menos uma", complete: "Rede vinculada", href: networksPath },
-  { title: "Cidade e nichos", next: "cidade e nichos", required: ["baseCity", "mainNiche"], pending: "Falta preencher", complete: "Cidade-base e nicho principal", href: positioningPath },
-  { title: "Pacotes", next: "pacotes", required: ["activePackage"], pending: "Falta criar ao menos um", complete: "Ao menos um pacote ativo", href: packagesPath },
-];
+import { pendingShowcaseSteps, showcaseSteps } from "./showcase-steps";
 
 const statusLabels = { draft: "Rascunho", published: "Publicada", paused: "Pausada" } as const;
 const joinNetworks = new Intl.ListFormat("pt-BR");
 
 export function ShowcaseProgress({ showcase }: { showcase: Showcase }) {
-  const pendingSteps = steps.filter((step) => step.required.some((field) => showcase.missing.includes(field)));
+  const pendingSteps = pendingShowcaseSteps(showcase.missing);
   const nextStep = pendingSteps[0];
   const title = showcase.status !== "draft" ? `Vitrine ${statusLabels[showcase.status].toLowerCase()}` :
     pendingSteps.length === 1 ? "Falta 1 etapa para publicar" :
@@ -28,7 +23,7 @@ export function ShowcaseProgress({ showcase }: { showcase: Showcase }) {
       {showcase.status === "draft" && <p className="creator-sr-only">Situação: Rascunho.</p>}
       <p>Está salvo. Você pode sair e continuar depois, em qualquer aparelho.</p>
       <ul className="creator-card creator-steps" aria-label="Etapas da vitrine">
-        {steps.map((step) => {
+        {showcaseSteps.map((step) => {
           const pending = pendingSteps.includes(step);
           const description = pending ? step.pending : step.title === "Redes" ? networkSummary(showcase) : step.complete;
           return <StepRow key={step.title} title={step.title} description={description}
@@ -37,14 +32,12 @@ export function ShowcaseProgress({ showcase }: { showcase: Showcase }) {
         <StepRow title="Mídia kit" description="Opcional, ajuda a convencer" state="optional" href={mediaKitPath} />
       </ul>
       <div className="creator-panel-preview">
-        <button type="button" disabled>Ver prévia</button>
+        <Link className="text-action auth-link" href={previewPath}>Ver prévia</Link>
       </div>
       {nextStep && (
         <div className="creator-action">
           <div className="creator-action-inner">
-            {nextStep.href
-              ? <Link className="button" href={nextStep.href}>Continuar: {nextStep.next}</Link>
-              : <button type="button" className="button" disabled>Continuar: {nextStep.next}</button>}
+            <Link className="button" href={nextStep.href}>Continuar: {nextStep.next}</Link>
           </div>
         </div>
       )}

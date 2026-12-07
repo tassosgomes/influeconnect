@@ -1,5 +1,5 @@
 ---
-status: pending
+status: done
 task_kind: vertical
 blocked_by: ["4.0", "5.0", "6.0", "7.0"]
 gate: 'npm --prefix web test -- src/app/criador/vitrine/previa/preview.test.ts'

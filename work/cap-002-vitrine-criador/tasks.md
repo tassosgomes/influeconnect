@@ -60,7 +60,7 @@ Não há habilitadores. O projeto HTTP compartilhado nasce na 1.0, o script de t
 - [x] 5.0 Criador mantém os pacotes
 - [x] 6.0 Criador envia e enquadra a foto
 - [x] 7.0 Criador monta o mídia kit
-- [ ] 8.0 Criador vê a prévia
+- [x] 8.0 Criador vê a prévia
 - [ ] 9.0 Criador publica, pausa e republica
 - [ ] 10.0 A vitrine publicada nunca fica abaixo do mínimo
 

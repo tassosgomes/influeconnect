@@ -4,7 +4,7 @@
   "original_base_ref": "55342d8aeea6f55dc73005a5e0b93f143740f194",
   "base_ref": "55342d8aeea6f55dc73005a5e0b93f143740f194",
   "target_ref": null,
-  "last_checkpoint": "47539df",
+  "last_checkpoint": "pending",
   "phase": "implement",
   "active_task": null,
   "attempt": 1,
@@ -231,6 +231,31 @@
       "event": "task_done",
       "task": "7.0",
       "run_id": "run.UxRq61W3",
+      "commit": "pending",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "7.0",
+      "commit": "ea05c11",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "8.0",
+      "run_id": "run.BYNJzAXT",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "8.0",
+      "run_id": "run.4fphOF6B",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "8.0",
+      "run_id": "run.SZJGWrbq",
       "commit": "pending",
       "attempts": 1
     }

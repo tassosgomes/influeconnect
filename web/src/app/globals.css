@@ -593,12 +593,8 @@ body:has(.creator-area) > .site-footer {
   margin-top: 1.5rem;
 }
 
-.creator-panel-preview button {
-  min-height: 44px;
-  border: 0;
-  background: none;
-  color: var(--ink-muted);
-  font-weight: 700;
+.creator-panel-preview a {
+  padding-inline: .75rem;
 }
 
 .creator-action {
