@@ -9,6 +9,8 @@ using InflueConnect.Accounts.Application.UseCases.Accounts.RefreshSession;
 using InflueConnect.Accounts.Application.UseCases.Accounts.RequestPasswordReset;
 using InflueConnect.Accounts.Application.UseCases.Accounts.ResetPassword;
 using InflueConnect.Accounts.Application.UseCases.Accounts.VerifyMfa;
+using InflueConnect.Infra.Http.Authorization;
+using InflueConnect.Infra.Http.Responses;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;

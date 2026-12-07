@@ -4,9 +4,11 @@ using InflueConnect.Creators.Application;
 using InflueConnect.Creators.Application.Interfaces;
 using InflueConnect.Creators.Application.UseCases.Regions.ListStates;
 using InflueConnect.Creators.Contracts;
+using InflueConnect.Creators.Domain.Repositories;
 using InflueConnect.Creators.Domain.SeedWork;
 using InflueConnect.Creators.Infra.Data.Persistence;
 using InflueConnect.Creators.Infra.Data.Queries;
+using InflueConnect.Creators.Infra.Data.Repositories;
 using InflueConnect.Infra.Persistence.Extensions;
 using InflueConnect.SharedKernel.Application;
 using Microsoft.AspNetCore.Routing;
@@ -27,12 +29,12 @@ public static class CreatorsModuleExtensions
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(environment);
 
+        // Showcase queries carry account identifiers and creator profile data.
         services.AddModuleDbContext<CreatorsDbContext>(
-            configuration,
-            CreatorsDbContext.SchemaName,
-            environment.IsDevelopment());
+            configuration, CreatorsDbContext.SchemaName, isDevelopment: false);
 
         services.AddScoped<ICreatorsUnitOfWork, CreatorsUnitOfWork>();
+        services.AddScoped<IShowcaseRepository, ShowcaseRepository>();
         services.AddScoped<IRegionQueries, RegionQueries>();
         services.AddScoped<ICreatorsModuleContract, RegionLabels>();
         services.AddScoped<IListStates, ListStates>();
@@ -48,10 +50,11 @@ public static class CreatorsModuleExtensions
         return services;
     }
 
-    public static IEndpointRouteBuilder MapCreatorsModule(this IEndpointRouteBuilder endpoints)
+    public static IEndpointRouteBuilder MapCreatorsModule(this IEndpointRouteBuilder endpoints, string creatorPolicy)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
         endpoints.MapRegionEndpoints();
+        endpoints.MapShowcaseEndpoints(creatorPolicy);
         return endpoints;
     }
 }

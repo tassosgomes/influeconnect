@@ -17,13 +17,14 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return ["/confirmar-email", "/redefinir-senha", "/entrar/segundo-fator"].map((source) => ({
-      source,
-      headers: [
-        { key: "Referrer-Policy", value: "no-referrer" },
-        { key: "Cache-Control", value: "private, no-store" },
-      ],
-    }));
+    const noStore = { key: "Cache-Control", value: "private, no-store" };
+    return [
+      ...["/confirmar-email", "/redefinir-senha", "/entrar/segundo-fator"].map((source) => ({
+        source,
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }, noStore],
+      })),
+      { source: "/criador/:path*", headers: [noStore] },
+    ];
   },
   async rewrites() {
     return {

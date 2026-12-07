@@ -15,6 +15,7 @@ using InflueConnect.Accounts.Infra.Data.Identity;
 using InflueConnect.Accounts.Infra.Data.Persistence;
 using InflueConnect.Accounts.Infra.Data.Queries;
 using InflueConnect.Accounts.Infra.Data.Repositories;
+using InflueConnect.Infra.Http.Responses;
 using InflueConnect.Infra.Persistence.Extensions;
 using InflueConnect.SharedKernel.Application;
 using InflueConnect.SharedKernel.Results;

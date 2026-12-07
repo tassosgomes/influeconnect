@@ -50,7 +50,7 @@ public static class ModulesExtensions
 
         v1.MapGroup("").WithMetadata(new ErrorCodeMetadata("ACCOUNTS")).MapAccountsModule(Policies.RequireAdmin);
 
-        v1.MapGroup("").WithMetadata(new ErrorCodeMetadata("CREATORS")).MapCreatorsModule();
+        v1.MapGroup("").WithMetadata(new ErrorCodeMetadata("CREATORS")).MapCreatorsModule(Policies.RequireCreator);
 
         v1.MapVerificationModule()
             .MapDiscoveryModule()

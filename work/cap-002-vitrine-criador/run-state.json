@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "branch": "feat/cap-002-vitrine-criador",
+  "original_base_ref": "55342d8aeea6f55dc73005a5e0b93f143740f194",
+  "base_ref": "55342d8aeea6f55dc73005a5e0b93f143740f194",
+  "target_ref": null,
+  "last_checkpoint": "5f0ba034c71c77a300c337bd75c1bae849a3c0d4",
+  "phase": "checkpoint",
+  "active_task": null,
+  "attempt": 1,
+  "max_attempts": 3,
+  "full_attempt": 0,
+  "transport_retries": 0,
+  "specs": [
+    "techspec.md"
+  ],
+  "delivery": "pr",
+  "transport": "herdr",
+  "worktree": "/home/tsgomes/.herdr/worktrees/influeconnect/cap-001",
+  "validated_commit": null,
+  "validated_tree": null,
+  "last_result": "checkpoint_ok",
+  "pending_delegation": null,
+  "history": [
+    {
+      "event": "init",
+      "note": "branch criada sobre o planejamento 5f0ba03 (PR #17)"
+    },
+    {
+      "event": "implementation_complete",
+      "task": "1.0",
+      "run_id": "run.DhqTppAm",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "1.0",
+      "run_id": "run.Jcu3DTzq",
+      "attempt": 1
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "1.0",
+      "run_id": "run.AhDWJhcB",
+      "attempt": 1
+    }
+  ]
+}

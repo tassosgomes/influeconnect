@@ -1,5 +1,6 @@
 using System.Text;
 using InflueConnect.Accounts.Api.Authorization;
+using InflueConnect.Infra.Http.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

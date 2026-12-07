@@ -9,6 +9,7 @@ export type CurrentTerms = {
 export type AccountProblem = {
   code?: string;
   errors?: Record<string, string[]>;
+  missing?: string[];
 };
 
 export const termsAcceptanceRequired = "ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED";

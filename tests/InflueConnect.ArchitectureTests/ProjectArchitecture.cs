@@ -38,6 +38,7 @@ using InflueConnect.Escrow.Application;
 using InflueConnect.Escrow.Contracts;
 using InflueConnect.Escrow.Domain;
 using InflueConnect.Escrow.Infra.Data.Persistence;
+using InflueConnect.Infra.Http.Responses;
 using InflueConnect.Infra.Observability.Extensions;
 using InflueConnect.Infra.Persistence.Persistence;
 using InflueConnect.Reputation.Api.Extensions;
@@ -73,6 +74,7 @@ internal static class ProjectArchitecture
     ];
 
     private static readonly Assembly SharedKernelAssembly = typeof(Entity).Assembly;
+    private static readonly Assembly InfraHttpAssembly = typeof(ResultExtensions).Assembly;
     private static readonly Assembly InfraPersistenceAssembly = typeof(ModuleDbContext).Assembly;
     private static readonly Assembly InfraObservabilityAssembly = typeof(ObservabilityExtensions).Assembly;
     private static readonly Assembly ApiHostAssembly = typeof(Api.Extensions.PipelineExtensions).Assembly;
@@ -142,6 +144,7 @@ internal static class ProjectArchitecture
         .LoadAssemblies(
             [
                 SharedKernelAssembly,
+                InfraHttpAssembly,
                 InfraPersistenceAssembly,
                 InfraObservabilityAssembly,
                 ApiHostAssembly,
@@ -152,6 +155,9 @@ internal static class ProjectArchitecture
 
     public static readonly IObjectProvider<IType> SharedKernelLayer =
         Types().That().ResideInAssembly(SharedKernelAssembly).As("SharedKernel");
+
+    public static readonly IObjectProvider<IType> InfraHttpLayer =
+        Types().That().ResideInAssembly(InfraHttpAssembly).As("HTTP infrastructure");
 
     public static readonly IObjectProvider<IType> AllModulesLayer =
         Types().That().ResideInNamespaceMatching($"^InflueConnect\\.({string.Join("|", Modules)})\\.").As("All modules");

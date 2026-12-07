@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\InflueConnect.Infra.Http\InflueConnect.Infra.Http.csproj" />
     <ProjectReference Include="..\InflueConnect.Infra.Observability\InflueConnect.Infra.Observability.csproj" />
     <ProjectReference Include="..\InflueConnect.Infra.Persistence\InflueConnect.Infra.Persistence.csproj" />
     <ProjectReference Include="..\InflueConnect.SharedKernel\InflueConnect.SharedKernel.csproj" />

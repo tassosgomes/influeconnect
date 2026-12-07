@@ -1,7 +1,7 @@
 using System.Threading.RateLimiting;
-using InflueConnect.Accounts.Api.ApiModels.Responses;
 using InflueConnect.Accounts.Api.Authorization;
 using InflueConnect.Api.ExceptionHandlers;
+using InflueConnect.Infra.Http.Responses;
 using InflueConnect.SharedKernel.Results;
 
 namespace InflueConnect.Api.Extensions;

@@ -3,7 +3,7 @@ using System.Globalization;
 using InflueConnect.SharedKernel.Results;
 using Microsoft.AspNetCore.Http;
 
-namespace InflueConnect.Accounts.Api.ApiModels.Responses;
+namespace InflueConnect.Infra.Http.Responses;
 
 public static class ResultExtensions
 {
@@ -40,7 +40,21 @@ public static class ResultExtensions
             ? "An unexpected error occurred while processing the request."
             : error.Message;
 
-        var traceId = Activity.Current?.Id ?? httpContext.TraceIdentifier;
+        var extensions = new Dictionary<string, object?>
+        {
+            ["code"] = error.Code,
+            ["traceId"] = Activity.Current?.Id ?? httpContext.TraceIdentifier
+        };
+
+        if (error.Errors is not null)
+        {
+            extensions["errors"] = error.Errors;
+        }
+
+        if (error.Missing is not null)
+        {
+            extensions["missing"] = error.Missing;
+        }
 
         return TypedResults.Problem(
             detail: detail,
@@ -48,10 +62,6 @@ public static class ResultExtensions
             statusCode: status,
             title: title,
             type: type,
-            extensions: new Dictionary<string, object?>
-            {
-                ["code"] = error.Code,
-                ["traceId"] = traceId
-            });
+            extensions: extensions);
     }
 }

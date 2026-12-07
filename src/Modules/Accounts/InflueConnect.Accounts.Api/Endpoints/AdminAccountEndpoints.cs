@@ -1,11 +1,11 @@
 using InflueConnect.Accounts.Api.ApiModels;
-using InflueConnect.Accounts.Api.Authorization;
 using InflueConnect.Accounts.Application.Interfaces;
 using InflueConnect.Accounts.Application.UseCases.Accounts.Common;
 using InflueConnect.Accounts.Application.UseCases.Accounts.GetAccountAdmin;
 using InflueConnect.Accounts.Application.UseCases.Accounts.ListAccountsAdmin;
 using InflueConnect.Accounts.Application.UseCases.Accounts.ReactivateAccount;
 using InflueConnect.Accounts.Application.UseCases.Accounts.SuspendAccount;
+using InflueConnect.Infra.Http.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;

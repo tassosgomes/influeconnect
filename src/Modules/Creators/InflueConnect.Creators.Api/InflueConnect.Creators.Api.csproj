@@ -9,6 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\InflueConnect.Infra.Http\InflueConnect.Infra.Http.csproj" />
     <ProjectReference Include="..\..\..\InflueConnect.Infra.Persistence\InflueConnect.Infra.Persistence.csproj" />
     <ProjectReference Include="..\InflueConnect.Creators.Application\InflueConnect.Creators.Application.csproj" />
     <ProjectReference Include="..\InflueConnect.Creators.Contracts\InflueConnect.Creators.Contracts.csproj" />

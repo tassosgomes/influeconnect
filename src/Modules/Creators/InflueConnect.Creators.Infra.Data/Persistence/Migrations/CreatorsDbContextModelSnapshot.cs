@@ -49,6 +49,38 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                     b.ToTable("municipalities", "creators");
                 });
 
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.Showcase", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_showcases_account_id");
+
+                    b.ToTable("showcases", "creators");
+                });
+
             modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.State", b =>
                 {
                     b.Property<string>("Code")

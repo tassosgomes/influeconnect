@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/InflueConnect.SharedKernel/InflueConnect.SharedKernel.csproj" />
+    <Project Path="src/InflueConnect.Infra.Http/InflueConnect.Infra.Http.csproj" />
     <Project Path="src/InflueConnect.Infra.Persistence/InflueConnect.Infra.Persistence.csproj" />
     <Project Path="src/InflueConnect.Infra.Observability/InflueConnect.Infra.Observability.csproj" />
     <Project Path="src/InflueConnect.Api/InflueConnect.Api.csproj" />

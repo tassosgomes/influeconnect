@@ -1,7 +1,8 @@
-using InflueConnect.Accounts.Api.ApiModels.Responses;
 using InflueConnect.Accounts.Api.Authorization;
 using InflueConnect.Accounts.Contracts;
 using InflueConnect.Api.ExceptionHandlers;
+using InflueConnect.Infra.Http.Authorization;
+using InflueConnect.Infra.Http.Responses;
 using InflueConnect.SharedKernel.Results;
 using Microsoft.AspNetCore.Authorization;
 
@@ -9,6 +10,9 @@ namespace InflueConnect.Api.Authorization;
 
 internal sealed class AccountGate(RequestDelegate next)
 {
+    internal const string SuspendedCode = "ACCOUNTS_ACCOUNT_SUSPENDED";
+    internal const string TermsRequiredCode = "ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED";
+
     public async Task InvokeAsync(HttpContext context, IAccountsModuleContract accounts)
     {
         var endpoint = context.GetEndpoint();
@@ -26,12 +30,12 @@ internal sealed class AccountGate(RequestDelegate next)
         var error = access switch
         {
             null => Error.Unauthorized(ErrorCodeMetadata.For(context, "UNAUTHENTICATED"), "Authentication is required."),
-            { Status: "suspended" } => Error.Forbidden("ACCOUNTS_ACCOUNT_SUSPENDED",
+            { Status: "suspended" } => Error.Forbidden(SuspendedCode,
                 "Sua conta está suspensa. Fale com contato@influeconnect.com.br."),
             { SessionVersion: var version } when version != AccountSubject.ReadSessionVersion(context.User) =>
                 Error.Unauthorized(ErrorCodeMetadata.For(context, "UNAUTHENTICATED"), "Authentication is required."),
             { TermsUpToDate: false } when endpoint.Metadata.GetMetadata<AllowOutdatedTermsAttribute>() is null =>
-                Error.Forbidden("ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED", "Accept the current terms to continue."),
+                Error.Forbidden(TermsRequiredCode, "Accept the current terms to continue."),
             _ => null
         };
         if (error is not null)

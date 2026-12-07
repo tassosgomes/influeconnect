@@ -2,11 +2,12 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { accountDestination, getCurrentAccount, readSession, redirectExpiredSession, type CurrentAccount } from "./current-session";
 import { EmailConfirmationBanner } from "./email-confirmation-banner";
+import type { Session } from "./session-cookie";
 import { SuspensionNotice } from "./suspension-notice";
 
 export async function AccountArea({ role, renderAccount }: {
   role: "advertiser" | "creator";
-  renderAccount?: (account: CurrentAccount) => ReactNode;
+  renderAccount: (account: CurrentAccount, session: Session) => ReactNode | Promise<ReactNode>;
 }) {
   const session = await readSession();
   if (!session) {
@@ -33,11 +34,14 @@ export async function AccountArea({ role, renderAccount }: {
     redirect(accountDestination(account));
   }
 
+  const content = await renderAccount(account, session);
+  if (role === "creator") return content;
+
   return (
     <main className="shell account-area">
-      <h1>{role === "advertiser" ? "Seu perfil de anunciante" : `Boas-vindas, ${account.name}`}</h1>
+      <h1>Seu perfil de anunciante</h1>
       {!account.emailConfirmed && <EmailConfirmationBanner />}
-      {renderAccount?.(account)}
+      {content}
     </main>
   );
 }
