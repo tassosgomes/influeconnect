@@ -1,0 +1,125 @@
+.page {
+  --field-height: 3.25rem;
+}
+
+.intro, .summary p {
+  font-size: .9375rem;
+  line-height: 1.375rem;
+}
+
+.form {
+  display: grid;
+  gap: 1.25rem;
+  margin-block-start: 1.25rem;
+}
+
+.card, .summary {
+  min-width: 0;
+  padding: 1rem;
+  border-radius: 1.5rem;
+  background: var(--surface);
+}
+
+.card { padding-block: .75rem 1.25rem; }
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: .5rem;
+}
+
+.card h2, .summary h2 {
+  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+}
+
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.card h2 svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.card label {
+  display: block;
+  margin-block: .3125rem .5rem;
+  color: var(--ink);
+  font-size: .875rem;
+  line-height: 1.25rem;
+}
+
+.card label:not(:first-of-type) { margin-block-start: 1rem; }
+
+.card input {
+  display: block;
+  width: 100%;
+  min-height: var(--field-height);
+  padding: .6875rem 1rem;
+  border: 1.5px solid var(--outline);
+  border-radius: .75rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.0625rem;
+}
+
+.card input[aria-invalid="true"] { border-color: var(--danger); }
+
+.hint, .fieldError {
+  margin-block-start: .5rem;
+  font-size: .8125rem;
+  line-height: 1.125rem;
+}
+
+.fieldError { color: var(--danger); }
+
+.add, .remove {
+  min-height: 2.75rem;
+  border: 0;
+  cursor: pointer;
+}
+
+.add:disabled, .remove:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.add {
+  padding: .625rem 1rem;
+  border-radius: 1rem;
+  background: #f4e3d0;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.5rem;
+}
+
+.add:hover { background: var(--border); }
+
+.remove {
+  padding: 0;
+  background: none;
+  color: var(--action);
+  font-size: .875rem;
+}
+
+.remove:hover { text-decoration: underline; }
+
+.summary { padding-block: 1.25rem; }
+
+.summary h2 { margin-block-end: .375rem; }
+
+.rangeStatus:not(:empty) { margin-block-start: 1.25rem; }
+
+.errorNotice {
+  padding: .75rem 1rem;
+  border-radius: 1rem;
+  background: var(--danger-bg);
+  color: var(--danger);
+}

@@ -1,9 +1,10 @@
 using InflueConnect.Accounts.Api.ApiModels.Responses;
-using InflueConnect.Accounts.Api.Authorization;
 using InflueConnect.Accounts.Application.Common;
 using InflueConnect.Accounts.Application.Interfaces;
 using InflueConnect.Accounts.Application.UseCases.Accounts.SaveAdvertiserProfile;
 using InflueConnect.Accounts.Application.UseCases.AdvertiserSegments.ListAdvertiserSegments;
+using InflueConnect.Infra.Http.Authorization;
+using InflueConnect.Infra.Http.Responses;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;

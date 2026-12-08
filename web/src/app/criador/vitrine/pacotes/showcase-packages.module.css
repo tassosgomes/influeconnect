@@ -1,0 +1,127 @@
+.intro { margin: 0 0 1.25rem; color: var(--ink-muted); }
+
+.empty, .list, .fields {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 1.5rem;
+  background: var(--surface);
+}
+
+.empty { padding-block: 1.25rem; }
+.empty h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+.empty p, .list p, .advertising p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: .9375rem;
+  line-height: 1.375rem;
+}
+
+.list { list-style: none; padding-block: .25rem; }
+.list li { padding-block: 1rem; }
+.list li + li { border-top: 1px solid var(--border); }
+.list .paused .rowHeader { color: var(--ink-muted); }
+
+.rowHeader { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+.rowHeader h2 { margin: 0 0 .25rem; font-size: .9375rem; line-height: 1.375rem; }
+.price { flex: none; font-size: 1.0625rem; }
+.price, .fields .priceInput, .hint { font-variant-numeric: tabular-nums; }
+
+.rowFooter { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .125rem; }
+.rowFooter > span { display: flex; align-items: center; gap: .5rem; font-size: .8125rem; color: var(--ink-muted); }
+.rowFooter > span svg { flex: 0 0 1rem; height: 1rem; color: var(--ink); }
+
+.actions { position: relative; flex: none; }
+.actions summary {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: .75rem;
+  color: var(--action);
+  cursor: pointer;
+  list-style: none;
+}
+.actions summary::-webkit-details-marker { display: none; }
+.actions summary:hover { background: var(--action-tint); }
+
+.actionOptions {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + .25rem) .25rem auto auto;
+  width: 11.25rem;
+  padding: .25rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.actionOptions :is(a, button) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: .75rem;
+  border: 0;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: .9375rem;
+  text-align: start;
+  text-decoration: none;
+}
+
+.actionOptions :is(a, button):is(:hover, :focus-visible),
+.actionOptions a:first-child { background: #f4e3d0; }
+.actionOptions button:disabled { opacity: .65; }
+
+.add {
+  display: flex;
+  min-height: 3.25rem;
+  margin-top: 1.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border-radius: 1rem;
+  background: #f4e3d0;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.add:hover { background: var(--border); }
+.limit { color: var(--ink-muted); }
+
+.fields { display: grid; gap: 1rem; margin-top: 1.25rem; padding-block: 1.25rem; }
+.fields label { display: block; margin-bottom: .4375rem; font-size: .875rem; font-weight: 600; }
+.fields :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--outline);
+  border-radius: .75rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+.fields textarea { min-height: 7rem; resize: vertical; }
+.fields [aria-invalid="true"] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.fields :is(input, select, textarea):disabled { background: var(--showcase-inactive); }
+
+.hint, .error { margin: .375rem 0 0; font-size: .8125rem; color: var(--ink-muted); }
+.error { display: flex; align-items: flex-start; gap: .25rem; color: var(--danger); }
+.error svg { flex: 0 0 1rem; height: 1rem; }
+
+.advertising {
+  display: flex;
+  gap: .75rem;
+  margin-block: 1.25rem 0;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #f4e3d0;
+  font-size: .9375rem;
+}
+.advertising svg { flex: 0 0 1.25rem; }
+.advertising p { margin-top: .25rem; }

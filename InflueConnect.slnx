@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/InflueConnect.SharedKernel/InflueConnect.SharedKernel.csproj" />
+    <Project Path="src/InflueConnect.Infra.Storage/InflueConnect.Infra.Storage.csproj" />
+    <Project Path="src/InflueConnect.Infra.Http/InflueConnect.Infra.Http.csproj" />
     <Project Path="src/InflueConnect.Infra.Persistence/InflueConnect.Infra.Persistence.csproj" />
     <Project Path="src/InflueConnect.Infra.Observability/InflueConnect.Infra.Observability.csproj" />
     <Project Path="src/InflueConnect.Api/InflueConnect.Api.csproj" />
@@ -19,6 +21,7 @@
     <Project Path="src/Modules/Creators/InflueConnect.Creators.Contracts/InflueConnect.Creators.Contracts.csproj" />
     <Project Path="src/Modules/Creators/InflueConnect.Creators.Domain/InflueConnect.Creators.Domain.csproj" />
     <Project Path="src/Modules/Creators/InflueConnect.Creators.Application/InflueConnect.Creators.Application.csproj" />
+    <Project Path="src/Modules/Creators/InflueConnect.Creators.Infra.Photos/InflueConnect.Creators.Infra.Photos.csproj" />
     <Project Path="src/Modules/Creators/InflueConnect.Creators.Infra.Data/InflueConnect.Creators.Infra.Data.csproj" />
     <Project Path="src/Modules/Creators/InflueConnect.Creators.Api/InflueConnect.Creators.Api.csproj" />
   </Folder>

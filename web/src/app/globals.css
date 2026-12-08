@@ -380,3 +380,293 @@ button.auth-link {
 }
 
 .mfa-code input[aria-invalid=true] + .mfa-cells span { border-color: var(--danger); }
+
+/* Creator showcase */
+body:has(.creator-area) > .site-header { display: none; }
+
+body:has(.creator-area) > .site-footer {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+
+.creator-area {
+  --showcase-action: #d2410c;
+  --showcase-border: #e9ded3;
+  --showcase-inactive: #f1e8df;
+  min-height: 100svh;
+  overflow-wrap: anywhere;
+}
+
+.creator-header,
+.creator-content,
+.creator-action-inner {
+  width: min(calc(100% - 2.5rem), 35rem);
+  margin-inline: auto;
+}
+
+.creator-header,
+.creator-header-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.creator-header {
+  min-height: 3.5rem;
+  justify-content: space-between;
+}
+
+.creator-header .wordmark {
+  font-size: 1.25rem;
+}
+
+.creator-header .auth-link {
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.creator-header .auth-link:hover { text-decoration: underline; }
+.creator-header .sign-out-form { justify-content: flex-end; flex-wrap: wrap; }
+
+.creator-header-title {
+  gap: .25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.creator-back {
+  display: grid;
+  place-content: center start;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  margin-inline-end: -.75rem;
+  color: var(--ink);
+}
+
+.creator-back-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.creator-back span {
+  width: 1rem;
+  height: 2px;
+  margin-inline-start: 2px;
+  background: currentColor;
+  position: relative;
+}
+
+.creator-back span::before {
+  content: "";
+  position: absolute;
+  inset: -4px auto auto 0;
+  width: 10px;
+  height: 10px;
+  border-block-end: 2px solid;
+  border-inline-start: 2px solid;
+  transform: rotate(45deg);
+}
+
+.creator-content { padding-block: 1.5rem calc(7rem + env(safe-area-inset-bottom)); }
+.creator-panel { padding-top: .5rem; }
+
+.creator-photo {
+  display: block;
+  border-radius: .875rem;
+  object-fit: cover;
+}
+
+
+.creator-content h1 {
+  margin-bottom: .375rem;
+  text-wrap: wrap;
+}
+
+.creator-content > p,
+.creator-checklist {
+  font-size: .9375rem;
+}
+
+.creator-content > p { line-height: 1.375rem; }
+
+.creator-card {
+  margin-block: 1.25rem 0;
+  padding: 1rem;
+  border-radius: 1.5rem;
+  background: var(--surface);
+}
+
+.creator-checklist { padding-block: 1.25rem; }
+
+.creator-checklist h2 {
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+}
+
+.creator-checklist ul,
+.creator-steps {
+  list-style: none;
+}
+
+.creator-checklist ul {
+  display: grid;
+  gap: .5rem;
+  margin-block: .5rem;
+  padding: 0;
+}
+
+.creator-content > .surface { margin-top: 1.25rem; }
+
+.creator-steps { padding-block: .5rem; }
+
+.creator-step {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: .75rem;
+  min-height: 4.0625rem;
+  padding: .625rem .25rem;
+  font-size: .9375rem;
+  line-height: 1.25rem;
+}
+
+.creator-step + .creator-step { border-top: 1px solid var(--showcase-border); }
+
+.creator-step-link {
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  min-height: 2.75rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.creator-step-link:hover strong { text-decoration: underline; }
+
+.creator-step-mark {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--outline);
+  border-radius: 50%;
+}
+
+.creator-step-mark.complete {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.creator-step-mark.complete::after {
+  content: "";
+  width: 12px;
+  height: 7px;
+  border-block-end: 2px solid;
+  border-inline-start: 2px solid;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.creator-step-mark.optional { border-color: var(--showcase-border); }
+
+.creator-step-detail {
+  display: block;
+  font-size: .8125rem;
+  line-height: 1.125rem;
+  color: var(--ink-muted);
+}
+
+.creator-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.creator-panel-preview {
+  display: grid;
+  justify-items: center;
+  margin-top: 1.5rem;
+}
+
+.creator-panel-preview a {
+  padding-inline: .75rem;
+  text-decoration: none;
+}
+
+.creator-panel-preview a:hover { text-decoration: underline; }
+
+.creator-action {
+  position: fixed;
+  z-index: 1;
+  inset: auto 0 0;
+  padding-block: .75rem max(1.5rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--showcase-border);
+  background: var(--surface);
+  box-shadow: 0 -6px 20px rgba(42, 33, 28, .08);
+}
+
+.creator-action-inner {
+  display: grid;
+  gap: .5rem;
+}
+
+.creator-action .button {
+  background: var(--showcase-action);
+  border-radius: 1rem;
+  font-weight: 700;
+}
+
+.creator-action .button:hover { background: var(--action); }
+
+.creator-action .button:disabled {
+  background: var(--showcase-inactive);
+  color: var(--ink-muted);
+  cursor: default;
+}
+
+form .creator-action .button:disabled { cursor: wait; }
+
+.creator-confirm-email {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: .75rem;
+  padding-bottom: .5rem;
+  border-radius: 1rem;
+  background: #fff4d6;
+}
+
+.creator-confirm-email form { margin-bottom: -.5rem; }
+
+.creator-confirm-email h2 {
+  margin: 0;
+  font-size: .9375rem;
+}
+
+.creator-confirm-email p {
+  margin: .25rem 0 0;
+  font-size: .875rem;
+  line-height: 1.25rem;
+}
+
+.creator-confirm-email .auth-link {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: .8125rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.creator-confirm-email .auth-link:hover { text-decoration: underline; }
+
+.creator-confirm-email-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%238a5a00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M10.3 4.7 2.7 18a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.7a2 2 0 0 0-3.4 0ZM12 9v4m0 4h.01'/%3E%3C/svg%3E");
+}

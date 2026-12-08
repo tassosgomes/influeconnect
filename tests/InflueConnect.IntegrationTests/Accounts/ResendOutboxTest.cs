@@ -9,6 +9,7 @@ using InflueConnect.Accounts.Domain.Entities;
 using InflueConnect.Accounts.Infra.Data.Persistence;
 using InflueConnect.Infra.Persistence.Outbox;
 using Microsoft.AspNetCore.Hosting;
+using InflueConnect.Tests.Common;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -42,6 +43,7 @@ public sealed class ResendOutboxTest
         await using var worker = new WebApplicationFactory<WorkerHost::Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("EndToEndTest");
+            builder.UseTestStorage();
             builder.UseSetting("ConnectionStrings:DefaultConnection", postgres.GetConnectionString());
             builder.UseSetting("Outbox:PollingIntervalSeconds", "3600");
             builder.UseSetting("Email:Mode", "resend");

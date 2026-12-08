@@ -75,6 +75,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Run web tests
+        run: npm test
+
       - name: Build
         run: npm run build
 
@@ -120,6 +123,12 @@ jobs:
           Auth__Jwt__SigningKey: ci-placeholder-signing-key-with-at-least-32-bytes
           SESSION_SECRET: ci-placeholder-session-secret
           Email__From: CI <ci@example.invalid>
+          Storage__Endpoint: https://storage.example.invalid
+          Storage__PublicEndpoint: https://storage.example.invalid
+          Storage__AccessKey: ci-placeholder-key
+          Storage__SecretKey: ci-placeholder-storage-secret
+          Storage__Bucket: ci-files
+          Storage__Region: auto
         run: |
           docker compose -f deploy/docker-compose.deploy.yml --profile migrate config --quiet
           docker compose -f deploy/docker-compose.proxy.yml config --quiet

@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\InflueConnect.Tests.Common\InflueConnect.Tests.Common.csproj" />
     <ProjectReference Include="..\..\src\InflueConnect.Api\InflueConnect.Api.csproj" />
     <EmbeddedResource Include="Accounts\Migrations\PublishTestTerms.sql" />
   </ItemGroup>
@@ -13,6 +14,7 @@
     <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Testcontainers.Minio" />
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="xunit.v3" />

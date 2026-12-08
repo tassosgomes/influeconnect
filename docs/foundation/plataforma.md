@@ -162,6 +162,18 @@ Como a VPS **não** tem SDK .NET, código-fonte nem build local — e o Postgres
   - Nenhum `${{ inputs.* }}` ou `${{ github.* }}` interpolado diretamente em `run:` (sempre passado via `env:` e validado por regex).
   - Deploy por OpenSSH nativo ([scripts/deploy/deploy-vps.sh](../../scripts/deploy/deploy-vps.sh)) com `StrictHostKeyChecking=yes` via `VPS_SSH_KNOWN_HOSTS`, sem actions de terceiros manipulando a chave SSH.
 
+### Arquivos privados das vitrines
+
+No Compose local, `minio-init` cria o bucket privado e aplica a regra que expira objetos em
+`uploads/` após um dia. O MinIO usa `MINIO_API_CORS_ALLOW_ORIGIN` com a origem web do ambiente.
+A API e o Worker usam `http://minio:9000` internamente. A assinatura usa `Storage__PublicEndpoint`
+para cobrir o host que o navegador acessa.
+
+No R2, mantenha o bucket privado e configure o CORS para a origem web exata do ambiente, com
+`PUT` e `GET` e cabeçalho `Content-Type`. O navegador informa o comprimento do corpo automaticamente.
+Configure uma regra de ciclo de vida de um dia somente para `uploads/`.
+A validação do comprimento acontece também na aplicação. [CORS do R2](https://developers.cloudflare.com/r2/buckets/cors/)
+
 ### 2.4 Backup cifrado do PostgreSQL no Cloudflare R2
 
 Conforme [ADR-002](../adr/adr-002.md) e premissas LGPD do baseline:
@@ -230,11 +242,12 @@ Template: [deploy/.env.deploy.example](../../deploy/.env.deploy.example) (`chmod
 | `POSTGRES_DB` | Sim | `influeconnect_homolog` | `influeconnect_prod` | `postgres`, `migrator`, `api`, `worker` |
 | `POSTGRES_USER` | Sim | `influeconnect_homolog` | `influeconnect_prod` | `postgres`, `migrator`, `api`, `worker` |
 | `POSTGRES_PASSWORD` | Sim | Senha forte exclusiva (32+ chars) | Senha forte exclusiva (32+ chars) | `postgres`, `migrator`, `api`, `worker` |
-| `R2_ACCOUNT_ID` | Quando CAP usar R2 | ID da conta Cloudflare | ID da conta Cloudflare | `api`, `worker` (`Storage__AccountId`) |
-| `R2_ENDPOINT` | Quando CAP usar R2 | `https://<account>.r2.cloudflarestorage.com` | `https://<account>.r2.cloudflarestorage.com` | `api`, `worker` (`Storage__Endpoint`) |
-| `R2_ACCESS_KEY_ID` | Quando CAP usar R2 | Chave R2 exclusiva de homolog (`files`) | Chave R2 exclusiva de prod (`files`) | `api`, `worker` (`Storage__AccessKeyId`) |
-| `R2_SECRET_ACCESS_KEY` | Quando CAP usar R2 | Segredo R2 exclusivo de homolog | Segredo R2 exclusivo de prod | `api`, `worker` (`Storage__SecretAccessKey`) |
-| `R2_BUCKET_FILES` | Quando CAP usar R2 | `influeconnect-files-homolog` | `influeconnect-files-prod` | `api`, `worker` (`Storage__FilesBucket`) |
+| `Storage__Endpoint` | Sim | Origem da API S3 do R2 | Origem da API S3 do R2 | `api`, `worker` |
+| `Storage__PublicEndpoint` | Sim | Mesma origem S3, usada para assinar URLs do navegador | Mesma origem S3, usada para assinar URLs do navegador | `api`, `worker` |
+| `Storage__AccessKey` | Sim | Chave exclusiva do bucket de arquivos de homolog | Chave exclusiva do bucket de arquivos de prod | `api`, `worker` |
+| `Storage__SecretKey` | Sim | Segredo da chave de homolog | Segredo da chave de prod | `api`, `worker` |
+| `Storage__Bucket` | Sim | `influeconnect-files-homolog` | `influeconnect-files-prod` | `api`, `worker` |
+| `Storage__Region` | Sim | `auto` | `auto` | `api`, `worker` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Opcional | Endpoint OTLP (ou vazio) | Endpoint OTLP (ou vazio) | `api`, `worker`, `web` |
 | `SENTRY_DSN` | Recomendada | DSN Sentry projeto backend (homolog) | DSN Sentry projeto backend (prod) | `api`, `worker` (`Sentry__Dsn`) |
 | `NEXT_PUBLIC_SENTRY_DSN` | Recomendada | DSN Sentry projeto web (homolog) | DSN Sentry projeto web (prod) | `web` (ver Pendência §7.2) |

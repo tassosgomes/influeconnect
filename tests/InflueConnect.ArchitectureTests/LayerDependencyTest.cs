@@ -28,6 +28,16 @@ public sealed class LayerDependencyTest
             .AndShould().NotDependOnAny(RabbitMqClient)
             .Check(Architecture);
 
+    [Fact(DisplayName = nameof(HttpInfrastructureDependsOnNoModuleOrHost))]
+    [Trait("Architecture", "Layers - Dependencies")]
+    public void HttpInfrastructureDependsOnNoModuleOrHost()
+        => Types().That().Are(InfraHttpLayer)
+            .Should().NotDependOnAny(AllModulesLayer)
+            .AndShould().NotDependOnAny(ApiHostLayer)
+            .AndShould().NotDependOnAny(WorkerHostLayer)
+            .AndShould().NotDependOnAny(EntityFrameworkCore)
+            .Check(Architecture);
+
     [Theory(DisplayName = nameof(ModuleDomainDependsOnNoOtherLayerNorFramework))]
     [MemberData(nameof(ModuleNames))]
     [Trait("Architecture", "Layers - Dependencies")]

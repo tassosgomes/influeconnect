@@ -1,0 +1,569 @@
+{
+  "schema_version": 1,
+  "branch": "feat/cap-002-vitrine-criador",
+  "original_base_ref": "55342d8aeea6f55dc73005a5e0b93f143740f194",
+  "base_ref": "74e79074324af28eccc675cd3daa3b25b3f49e5c",
+  "target_ref": "74e79074324af28eccc675cd3daa3b25b3f49e5c",
+  "last_checkpoint": "03caafd",
+  "phase": "complete",
+  "active_task": null,
+  "attempt": 1,
+  "max_attempts": 3,
+  "full_attempt": 3,
+  "transport_retries": 0,
+  "specs": [
+    "techspec.md"
+  ],
+  "delivery": "pr",
+  "transport": "herdr",
+  "worktree": "/home/tsgomes/.herdr/worktrees/influeconnect/cap-001",
+  "validated_commit": "c528a8fddd7c00a04798ca5b47ca9b93abf05aac",
+  "validated_tree": "09727ed9c1e72aa22a2805ee4b20cca1b2b81b05",
+  "last_result": "approved",
+  "pending_delegation": null,
+  "history": [
+    {
+      "event": "init",
+      "note": "branch criada sobre o planejamento 5f0ba03 (PR #17)"
+    },
+    {
+      "event": "implementation_complete",
+      "task": "1.0",
+      "run_id": "run.DhqTppAm",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "1.0",
+      "run_id": "run.Jcu3DTzq",
+      "attempt": 1
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "1.0",
+      "run_id": "run.AhDWJhcB",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "1.0",
+      "commit": "7094aa9",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "2.0",
+      "run_id": "run.AwIdnskl",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "2.0",
+      "run_id": "run.xzfvsqrX",
+      "attempt": 1
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "2.0",
+      "run_id": "run.xYItK5sY",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "2.0",
+      "commit": "pending",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "2.0",
+      "commit": "17b660a",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "3.0",
+      "run_id": "run.qrgokQfw",
+      "attempt": 1
+    },
+    {
+      "event": "rejected",
+      "task": "3.0",
+      "run_id": "run.2rr7IflB",
+      "attempt": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "3.0",
+      "run_id": "run.okVORhAV",
+      "attempt": 2
+    },
+    {
+      "event": "approved",
+      "task": "3.0",
+      "run_id": "run.rQgYg1cd",
+      "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "3.0",
+      "commit": "bf09e38",
+      "attempts": 2
+    },
+    {
+      "event": "stop",
+      "task": "4.0",
+      "role": "implementer",
+      "transport": "transport_failure",
+      "outcome": null,
+      "run_id": null
+    },
+    {
+      "event": "implementation_complete",
+      "task": "4.0",
+      "run_id": "run.fxvzU4l7",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "4.0",
+      "run_id": "run.0LUZTNFn",
+      "attempt": 1
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "4.0",
+      "run_id": "run.7A6Da7fr",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "4.0",
+      "commit": "a345f24",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "4.0",
+      "commit": "a345f24",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "5.0",
+      "run_id": "run.gfzMopWP",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "5.0",
+      "run_id": "run.97q2HL7x",
+      "attempt": 1
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "5.0",
+      "run_id": "run.SSxV71ii",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "5.0",
+      "commit": "pending",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "5.0",
+      "commit": "4439b50",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "6.0",
+      "run_id": "run.HlrIWgNZ",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "6.0",
+      "run_id": "run.pDF0OhlT",
+      "attempt": 1
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "6.0",
+      "run_id": "run.ejlA0mKt",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "6.0",
+      "commit": "47539df26a6b0bbf33c988ff5b630f2e2f2b5416",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "6.0",
+      "commit": "47539df",
+      "attempts": 1
+    },
+    {
+      "event": "infra",
+      "task": "7.0",
+      "reason": "cota do codex",
+      "wait_s": 955,
+      "note": "sem alteração de código; tentativa não consumida"
+    },
+    {
+      "event": "implementation_complete",
+      "task": "7.0",
+      "run_id": "run.MUUTpy9Y",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "7.0",
+      "run_id": "run.TpYlGVdh",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "7.0",
+      "run_id": "run.UxRq61W3",
+      "commit": "pending",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "7.0",
+      "commit": "ea05c11",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "8.0",
+      "run_id": "run.BYNJzAXT",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "8.0",
+      "run_id": "run.4fphOF6B",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "8.0",
+      "run_id": "run.SZJGWrbq",
+      "commit": "pending",
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "8.0",
+      "commit": "6c49562",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "9.0",
+      "run_id": "run.ndhe7M1W",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "9.0",
+      "run_id": "run.tRxZ7yil",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "9.0",
+      "commit": "988a895",
+      "attempts": 1
+    },
+    {
+      "event": "implementation_complete",
+      "task": "10.0",
+      "run_id": "run.aSC7hTBd",
+      "attempt": 1
+    },
+    {
+      "event": "approved",
+      "task": "10.0",
+      "run_id": "run.lfHomDtq",
+      "attempt": 1
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "10.0",
+      "run_id": "run.flTMUuHu",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "10.0",
+      "commit": null,
+      "attempts": 1
+    },
+    {
+      "event": "task_done",
+      "task": "10.0",
+      "commit": "36f9f06",
+      "attempts": 1
+    },
+    {
+      "event": "integration_ready",
+      "run_id": "run.p9r0GBIq",
+      "base_ref": "74e79074324af28eccc675cd3daa3b25b3f49e5c"
+    },
+    {
+      "event": "full_rejected",
+      "run_id": "run.R6u87bm0",
+      "full_attempt": 1,
+      "blockers": {
+        "2.0": [
+          "B-02",
+          "B-07"
+        ],
+        "5.0": [
+          "B-06"
+        ],
+        "6.0": [
+          "B-01",
+          "B-03",
+          "B-04"
+        ],
+        "7.0": [
+          "B-08"
+        ],
+        "9.0": [
+          "B-05"
+        ]
+      }
+    },
+    {
+      "event": "intervention",
+      "task": "2.0",
+      "note": "reaberta pela full (blockers B-02 SonarCloud CPD em grapheme-properties.mts; B-07 seletor de foto do Perfil em draft/paused)",
+      "run_id": "run.vzTpf7Hw"
+    },
+    {
+      "event": "intervention",
+      "task": "2.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "2.0",
+      "run_id": "run.W3eKrmNa",
+      "attempt": 2
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "2.0",
+      "run_id": "run.1eyyH5bH",
+      "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "2.0",
+      "commit": "5129688",
+      "after": "full"
+    },
+    {
+      "event": "intervention",
+      "task": "5.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "intervention",
+      "task": "5.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_rejected",
+      "task": "5.0",
+      "run_id": "run.z8a4NIHK",
+      "attempt": 2
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "5.0",
+      "run_id": "run.Ko7OahOU",
+      "attempt": 3
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "5.0",
+      "run_id": "run.E50KWQsp",
+      "attempt": 3
+    },
+    {
+      "event": "task_done",
+      "task": "5.0",
+      "after": "full"
+    },
+    {
+      "event": "task_done",
+      "task": "5.0",
+      "commit": "1de0e89",
+      "after": "full"
+    },
+    {
+      "event": "intervention",
+      "task": "6.0",
+      "note": "reaberta pela full (B-01, B-03, B-04)"
+    },
+    {
+      "event": "intervention",
+      "task": "6.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_rejected",
+      "task": "6.0",
+      "run_id": "run.YQxfisOl",
+      "attempt": 2
+    },
+    {
+      "event": "routing_change",
+      "note": "codex sem limite; por decisao do usuario agy implementa e claude-sonnet revisa. Fix 3/3 da 6.0 iniciado com claude-sonnet foi interrompido e segue com agy na mesma tentativa"
+    },
+    {
+      "event": "intervention",
+      "task": "6.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "infra",
+      "task": "6.0",
+      "run_id": "run.xSnEnwry",
+      "attempt": 3,
+      "reason": "gate_error: Ryuk encerrou containers durante a suite completa",
+      "note": "gate focalizado e demais checks passaram no worker; coordinator repetiu a suite completa na mesma arvore: 508/508, exit 0 (coordinator-full-test.log). Segue para revalidacao sem nova correcao"
+    },
+    {
+      "event": "intervention",
+      "task": "6.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "6.0",
+      "run_id": "run.HdMAhHnw",
+      "attempt": 3
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "6.0",
+      "run_id": "run.ZJgQV6xR",
+      "attempt": 3
+    },
+    {
+      "event": "task_done",
+      "task": "6.0",
+      "commit": "7629b83",
+      "after": "full"
+    },
+    {
+      "event": "intervention",
+      "task": "7.0",
+      "note": "reaberta pela full (B-08)"
+    },
+    {
+      "event": "intervention",
+      "task": "7.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "7.0",
+      "run_id": "run.Xq00XG8j",
+      "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "7.0",
+      "commit": "134c65f",
+      "after": "full"
+    },
+    {
+      "event": "intervention",
+      "task": "9.0",
+      "note": "reaberta pela full (B-05)"
+    },
+    {
+      "event": "intervention",
+      "task": "9.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "9.0",
+      "run_id": "run.gCGoJqbD",
+      "attempt": 2
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "9.0",
+      "run_id": "run.KBVni8zE",
+      "attempt": 2
+    },
+    {
+      "event": "task_done",
+      "task": "9.0",
+      "commit": "7f209d8",
+      "after": "full"
+    },
+    {
+      "event": "full_approved",
+      "run_id": "run.WC7LLUhM",
+      "full_attempt": 2,
+      "validated_commit": "7f209d814dc98757aacdc0d10050c3ef41633d2c"
+    },
+    {
+      "event": "pr_check_failed",
+      "pr": 18,
+      "check": "SonarCloud",
+      "metric": "new_reliability_rating",
+      "note": "3 apontamentos web (S6845 photo-editor.tsx, S9383 use-municipalities.ts, S8786 profile-text.mts), corrigidos juntos pela reabertura da 6.0"
+    },
+    {
+      "event": "intervention",
+      "task": "6.0",
+      "note": "reaberta pela full"
+    },
+    {
+      "event": "revalidation_approved",
+      "task": "6.0",
+      "run_id": "run.j5OatLGz",
+      "attempt": 2
+    },
+    {
+      "event": "checkpoint_ok",
+      "task": "6.0",
+      "run_id": "run.YjqL6sQ2",
+      "attempt": 1
+    },
+    {
+      "event": "task_done",
+      "task": "6.0",
+      "commit": "03caafd",
+      "after": "full"
+    },
+    {
+      "event": "pr_check_failed",
+      "pr": 18,
+      "check": "Backend (.NET 10)",
+      "note": "ShowcasePhotoTest: X-Amz-Expires 3601 com limite superior 3600, sensivel a ajuste de relogio; coordinator trocou por tolerancia simetrica de 60 s (so teste)"
+    },
+    {
+      "event": "full_approved",
+      "run_id": "run.h6dopCES",
+      "full_attempt": 3,
+      "validated_commit": "c528a8fddd7c00a04798ca5b47ca9b93abf05aac"
+    }
+  ]
+}

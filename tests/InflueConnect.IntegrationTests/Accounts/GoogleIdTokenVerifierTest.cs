@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using AwesomeAssertions;
 using InflueConnect.Accounts.Application.Interfaces;
 using InflueConnect.Accounts.Infra.Google.Validation;
+using InflueConnect.Tests.Common;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -52,6 +53,7 @@ public sealed class GoogleIdTokenVerifierTest
 
         await using var host = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
+            builder.UseTestStorage();
             builder.UseSetting("ConnectionStrings:DefaultConnection",
                 "Host=localhost;Database=google_verifier_test;Username=test;Password=test");
             builder.UseSetting("Auth:Jwt:SigningKey", "test-only-signing-key-for-google-verifier");

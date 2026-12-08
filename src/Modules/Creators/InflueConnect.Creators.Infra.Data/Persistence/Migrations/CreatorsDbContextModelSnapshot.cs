@@ -49,6 +49,159 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                     b.ToTable("municipalities", "creators");
                 });
 
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.Niche", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("id");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("niches", "creators");
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.PhotoAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("UploadId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("upload_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UploadId");
+
+                    b.ToTable("photo_attempts", "creators");
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.PhotoUpload", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("ShowcaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("showcase_id");
+
+                    b.Property<int>("SizeInBytes")
+                        .HasColumnType("integer")
+                        .HasColumnName("size_in_bytes");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAt");
+
+                    b.HasIndex("ShowcaseId");
+
+                    b.ToTable("photo_uploads", "creators");
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.Showcase", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("Bio")
+                        .HasColumnType("text")
+                        .HasColumnName("bio");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("FirstPublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_published_at");
+
+                    b.Property<string>("MainNicheId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("main_niche_id");
+
+                    b.Property<string>("MediaKit")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("media_kit");
+
+                    b.Property<string>("MunicipalityCode")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("municipality_code");
+
+                    b.Property<string>("PhotoKey")
+                        .HasColumnType("text")
+                        .HasColumnName("photo_key");
+
+                    b.Property<DateTimeOffset?>("PhotoUpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("photo_updated_at");
+
+                    b.Property<string>("PublicName")
+                        .HasColumnType("text")
+                        .HasColumnName("public_name");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_showcases_account_id");
+
+                    b.HasIndex("MunicipalityCode");
+
+                    b.HasIndex("PhotoKey");
+
+                    b.ToTable("showcases", "creators");
+                });
+
             modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.State", b =>
                 {
                     b.Property<string>("Code")
@@ -64,6 +217,17 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                     b.HasKey("Code");
 
                     b.ToTable("states", "creators");
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Infra.Data.Photos.PhotoDeletion", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasColumnType("text")
+                        .HasColumnName("object_key");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("photo_deletions", "creators");
                 });
 
             modelBuilder.Entity("InflueConnect.Infra.Persistence.Outbox.OutboxMessage", b =>
@@ -121,6 +285,144 @@ namespace InflueConnect.Creators.Infra.Data.Persistence.Migrations
                         .HasForeignKey("StateCode")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.PhotoAttempt", b =>
+                {
+                    b.HasOne("InflueConnect.Creators.Domain.Entities.PhotoUpload", null)
+                        .WithMany()
+                        .HasForeignKey("UploadId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.PhotoUpload", b =>
+                {
+                    b.HasOne("InflueConnect.Creators.Domain.Entities.Showcase", null)
+                        .WithMany()
+                        .HasForeignKey("ShowcaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InflueConnect.Creators.Domain.Entities.Showcase", b =>
+                {
+                    b.HasOne("InflueConnect.Creators.Domain.Entities.Municipality", null)
+                        .WithMany()
+                        .HasForeignKey("MunicipalityCode")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.OwnsMany("InflueConnect.Creators.Domain.Entities.ShowcaseNetwork", "Networks", b1 =>
+                        {
+                            b1.Property<Guid>("ShowcaseId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("showcase_id");
+
+                            b1.Property<string>("Network")
+                                .HasMaxLength(9)
+                                .HasColumnType("character varying(9)")
+                                .HasColumnName("network");
+
+                            b1.Property<int>("DeclaredFollowers")
+                                .HasColumnType("integer")
+                                .HasColumnName("declared_followers");
+
+                            b1.Property<string>("Handle")
+                                .IsRequired()
+                                .HasMaxLength(30)
+                                .HasColumnType("character varying(30)")
+                                .HasColumnName("handle");
+
+                            b1.Property<DateTimeOffset>("UpdatedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("updated_at");
+
+                            b1.HasKey("ShowcaseId", "Network");
+
+                            b1.ToTable("showcase_networks", "creators");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ShowcaseId");
+                        });
+
+                    b.OwnsMany("InflueConnect.Creators.Domain.Entities.ShowcaseNiche", "Niches", b1 =>
+                        {
+                            b1.Property<Guid>("ShowcaseId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("showcase_id");
+
+                            b1.Property<string>("NicheId")
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("niche_id");
+
+                            b1.HasKey("ShowcaseId", "NicheId");
+
+                            b1.HasIndex("NicheId");
+
+                            b1.ToTable("showcase_niches", "creators");
+
+                            b1.HasOne("InflueConnect.Creators.Domain.Entities.Niche", null)
+                                .WithMany()
+                                .HasForeignKey("NicheId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired();
+
+                            b1.WithOwner()
+                                .HasForeignKey("ShowcaseId");
+                        });
+
+                    b.OwnsMany("InflueConnect.Creators.Domain.Entities.ShowcasePackage", "Packages", b1 =>
+                        {
+                            b1.Property<Guid>("ShowcaseId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("showcase_id");
+
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<long>("CreationOrder")
+                                .HasColumnType("bigint")
+                                .HasColumnName("creation_order");
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("description");
+
+                            b1.Property<bool>("IsActive")
+                                .HasColumnType("boolean")
+                                .HasColumnName("is_active");
+
+                            b1.Property<string>("Network")
+                                .IsRequired()
+                                .HasMaxLength(9)
+                                .HasColumnType("character varying(9)")
+                                .HasColumnName("network");
+
+                            b1.Property<int>("PriceInCents")
+                                .HasColumnType("integer")
+                                .HasColumnName("price_in_cents");
+
+                            b1.Property<string>("Title")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("title");
+
+                            b1.HasKey("ShowcaseId", "Id");
+
+                            b1.ToTable("showcase_packages", "creators");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ShowcaseId");
+                        });
+
+                    b.Navigation("Networks");
+
+                    b.Navigation("Niches");
+
+                    b.Navigation("Packages");
                 });
 #pragma warning restore 612, 618
         }

@@ -23,6 +23,8 @@ public sealed record Error(string Code, string Message, ErrorType Type)
         => new(code, message, ErrorType.Unauthorized);
 
     public TimeSpan? RetryAfter { get; private init; }
+    public IReadOnlyDictionary<string, string[]>? Errors { get; init; }
+    public IReadOnlyList<string>? Missing { get; init; }
 
     public static Error TooManyRequests(string code, string message, TimeSpan retryAfter)
         => new(code, message, ErrorType.TooManyRequests) { RetryAfter = retryAfter };

@@ -7,6 +7,7 @@ using InflueConnect.Engagements.Infra.Data.Persistence;
 using InflueConnect.Escrow.Infra.Data.Persistence;
 using InflueConnect.Reputation.Infra.Data.Persistence;
 using InflueConnect.Verification.Infra.Data.Persistence;
+using InflueConnect.Tests.Common;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -48,6 +49,7 @@ public sealed class ApiSmokeTestFixture : IAsyncLifetime
             .WithWebHostBuilder(builder =>
             {
                 builder.UseEnvironment("EndToEndTest");
+                builder.UseTestStorage();
                 builder.UseSetting("ConnectionStrings:DefaultConnection", connectionString);
                 builder.UseSetting("Auth:Jwt:SigningKey", "test-only-signing-key-for-api-smoke-test");
             });

@@ -9,6 +9,7 @@ export type CurrentTerms = {
 export type AccountProblem = {
   code?: string;
   errors?: Record<string, string[]>;
+  missing?: string[];
 };
 
 export const termsAcceptanceRequired = "ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED";
@@ -16,7 +17,7 @@ export const termsAcceptanceRequired = "ACCOUNTS_TERMS_ACCEPTANCE_REQUIRED";
 export async function accountsApi(
   path: string,
   body?: Record<string, unknown>,
-  options?: { accessToken?: string; method?: "POST" | "PUT"; incomingHeaders?: Headers },
+  options?: { accessToken?: string; method?: "POST" | "PUT" | "DELETE"; incomingHeaders?: Headers },
 ) {
   const apiBase = process.env.API_BASE_URL || "http://localhost:8080";
   const headers = new Headers();

@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\InflueConnect.SharedKernel\InflueConnect.SharedKernel.csproj" />
+    <ProjectReference Include="..\InflueConnect.Creators.Contracts\InflueConnect.Creators.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

@@ -2,14 +2,18 @@ using InflueConnect.Accounts.Api.Extensions;
 using InflueConnect.Accounts.Application.Interfaces;
 using InflueConnect.Accounts.Infra.Data.Persistence;
 using InflueConnect.Creators.Infra.Data.Persistence;
+using InflueConnect.EndToEndTests.Creators;
 using InflueConnect.Infra.Persistence.Outbox;
 using Microsoft.AspNetCore.Hosting;
+using InflueConnect.Tests.Common;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using OpenTelemetry.Trace;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -24,6 +28,7 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
     internal RegistrationMailbox Mailbox { get; } = new();
     internal RegistrationClock Clock { get; } = new();
     internal GoogleTestTokenVerifier Google { get; } = new();
+    internal ProfileTelemetryRecorder ProfileTelemetry { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -44,15 +49,20 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
             .WithWebHostBuilder(builder =>
             {
                 builder.UseEnvironment("EndToEndTest");
+                builder.UseTestStorage();
                 builder.UseSetting("ConnectionStrings:DefaultConnection", connection);
                 builder.UseSetting("Auth:Jwt:SigningKey", "test-only-signing-key-for-accounts-end-to-end");
                 builder.UseSetting("Auth:PublicRequestsPerMinute", "1000");
+                builder.ConfigureLogging(logging => logging
+                    .AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Information)
+                    .AddProvider(ProfileTelemetry.LoggerProvider));
                 builder.ConfigureTestServices(services =>
                 {
                     services.AddAccountsEmailDelivery(new ConfigurationBuilder().Build());
                     services.Replace(ServiceDescriptor.Singleton<IAccountEmailSender>(Mailbox));
                     services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
                     services.Replace(ServiceDescriptor.Singleton<IGoogleIdTokenVerifier>(Google));
+                    services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddProcessor(ProfileTelemetry.TraceProcessor));
                 });
             });
 
@@ -66,6 +76,13 @@ public sealed class RegistrationTestFixture : IAsyncLifetime
     internal WebApplicationFactory<Program> WithRateLimit(int limit)
         => _factory!.WithWebHostBuilder(builder =>
             builder.UseSetting("Auth:PublicRequestsPerMinute", limit.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+
+    internal WebApplicationFactory<Program> WithPhotoStorage(string endpoint, Action<IServiceCollection> configure)
+        => _factory!.WithWebHostBuilder(builder =>
+        {
+            builder.UseTestStorage(endpoint);
+            builder.ConfigureTestServices(configure);
+        });
 
     internal AsyncServiceScope CreateScope() => _factory!.Services.CreateAsyncScope();
 

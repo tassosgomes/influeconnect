@@ -1,6 +1,6 @@
-using InflueConnect.Accounts.Api.ApiModels.Responses;
 using InflueConnect.Accounts.Api.Extensions;
 using InflueConnect.Api.ExceptionHandlers;
+using InflueConnect.Infra.Http.Responses;
 using InflueConnect.SharedKernel.Results;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 

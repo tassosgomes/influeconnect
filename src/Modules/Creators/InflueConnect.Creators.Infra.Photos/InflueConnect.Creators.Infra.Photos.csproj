@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\InflueConnect.Infra.Storage\InflueConnect.Infra.Storage.csproj" />
+    <ProjectReference Include="..\InflueConnect.Creators.Application\InflueConnect.Creators.Application.csproj" />
+    <ProjectReference Include="..\InflueConnect.Creators.Infra.Data\InflueConnect.Creators.Infra.Data.csproj" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+  </ItemGroup>
+
+</Project>

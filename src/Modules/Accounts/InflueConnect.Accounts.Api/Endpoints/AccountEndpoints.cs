@@ -7,6 +7,8 @@ using InflueConnect.Accounts.Application.UseCases.Accounts.AcceptTerms;
 using InflueConnect.Accounts.Application.UseCases.Accounts.ConfirmEmail;
 using InflueConnect.Accounts.Application.UseCases.Accounts.RegisterAccount;
 using InflueConnect.Accounts.Application.UseCases.Terms.GetCurrentTerms;
+using InflueConnect.Infra.Http.Authorization;
+using InflueConnect.Infra.Http.Responses;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;

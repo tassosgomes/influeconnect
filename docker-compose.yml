@@ -20,6 +20,50 @@ services:
       retries: 5
       start_period: 10s
 
+  minio:
+    image: ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-local-minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-local-minio-password}
+      MINIO_API_CORS_ALLOW_ORIGIN: ${App__WebBaseUrl:-http://localhost:3000}
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
+    volumes:
+      - minio_data:/data
+
+  minio-init:
+    image: amazon/aws-cli:2.22.35
+    entrypoint: ["/bin/sh", "-euc"]
+    depends_on:
+      minio:
+        condition: service_started
+    environment:
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-local-minio}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-local-minio-password}
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_MAX_ATTEMPTS: "1"
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      STORAGE_BUCKET: ${Storage__Bucket:-influeconnect-files}
+    command:
+      - |
+        s3api() { aws --endpoint-url http://minio:9000 --cli-connect-timeout 3 --cli-read-timeout 3 s3api "$$@"; }
+        attempt=0
+        until s3api list-buckets >/dev/null 2>&1; do
+          attempt=$$((attempt + 1))
+          if [ "$$attempt" -ge 15 ]; then
+            echo "MinIO did not become ready." >&2
+            exit 1
+          fi
+          sleep 2
+        done
+        s3api head-bucket --bucket "$$STORAGE_BUCKET" 2>/dev/null ||
+          s3api create-bucket --bucket "$$STORAGE_BUCKET"
+        s3api delete-bucket-policy --bucket "$$STORAGE_BUCKET"
+        s3api put-bucket-lifecycle-configuration --bucket "$$STORAGE_BUCKET" \
+          --lifecycle-configuration '{"Rules":[{"ID":"expire-uploads","Filter":{"Prefix":"uploads/"},"Status":"Enabled","Expiration":{"Days":1}}]}'
+
   api:
     build:
       context: .
@@ -29,6 +73,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ASPNETCORE_URLS: http://+:8080
@@ -36,11 +82,12 @@ services:
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-influeconnect};Username=${POSTGRES_USER:-influeconnect};Password=${POSTGRES_PASSWORD:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       Sentry__Dsn: ${SENTRY_DSN:-}
-      Storage__AccountId: ${R2_ACCOUNT_ID:-}
-      Storage__Endpoint: ${R2_ENDPOINT:-}
-      Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
-      Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
-      Storage__FilesBucket: ${R2_BUCKET_FILES:-}
+      Storage__Endpoint: http://minio:9000
+      Storage__PublicEndpoint: ${Storage__PublicEndpoint:-http://localhost:${MINIO_PORT:-9000}}
+      Storage__AccessKey: ${MINIO_ROOT_USER:-local-minio}
+      Storage__SecretKey: ${MINIO_ROOT_PASSWORD:-local-minio-password}
+      Storage__Bucket: ${Storage__Bucket:-influeconnect-files}
+      Storage__Region: us-east-1
       App__WebBaseUrl: ${App__WebBaseUrl:-http://localhost:3000}
       Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
       Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
@@ -67,17 +114,20 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ASPNETCORE_URLS: http://+:8081
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-influeconnect};Username=${POSTGRES_USER:-influeconnect};Password=${POSTGRES_PASSWORD:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       Sentry__Dsn: ${SENTRY_DSN:-}
-      Storage__AccountId: ${R2_ACCOUNT_ID:-}
-      Storage__Endpoint: ${R2_ENDPOINT:-}
-      Storage__AccessKeyId: ${R2_ACCESS_KEY_ID:-}
-      Storage__SecretAccessKey: ${R2_SECRET_ACCESS_KEY:-}
-      Storage__FilesBucket: ${R2_BUCKET_FILES:-}
+      Storage__Endpoint: http://minio:9000
+      Storage__PublicEndpoint: ${Storage__PublicEndpoint:-http://localhost:${MINIO_PORT:-9000}}
+      Storage__AccessKey: ${MINIO_ROOT_USER:-local-minio}
+      Storage__SecretKey: ${MINIO_ROOT_PASSWORD:-local-minio-password}
+      Storage__Bucket: ${Storage__Bucket:-influeconnect-files}
+      Storage__Region: us-east-1
       App__WebBaseUrl: ${App__WebBaseUrl:-http://localhost:3000}
       Email__Mode: ${Email__Mode:-file}
       Email__From: ${Email__From:-${RESEND_FROM_EMAIL:-InflueConnect <dev@influeconnect.test>}}
@@ -124,3 +174,4 @@ services:
 
 volumes:
   postgres_data:
+  minio_data:
